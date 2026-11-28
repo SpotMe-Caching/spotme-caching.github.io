@@ -158,6 +158,19 @@
       var inp = document.getElementById('msgInput'); if (!inp) return false;
       inp.value = text; await sendMessage(); return true;
     },
+    // Medien (Bild/Voice) laufen über die echten, schon entschlüsselten Elemente des normalen Chats
+    media: function (ts) {
+      var el = document.querySelector('#messages .message[data-ts="' + ts + '"]'); if (!el) return null;
+      var g = el.querySelector('.img-gone'); if (g) return { gone: g.textContent };
+      var im = el.querySelector('img.chat-img'); if (im) return { src: im.getAttribute('src') ? im.src : '', blur: im.classList.contains('blur') };
+      var vx = el.querySelector('.vox'); if (vx) { var b = vx.querySelector('.vox-play'); return { vox: 1, ready: !!vx._url, icon: b ? b.textContent : '▶' }; }
+      return null;
+    },
+    tap: function (ts) {
+      var el = document.querySelector('#messages .message[data-ts="' + ts + '"]'); if (!el) return false;
+      var b = el.querySelector('.vox-play') || el.querySelector('img.chat-img'); if (!b) return false;
+      b.click(); return true;
+    },
     unread: function () { return 0; }
   };
   window.SMLive = API;
