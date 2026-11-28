@@ -195,7 +195,7 @@ details.lst summary{cursor:pointer;font-weight:600}
 <div class="card">
   <b>Splash</b> <span class="fine">· beim Start (tippen zum Wiederholen)</span>
   <div class="splash" id="splash"><img src="wesee/mark.png" alt=""><div class="t1">we see you …</div><div class="t2">Dein Universum</div></div>
-  <div style="margin-top:.6rem"><button class="btn p" type="button" id="introGo">🚀 Ganzen Start abspielen</button> <button class="btn" type="button" id="tourU">🧭 Rundgang</button> <span class="fine">Splash → Landung im eigenen Sternbild</span></div>
+  <div style="margin-top:.6rem"><button class="btn p" type="button" id="introGo">🚀 Ganzen Start abspielen</button> <button class="btn" type="button" id="tourU">🧭 Rundgang</button> <button class="btn" type="button" id="fbU">💬 Feedback</button> <span class="fine">Splash → Landung im eigenen Sternbild</span></div>
 </div>
 
 <h2>Wie „nah“ ein Stern ist</h2>
@@ -522,6 +522,7 @@ details.lst summary{cursor:pointer;font-weight:600}
       {title:'Jemanden einladen',text:'Hier lädst du ein. Jeder entscheidet selbst – ohne Antwort passiert nichts.',sel:'#inv',pad:10}
     ],{onEnd:function(){var w=$('skyw');if(w&&w.scrollIntoView)w.scrollIntoView({block:'nearest'})}})}
   $('tourU').onclick=tourU;
+  Wiz.page='Universum';$('fbU').onclick=function(){Wiz.feedback()};
   if(/[?&]wiz=1/.test(location.search))setTimeout(tourU,500);
   else if(!/[?&](star|from)=/.test(location.search))Wiz.offer('u',{before:$('scen').previousElementSibling,text:'Neu hier? Ein kurzer Rundgang zeigt dir dein Universum – in 5 Schritten, jederzeit überspringbar.',onStart:tourU});
   (function(){var m=location.search.match(/[?&]star=([^&]+)/);if(/[?&]from=/.test(location.search))document.body.classList.add('arrive');if(!m)return;var nm=decodeURIComponent(m[1]);

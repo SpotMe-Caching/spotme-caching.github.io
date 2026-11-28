@@ -44,13 +44,14 @@ textarea{width:100%;min-height:56px;resize:vertical;font:inherit;font-size:.92re
 <div id="list"></div>
 <div class="card">
   <b>Alle Notizen</b>
-  <div class="row"><button class="btn p" type="button" id="copy">📋 Kopieren</button><button class="btn" type="button" id="clear">Notizen leeren</button></div>
+  <div class="row"><button class="btn p" type="button" id="fbL">💬 Feedback an @DragonsChain</button><button class="btn p" type="button" id="copy">📋 Kopieren</button><button class="btn" type="button" id="clear">Notizen leeren</button></div>
   <div id="msg" role="status"></div>
   <div class="fine">Kopiert alles als Text – einfach im Chat einfügen.</div>
 </div>
 <div class="stage" id="stage"><b id="stT"></b><div class="phone"><iframe id="fr" title="Vorschau"></iframe></div><button class="btn" type="button" id="stX">Schließen</button></div>
 <p class="fine" style="margin-top:1rem">Zurück zum <a href="./" style="color:var(--cy)">Messenger</a></p>
 </div>
+<script src="wizard.js"></script>
 <script>
 (function(){
   function $(i){return document.getElementById(i)}
@@ -79,6 +80,7 @@ textarea{width:100%;min-height:56px;resize:vertical;font:inherit;font-size:.92re
   $('list').addEventListener('change',function(e){var id=e.target.getAttribute('data-flag');if(!id)return;flags[id]=e.target.checked;lset(KF,flags)});
   $('list').addEventListener('click',function(e){var b=e.target.closest('[data-fr]');if(!b)return;$('fr').src=b.getAttribute('data-fr');$('stT').textContent=b.getAttribute('data-t');$('stage').classList.add('on');$('stage').scrollIntoView({behavior:'smooth'})});
   $('list').addEventListener('click',function(e){if(!e.target.closest('[data-reset]'))return;try{localStorage.removeItem('sm_chat_wiz')}catch(x){}msg('Wizard-Fortschritt zurückgesetzt – beim nächsten Öffnen erscheint wieder das Angebot.')});
+  Wiz.page='Labor';$('fbL').onclick=function(){Wiz.feedback()};
   $('stX').onclick=function(){$('stage').classList.remove('on');$('fr').src='about:blank'};
   function msg(t){$('msg').textContent=t}
   $('copy').onclick=function(){

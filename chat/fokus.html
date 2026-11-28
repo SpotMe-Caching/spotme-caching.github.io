@@ -123,6 +123,7 @@ input[type=range]{width:100%;accent-color:var(--cy)}
     <button type="button" role="menuitem" data-act="egg"><i>🥚</i>Eiersuche</button>
     <h6>Hilfe</h6>
     <button type="button" role="menuitem" data-act="tour"><i>🧭</i>Rundgang</button>
+    <button type="button" role="menuitem" data-act="fb"><i>💬</i>Feedback</button>
     <button type="button" role="menuitem" data-act="help"><i>📖</i>Kapitel lesen</button>
     <button type="button" role="menuitem" data-act="intro"><i>🎞</i>Intro ansehen</button>
   </div>
@@ -271,10 +272,11 @@ input[type=range]{width:100%;accent-color:var(--cy)}
     else if(a==='star'||a==='map')toStar();
     else if(a==='egg')go('eier.html');
     else if(a==='tour'){closeAll();setTimeout(tourF,60)}
+    else if(a==='fb'){closeAll();setTimeout(function(){Wiz.feedback()},60)}
     else if(a==='help')go('intro.html?help=1&from=chat');
     else if(a==='intro')go('intro.html?play=1&from=chat')});
   // ---- Hilfe-Wizard (Prototyp): Basis bleibt WhatsApp-Stil, Hinweise nur beim ersten Mal ----
-  Wiz.rm=rm;
+  Wiz.rm=rm;Wiz.page='Chat';
   function tourF(){
     Wiz.run('f',[
       {title:'Dein Gespräch',text:'So schreibst du wie überall: Text, ➤, fertig. Die neueste Nachricht steht groß im Fokus.',note:'Beispiel-Gespräch – nichts wird gesendet.',sel:'.comp',pad:6},
