@@ -93,7 +93,7 @@
     box.id = 'smLive';
     box.setAttribute('role', 'dialog');
     box.setAttribute('aria-label', 'Universum und Fokus-Chat');
-    box.style.cssText = 'position:fixed;left:0;right:0;top:0;bottom:0;z-index:9000;background:#04060f;display:none';
+    box.style.cssText = 'position:fixed;left:0;right:0;top:0;bottom:0;z-index:500;background:#04060f;display:none';
     frame = document.createElement('iframe');
     frame.title = 'Universum';
     frame.style.cssText = 'width:100%;height:100%;border:0;background:#04060f;display:block';
