@@ -9,6 +9,7 @@
 <meta name="robots" content="noindex">
 <link rel="icon" type="image/png" href="icons/spot_192.png">
 <link rel="stylesheet" href="../fonts.css">
+<script>try{if(/[?&]live=1/.test(location.search)&&window.parent!==window&&window.parent.SMLive)document.documentElement.className+=" live"}catch(e){}</script>
 <style>
 :root{--bg:#04060f;--card:#0d1426;--bord:rgba(255,255,255,.09);--gold:#ffd45a;--acc:#f59e0b;--cy:#22d3ee;--ok:#10b981;--text:#e8edf5;--muted:#8793ab;--sans:'Outfit',system-ui,-apple-system,'Segoe UI',sans-serif}
 *{margin:0;padding:0;box-sizing:border-box}
@@ -93,6 +94,14 @@ input[type=range]{width:100%;accent-color:var(--cy)}
 @keyframes arrive{from{opacity:0}to{opacity:1}}
 .stage.lock .back{display:none!important}
 @media (prefers-reduced-motion:reduce){.leave .phone,.arrive .wrap{animation:none}.sheet{transition:none}.toast{transition:none}}
+.live body{background:#04060f}
+.live .wrap{max-width:none;padding:0}
+.live .wrap>:not(.phone){display:none!important}
+.live .phone{position:fixed;inset:0;border:0;border-radius:0;margin:0;display:flex;flex-direction:column}
+.live .stage{height:auto;flex:1;min-height:0}
+.live .comp{display:none}
+.live .menu{top:56px}
+.live .menu [data-act="help"],.live .menu [data-act="intro"],.live .menu h6:last-of-type{display:none}
 </style>
 </head>
 <body>
@@ -194,7 +203,7 @@ input[type=range]{width:100%;accent-color:var(--cy)}
     }
   }
   function add(m){
-    m.i=MSG.length;m.t=fmt();MSG.push(m);
+    m.i=MSG.length;m.t=m.t||fmt();MSG.push(m);
     if(lock){deck.insertAdjacentHTML('beforeend',bubble(m));stage.scrollTop=stage.scrollHeight;return}
     if(read) exitRead(true);
     var tmp=document.createElement('div');tmp.innerHTML=bubble(m);var el=tmp.firstChild;
@@ -221,7 +230,7 @@ input[type=range]{width:100%;accent-color:var(--cy)}
   var idle=null;
   stage.addEventListener('scroll',function(){if(!read)return;clearTimeout(idle);idle=setTimeout(function(){if(read&&stage.scrollTop+stage.clientHeight>=stage.scrollHeight-4)exitRead()},900)});
   deck.addEventListener('click',function(e){var m=e.target.closest('.m');if(!m||read)return;if(+m.dataset.age>0)enterRead(+m.dataset.i)});
-  function send(){var v=$('inp').value.trim();if(!v)return;$('inp').value='';add({me:1,k:'t',x:v});setTimeout(function(){add({me:0,k:'t',x:'👍 verstanden'})},900)}
+  function send(){var v=$('inp').value.trim();if(!v)return;$('inp').value='';if(LIVE){SM.send(HC,NAME,v).then(function(ok){if(!ok)toast('Das hat nicht geklappt – bitte im normalen Chat nochmal versuchen.');liveSync()});return}add({me:1,k:'t',x:v});setTimeout(function(){add({me:0,k:'t',x:'👍 verstanden'})},900)}
   $('send').onclick=send;$('inp').addEventListener('keydown',function(e){if(e.key==='Enter')send()});
   $('adds').innerHTML=[['t','＋ Text'],['long','＋ Lange Nachricht'],['img','＋ Bild'],['vox','＋ Voice'],['wow','＋ Comic WOW']].map(function(a){return '<button type="button" data-a="'+a[0]+'">'+a[1]+'</button>'}).join('')+'<button type="button" data-a="demo">▶ Demo-Folge</button>';
   $('adds').addEventListener('click',function(e){var b=e.target.closest('[data-a]');if(!b)return;var a=b.dataset.a;
@@ -242,41 +251,58 @@ input[type=range]{width:100%;accent-color:var(--cy)}
   var oLayout=layout;layout=function(){if(read)return oLayout();var keep=S.tilt,kc=S.curve;if(rm()){S.tilt=0;S.curve=0}oLayout();S.tilt=keep;S.curve=kc};
   $('rmt').addEventListener('change',function(){stage.classList.toggle('rm',rm());sync();layout()});
   if(mq)mq.addEventListener&&mq.addEventListener('change',function(){stage.classList.toggle('rm',rm());sync();layout()});
-  SAMPLE.forEach(function(m){m.i=MSG.length;m.t='09:'+(10+MSG.length*3);MSG.push(m)});
+  var LIVE=document.documentElement.classList.contains('live'),SM=LIVE?window.parent.SMLive:null,ROOM='',HC='';
+  if(!LIVE)SAMPLE.forEach(function(m){m.i=MSG.length;m.t='09:'+(10+MSG.length*3);MSG.push(m)});
   stage.classList.toggle('rm',rm());sync();build();
   window.addEventListener('resize',function(){layout()});
   // ── Navigation im Chatfenster ──
   var NAME=decodeURIComponent((location.search.match(/[?&]c=([^&]+)/)||[])[1]||'Gesa');
   $('hName').textContent=NAME;$('sName').textContent=NAME;$('hAv').textContent=$('sAv').textContent=NAME.charAt(0).toUpperCase();
   if(/[?&]from=/.test(location.search))document.body.classList.add('arrive');
+  if(LIVE){ROOM=decodeURIComponent((location.search.match(/[?&]room=([^&]+)/)||[])[1]||'');HC=decodeURIComponent((location.search.match(/[?&]h=([^&]+)/)||[])[1]||'');liveStart()}
   var menu=$('menu'),scrim=$('scrim'),sheet=$('sheet'),tt=null;
   function toast(t){var e=$('toast');e.textContent=t;e.classList.add('on');clearTimeout(tt);tt=setTimeout(function(){e.classList.remove('on')},2200)}
   function closeAll(){menu.classList.remove('on');scrim.classList.remove('on');$('hMenu').setAttribute('aria-expanded','false');sheet.classList.remove('on');sheet.setAttribute('aria-hidden','true')}
   function openMenu(){closeAll();menu.classList.add('on');scrim.classList.add('on');$('hMenu').setAttribute('aria-expanded','true');var f=menu.querySelector('button');if(f)f.focus({preventScroll:true})}
   function go(url){closeAll();if(rm()){location.href=url;return}document.body.classList.add('leave');setTimeout(function(){location.href=url},520)}
-  function toStar(){go('universum.html?star='+encodeURIComponent(NAME)+'&from=chat')}
+  function toStar(){if(LIVE){closeAll();SM.universe(NAME);return}go('universum.html?star='+encodeURIComponent(NAME)+'&from=chat')}
   $('hMenu').onclick=function(){menu.classList.contains('on')?closeAll():openMenu()};
   $('hStar').onclick=toStar;$('sStar').onclick=toStar;
-  $('hBack').onclick=function(){toast('Test: zurück zur Kontaktliste')};
+  $('hBack').onclick=function(){if(LIVE){SM.list();return}toast('Test: zurück zur Kontaktliste')};
   $('hId').onclick=function(){closeAll();sheet.classList.add('on');scrim.classList.add('on');sheet.setAttribute('aria-hidden','false');$('sClose').focus({preventScroll:true})};
   $('sClose').onclick=closeAll;scrim.onclick=closeAll;
   document.addEventListener('keydown',function(e){if(e.key==='Escape'){closeAll();$('hMenu').focus({preventScroll:true})}});
   menu.addEventListener('keydown',function(e){var b=[].slice.call(menu.querySelectorAll('button')),i=b.indexOf(document.activeElement);if(e.key==='ArrowDown'){e.preventDefault();b[(i+1)%b.length].focus()}else if(e.key==='ArrowUp'){e.preventDefault();b[(i-1+b.length)%b.length].focus()}});
   menu.addEventListener('click',function(e){var b=e.target.closest('[data-act]');if(!b)return;var a=b.dataset.act;
-    if(a==='ver'){closeAll();toast('Test: öffnet die Verifizierung')}
-    else if(a==='key'){closeAll();toast('Test: gleicht die Schlüssel ab')}
+    if(a==='ver'){closeAll();if(LIVE){SM.showReal();return}toast('Test: öffnet die Verifizierung')}
+    else if(a==='key'){closeAll();if(LIVE){SM.showReal();return}toast('Test: gleicht die Schlüssel ab')}
     else if(a==='foc'){lock=!lock;$('focS').textContent=lock?'aus':'an';closeAll();
       stage.classList.toggle('lock',lock);
       if(lock){enterRead()}else{read=true;lock=false;exitRead()}
       toast(lock?'Normale Ansicht (wie gewohnt)':'Fokus-Ansicht an')}
     else if(a==='star'||a==='map')toStar();
-    else if(a==='egg')go('eier.html');
+    else if(a==='egg'){if(LIVE){window.parent.location.href='eier.html';return}go('eier.html')}
     else if(a==='tour'){closeAll();setTimeout(tourF,60)}
     else if(a==='fb'){closeAll();setTimeout(function(){Wiz.feedback()},60)}
     else if(a==='help')go('intro.html?help=1&from=chat');
     else if(a==='intro')go('intro.html?play=1&from=chat')});
+  // ── Live: echte Nachrichten (nur lesen), Senden über die normale App ──
+  var sig='';
+  function liveSync(first){
+    return SM.messages(ROOM).then(function(arr){
+      arr=arr.slice(-60);var s2=arr.length+':'+(arr.length?arr[arr.length-1].ts:0);if(s2===sig&&!first)return;sig=s2;
+      if(first||arr.length<MSG.length){MSG=[];arr.forEach(function(m){m.i=MSG.length;MSG.push(m)});build();return}
+      for(var i=MSG.length;i<arr.length;i++)add(arr[i])})}
+  function liveStart(){
+    $('hId').querySelector('small').textContent='Live';
+    SM.contacts().then(function(L){var c=L.filter(function(x){return x.code===HC})[0]||{};
+      $('hId').querySelector('b span[style]').style.display=c.v?'':'none';
+      $('sheet').querySelector('.top .fine').textContent=(c.v?'✔ verifiziert · ':'')+'Kontakt seit '+(c.d||0)+' Tagen';
+      $('sheet').querySelector('.fine + .bar,.bar').style.display='none';var nf=$('sheet').querySelectorAll('.fine');if(nf[1])nf[1].style.display='none';
+      var cd=$('sheet').querySelector('code');if(cd){var b=document.createElement('button');b.type='button';b.textContent='🔏 Im Chat verifizieren';b.onclick=function(){SM.showReal()};cd.parentNode.replaceChild(b,cd)}});
+    liveSync(true);setInterval(liveSync,1000)}
   // ---- Hilfe-Wizard (Prototyp): Basis bleibt WhatsApp-Stil, Hinweise nur beim ersten Mal ----
-  Wiz.rm=rm;Wiz.page='Chat';
+  Wiz.rm=rm;Wiz.page=LIVE?'Chat (live)':'Chat';
   function tourF(){
     Wiz.run('f',[
       {title:'Dein Gespräch',text:'So schreibst du wie überall: Text, ➤, fertig. Die neueste Nachricht steht groß im Fokus.',note:'Beispiel-Gespräch – nichts wird gesendet.',sel:'.comp',pad:6},
