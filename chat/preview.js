@@ -1,0 +1,155 @@
+/* Preview-Schicht (Labor-Schalter → echte App)
+   Liest die Schalter aus dem Labor (sm_chat_labor_flags) und legt, wenn an, das Universum
+   und die Fokus-Ansicht als Overlay über den normalen Messenger – mit echten Daten.
+   Nichts am bestehenden Speicher wird verändert: nur lesen, Senden läuft über das normale sendMessage().
+   Schalter aus = diese Datei tut nichts. */
+(function () {
+  'use strict';
+  function flags() { try { return JSON.parse(localStorage.getItem('sm_chat_labor_flags') || '{}') || {}; } catch (e) { return {}; } }
+  var F = flags();
+  if (!F.universum && !F.fokus) return;
+
+  var box = null, frame = null, kind = '';
+  function ready() { return typeof CODE !== 'undefined' && CODE && typeof getContacts === 'function' && typeof loadRoomMessages === 'function'; }
+  function roomOf(code) { return [CODE, code].sort().join('-'); }
+  function day(ms) { return Math.max(0, Math.round(ms / 864e5)); }
+
+  // ── Daten (nur lesen) ───────────────────────────────────────────────
+  async function contacts() {
+    if (!ready()) return [];
+    var cs = getContacts(), meta = getMeta(), seen = typeof getSeen === 'function' ? getSeen() : {}, now = Date.now(), by = {}, k;
+    Object.keys(cs).forEach(function (c) { by[c] = { code: c, name: cs[c], room: roomOf(c), n: 0, mine: 0, theirs: 0, first: 0, last: 0, unread: 0 }; });
+    for (var i = 0; i < localStorage.length; i++) {
+      k = localStorage.key(i);
+      if (!k || k.indexOf(CHAT_PREFIX) !== 0) continue;
+      var room = k.slice(CHAT_PREFIX.length), codes = room.split('-');
+      if (codes.indexOf(CODE) < 0) continue;
+      var pc = codes.filter(function (x) { return x !== CODE; })[0];
+      if (!pc) continue;
+      var msgs = await loadRoomMessages(room);
+      if (!by[pc]) by[pc] = { code: pc, name: '', room: room, n: 0, mine: 0, theirs: 0, first: 0, last: 0, unread: 0 };
+      var o = by[pc]; o.room = room; o.n = msgs.length;
+      msgs.forEach(function (m) {
+        if (m.from === CODE) o.mine++; else { o.theirs++; if ((m.ts || 0) > (seen[room] || 0)) o.unread++; if (!o.name && m.fromName) o.name = m.fromName; }
+        if (m.ts && (!o.first || m.ts < o.first)) o.first = m.ts;
+        if (m.ts && m.ts > o.last) o.last = m.ts;
+      });
+    }
+    return Object.keys(by).map(function (c) {
+      var o = by[c], m = meta[c] || {}, hi = Math.max(o.mine, o.theirs), lo = Math.min(o.mine, o.theirs);
+      return {
+        code: c, room: o.room, name: o.name || (typeof fmtId === 'function' ? fmtId(c) : c),
+        d: o.first ? day(now - o.first) : 0,
+        f: o.last ? day(now - o.last) : 60,
+        r: hi ? lo / hi : 0,
+        v: m.ver ? 1 : 0, req: m.req ? 1 : 0, gone: m.gone ? 1 : 0, unread: o.unread
+      };
+    }).filter(function (c) { return !c.gone; });
+  }
+
+  async function messages(room) {
+    var arr = await loadRoomMessages(room), out = [];
+    arr.forEach(function (m) {
+      var me = m.from === CODE ? 1 : 0, t = m.ts ? new Date(m.ts).toLocaleTimeString('de-DE', { hour: '2-digit', minute: '2-digit' }) : '';
+      if (m.kind === 'image') return out.push({ me: me, k: 'img', t: t, ts: m.ts });
+      if (m.kind === 'voice') return out.push({ me: me, k: 'vox', x: '🎤', t: t, ts: m.ts });
+      if (m.kind === 'egghint') return out.push({ me: me, k: 't', x: '🥚 Easter-Egg-Hinweis', t: t, ts: m.ts });
+      var raw = typeof stripQuoteText === 'function' ? stripQuoteText(m.text || '') : String(m.text || ''), p = { text: raw, mood: 'speech' };
+      try { if (typeof parseMood === 'function') p = parseMood(raw); } catch (e) {}
+      out.push({ me: me, k: p.mood === 'wow' ? 'wow' : p.mood === 'question' ? 'q' : 't', x: p.text || raw, t: t, ts: m.ts });
+    });
+    return out;
+  }
+
+  // ── Overlay ────────────────────────────────────────────────────────
+  function mount() {
+    if (box) return;
+    box = document.createElement('div');
+    box.id = 'smLive';
+    box.setAttribute('role', 'dialog');
+    box.setAttribute('aria-label', 'Universum und Fokus-Chat');
+    box.style.cssText = 'position:fixed;inset:0;z-index:9000;background:#04060f;display:none';
+    frame = document.createElement('iframe');
+    frame.title = 'Universum';
+    frame.style.cssText = 'width:100%;height:100%;border:0;background:#04060f;display:block';
+    box.appendChild(frame);
+    document.body.appendChild(box);
+  }
+  function show(what, opt) {
+    mount(); opt = opt || {};
+    var url = what === 'fokus'
+      ? 'fokus.html?live=1&room=' + encodeURIComponent(opt.room) + '&c=' + encodeURIComponent(opt.name || '') + '&h=' + encodeURIComponent(opt.code || '')
+      : 'universum.html?live=1' + (opt.star ? '&star=' + encodeURIComponent(opt.star) : '');
+    kind = what;
+    frame.src = url;
+    box.style.display = 'block';
+    try { sessionStorage.setItem('sm_live_started', '1'); } catch (e) {}
+  }
+  function hide() { if (!box) return; box.style.display = 'none'; frame.src = 'about:blank'; kind = ''; }
+
+  var API = {
+    flags: function () { return flags(); },
+    me: function () { return { code: typeof CODE !== 'undefined' ? CODE : '', name: (typeof PROFILE !== 'undefined' && PROFILE && PROFILE.name) || '' }; },
+    contacts: contacts,
+    messages: messages,
+    roomOf: roomOf,
+    universe: function (star) { show('universum', { star: star }); },
+    chat: async function (code, name) {
+      if (!ready()) return;
+      var room = roomOf(code);
+      await openChat(room, code, name || code);      // öffnet den echten Chat darunter (Verlauf wird gelesen/markiert wie sonst)
+      if (flags().fokus) show('fokus', { room: room, name: name, code: code }); else hide();
+    },
+    realChat: async function (code, name) { hide(); if (code && ready()) await openChat(roomOf(code), code, name || code); },
+    showReal: function () { hide(); },
+    list: function () { hide(); try { if (typeof CURRENT_ROOM !== 'undefined' && CURRENT_ROOM) goBackToList(); } catch (e) {} },
+    newChat: function () { hide(); try { showNewChatLayer(); } catch (e) {} },
+    // Senden läuft über die normale App-Funktion (Verschlüsselung, P2P/Server, Limits wie gewohnt)
+    send: async function (code, name, text) {
+      if (!ready() || !text) return false;
+      var room = roomOf(code);
+      if (typeof CURRENT_ROOM === 'undefined' || CURRENT_ROOM !== room) await openChat(room, code, name || code);
+      var inp = document.getElementById('msgInput'); if (!inp) return false;
+      inp.value = text; await sendMessage(); return true;
+    },
+    unread: function () { return 0; }
+  };
+  window.SMLive = API;
+
+  // ── Einstiegspunkte ────────────────────────────────────────────────
+  function btn(label, title, cls, fn) {
+    var b = document.createElement('button');
+    b.type = 'button'; b.className = cls; b.textContent = label; b.title = title; b.setAttribute('aria-label', title);
+    b.onclick = fn; return b;
+  }
+  function addButtons() {
+    var hdr = document.querySelector('#chatListScreen .chat-list-header');
+    if (F.universum && hdr && !document.getElementById('smLiveUni')) {
+      var u = btn('🌌', 'Dein Universum', 'new-chat-btn', function () { show('universum'); });
+      u.id = 'smLiveUni';
+      var ref = hdr.querySelector('.new-chat-btn'); hdr.insertBefore(u, ref || hdr.firstChild);
+    }
+    var ch = document.querySelector('#chatDetailScreen .chat-header');
+    if (F.fokus && ch && !document.getElementById('smLiveFok')) {
+      var f = btn('🎬', 'Fokus-Ansicht', 'ver-btn', function () {
+        if (typeof CURRENT_ROOM === 'undefined' || !CURRENT_ROOM) return;
+        show('fokus', { room: CURRENT_ROOM, name: PARTNER_NAME, code: PARTNER_CODE });
+      });
+      f.id = 'smLiveFok';
+      var back = ch.querySelector('.back-btn'); ch.insertBefore(f, back);
+    }
+  }
+  function start() {
+    addButtons();
+    // Universum als Startseite: einmal pro Sitzung, nur wenn gerade kein Chat offen ist
+    var tries = 0, t = setInterval(function () {
+      tries++;
+      if (ready()) {
+        clearInterval(t);
+        var seen = false; try { seen = sessionStorage.getItem('sm_live_started') === '1'; } catch (e) {}
+        if (F.universum && !seen && !(typeof CURRENT_ROOM !== 'undefined' && CURRENT_ROOM) && document.getElementById('chatListScreen') && document.getElementById('chatListScreen').style.display !== 'none') show('universum');
+      } else if (tries > 40) clearInterval(t);
+    }, 250);
+  }
+  if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', start); else start();
+})();

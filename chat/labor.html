@@ -40,7 +40,7 @@ textarea{width:100%;min-height:56px;resize:vertical;font:inherit;font-size:.92re
 <div class="wrap">
 <h1>🧪 Testlabor</h1>
 <p class="fine">Neue Funktionen ausprobieren, bevor sie in den echten Messenger kommen. Nicht verlinkt, nicht im Index.</p>
-<div class="warn">Die Schalter merken sich nur deine Wahl auf diesem Gerät. Die App liest sie erst, wenn wir die Funktion einbauen – bis dahin ändern sie nichts.</div>
+<div class="warn">Die Schalter merken sich nur deine Wahl auf diesem Gerät. Die App liest diese Schalter beim Start: Universum und Fokus-Chat erscheinen dann im echten Messenger mit deinen echten Daten. Ausschalten und neu laden stellt alles zurück.</div>
 <div id="list"></div>
 <div class="card">
   <b>Alle Notizen</b>
@@ -74,7 +74,7 @@ textarea{width:100%;min-height:56px;resize:vertical;font:inherit;font-size:.92re
       return '<div class="card" data-id="'+x.id+'"><div class="top"><h3>'+esc(x.n)+'</h3><span class="tag '+st[1]+'">'+st[0]+'</span></div>'+
       '<p class="fine" style="margin-top:.2rem">'+esc(x.d)+'</p>'+
       '<div class="row"><a class="btn p" href="'+x.u+'">Öffnen</a>'+(x.x||[]).map(function(y){return '<a class="btn" href="'+y[1]+'">'+esc(y[0])+'</a>'}).join('')+(x.reset?'<button class="btn" type="button" data-reset="1">↺ Fortschritt zurücksetzen</button>':'')+'<button class="btn wideonly" type="button" data-fr="'+x.u+'" data-t="'+esc(x.n)+'">📱 Im Handy-Rahmen</button></div>'+
-      (x.f?'<label class="sw"><input type="checkbox" data-flag="'+x.id+'"'+(flags[x.id]?' checked':'')+'><span>In meiner App an: '+esc(x.f)+'</span></label>':'')+
+      (x.f?'<label class="sw"><input type="checkbox" data-flag="'+x.id+'"'+(flags[x.id]?' checked':'')+'><span>In meiner App an (echte Daten, nach Neuladen): '+esc(x.f)+'</span></label>':'')+
       '<textarea data-note="'+x.id+'" placeholder="Notiz: was gefällt, was stört …" aria-label="Notiz zu '+esc(x.n)+'">'+esc(notes[x.id]||'')+'</textarea></div>'}).join('')}
   $('list').addEventListener('input',function(e){var id=e.target.getAttribute('data-note');if(!id)return;notes[id]=e.target.value;lset(KN,notes)});
   $('list').addEventListener('change',function(e){var id=e.target.getAttribute('data-flag');if(!id)return;flags[id]=e.target.checked;lset(KF,flags)});
