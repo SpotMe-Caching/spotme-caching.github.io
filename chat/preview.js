@@ -93,12 +93,32 @@
     box.id = 'smLive';
     box.setAttribute('role', 'dialog');
     box.setAttribute('aria-label', 'Universum und Fokus-Chat');
-    box.style.cssText = 'position:fixed;inset:0;z-index:9000;background:#04060f;display:none';
+    box.style.cssText = 'position:fixed;left:0;right:0;top:0;bottom:0;z-index:9000;background:#04060f;display:none';
     frame = document.createElement('iframe');
     frame.title = 'Universum';
     frame.style.cssText = 'width:100%;height:100%;border:0;background:#04060f;display:block';
     box.appendChild(frame);
     document.body.appendChild(box);
+  }
+  // Fokus-Ansicht: nur den Nachrichtenbereich überdecken – die echte Eingabeleiste (Voice, Anhang, Stimmung …) bleibt sichtbar und bedienbar
+  var fitT = 0;
+  function fit() {
+    if (!box || box.style.display === 'none') return;
+    var bottom = 0;
+    if (kind === 'fokus') {
+      var det = document.getElementById('chatDetailScreen'), msgs = document.getElementById('messages'), top = innerHeight;
+      if (det && msgs) {
+        for (var n = msgs.nextElementSibling; n; n = n.nextElementSibling) {
+          var cs = getComputedStyle(n);
+          if (cs.display === 'none' || cs.position === 'fixed' || cs.position === 'absolute' || !n.offsetHeight) continue;
+          var r = n.getBoundingClientRect(); if (r.height > 0 && r.top < top) top = r.top;
+        }
+      }
+      bottom = Math.max(0, Math.round(innerHeight - top));
+      if (bottom > innerHeight * 0.6) bottom = 0;
+    }
+    var v = bottom + 'px';
+    if (box.style.bottom !== v) box.style.bottom = v;
   }
   function show(what, opt) {
     mount(); opt = opt || {};
@@ -108,9 +128,10 @@
     kind = what;
     frame.src = url;
     box.style.display = 'block';
+    fit(); clearInterval(fitT); fitT = setInterval(fit, 300);
     try { sessionStorage.setItem('sm_live_started', '1'); } catch (e) {}
   }
-  function hide() { if (!box) return; box.style.display = 'none'; frame.src = 'about:blank'; kind = ''; }
+  function hide() { if (!box) return; clearInterval(fitT); box.style.bottom = '0px'; box.style.display = 'none'; frame.src = 'about:blank'; kind = ''; }
 
   var API = {
     flags: function () { return flags(); },

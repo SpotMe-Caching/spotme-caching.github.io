@@ -99,6 +99,7 @@ input[type=range]{width:100%;accent-color:var(--cy)}
 .live .wrap>:not(.phone){display:none!important}
 .live .phone{position:fixed;inset:0;border:0;border-radius:0;margin:0;display:flex;flex-direction:column}
 .live .stage{height:auto;flex:1;min-height:0}
+.live .comp{display:none}
 .live .menu{top:56px}
 .live .menu [data-act="help"],.live .menu [data-act="intro"],.live .menu h6:last-of-type{display:none}
 </style>
@@ -299,7 +300,7 @@ input[type=range]{width:100%;accent-color:var(--cy)}
       $('sheet').querySelector('.top .fine').textContent=(c.v?'✔ verifiziert · ':'')+'Kontakt seit '+(c.d||0)+' Tagen';
       $('sheet').querySelector('.fine + .bar,.bar').style.display='none';var nf=$('sheet').querySelectorAll('.fine');if(nf[1])nf[1].style.display='none';
       var cd=$('sheet').querySelector('code');if(cd){var b=document.createElement('button');b.type='button';b.textContent='🔏 Im Chat verifizieren';b.onclick=function(){SM.showReal()};cd.parentNode.replaceChild(b,cd)}});
-    liveSync(true);setInterval(liveSync,2000)}
+    liveSync(true);setInterval(liveSync,1000)}
   // ---- Hilfe-Wizard (Prototyp): Basis bleibt WhatsApp-Stil, Hinweise nur beim ersten Mal ----
   Wiz.rm=rm;Wiz.page=LIVE?'Chat (live)':'Chat';
   function tourF(){
