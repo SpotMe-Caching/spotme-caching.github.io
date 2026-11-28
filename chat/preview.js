@@ -7,6 +7,31 @@
   'use strict';
   function flags() { try { return JSON.parse(localStorage.getItem('sm_chat_labor_flags') || '{}') || {}; } catch (e) { return {}; } }
   var F = flags();
+
+  // ── Schalter im Hub (Aussehen) – dieselben Schalter wie im Labor ──────────
+  function hubSwitches() {
+    var pane = document.querySelector('#settingsLayer [data-pane="look"]');
+    if (!pane || document.getElementById('pvBox')) return;
+    var d = document.createElement('div');
+    d.id = 'pvBox';
+    d.innerHTML = '<h2 style="margin-top:1.2rem">🧪 Vorschau</h2><p class="hub-sub">Neue Ansichten mit deinen echten Daten. Zum Testen.</p>' +
+      '<label class="comic-row"><input type="checkbox" id="pvUni"> 🌌 Universum als Startseite</label>' +
+      '<label class="comic-row"><input type="checkbox" id="pvFok"> 🎬 Fokus-Ansicht im Chat</label>' +
+      '<p class="hub-sub" id="pvMsg" role="status">Die Seite lädt nach dem Umschalten neu.</p>';
+    pane.appendChild(d);
+    var u = d.querySelector('#pvUni'), f = d.querySelector('#pvFok');
+    u.checked = !!F.universum; f.checked = !!F.fokus;
+    function save() {
+      var o = flags(); o.universum = u.checked; o.fokus = f.checked;
+      try { localStorage.setItem('sm_chat_labor_flags', JSON.stringify(o)); } catch (e) {}
+      try { sessionStorage.removeItem('sm_live_started'); } catch (e) {}
+      d.querySelector('#pvMsg').textContent = 'Wird neu geladen …';
+      setTimeout(function () { location.reload(); }, 500);
+    }
+    u.onchange = save; f.onchange = save;
+  }
+  if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', hubSwitches); else hubSwitches();
+
   if (!F.universum && !F.fokus) return;
 
   var box = null, frame = null, kind = '';
