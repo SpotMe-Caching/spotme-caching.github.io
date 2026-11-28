@@ -290,9 +290,13 @@ input[type=range]{width:100%;accent-color:var(--cy)}
   var sig='';
   function liveSync(first){
     return SM.messages(ROOM).then(function(arr){
-      arr=arr.slice(-60);var s2=arr.length+':'+(arr.length?arr[arr.length-1].ts:0);if(s2===sig&&!first)return;sig=s2;
+      stat('Live · '+arr.length+' Nachrichten');
+      arr=arr.slice(-40);var s2=arr.length+':'+(arr.length?arr[arr.length-1].ts:0);if(s2===sig&&!first)return;sig=s2;
       if(first||arr.length<MSG.length){MSG=[];arr.forEach(function(m){m.i=MSG.length;MSG.push(m)});build();return}
-      for(var i=MSG.length;i<arr.length;i++)add(arr[i])})}
+      for(var i=MSG.length;i<arr.length;i++)add(arr[i])}).catch(function(e){stat('Live · Fehler: '+(e&&e.message||e))})}
+  function stat(t){var h=$('hId'),sm=h&&h.querySelector('small');if(sm)sm.textContent=t}
+  window.addEventListener('error',function(e){if(LIVE)stat('Live · Fehler: '+(e.message||'?'))});
+  window.addEventListener('unhandledrejection',function(e){if(LIVE)stat('Live · Fehler: '+(e.reason&&e.reason.message||e.reason))});
   function liveStart(){
     $('hId').querySelector('small').textContent='Live';
     SM.contacts().then(function(L){var c=L.filter(function(x){return x.code===HC})[0]||{};
@@ -301,6 +305,7 @@ input[type=range]{width:100%;accent-color:var(--cy)}
       $('sheet').querySelector('.fine + .bar,.bar').style.display='none';var nf=$('sheet').querySelectorAll('.fine');if(nf[1])nf[1].style.display='none';
       var cd=$('sheet').querySelector('code');if(cd){var b=document.createElement('button');b.type='button';b.textContent='🔏 Im Chat verifizieren';b.onclick=function(){SM.showReal()};cd.parentNode.replaceChild(b,cd)}});
     liveSync(true);setInterval(liveSync,1000)}
+  if(LIVE)try{if(!SM||!SM.messages)stat('Live · Fehler: keine Verbindung zur App')}catch(e){}
   // ---- Hilfe-Wizard (Prototyp): Basis bleibt WhatsApp-Stil, Hinweise nur beim ersten Mal ----
   Wiz.rm=rm;Wiz.page=LIVE?'Chat (live)':'Chat';
   function tourF(){
