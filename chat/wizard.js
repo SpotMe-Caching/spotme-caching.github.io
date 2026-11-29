@@ -149,11 +149,20 @@
       if(txt.length<3){msg.className='wz-f err';msg.textContent='Schreib bitte kurz, worum es geht.';ta.focus();return}
       var last=+lget('sm_chat_fb_last')||0,wait=FB_WAIT-(Date.now()-last);
       if(wait>0){msg.className='wz-f err';msg.textContent='Kleine Pause: bitte in '+Math.ceil(wait/1000)+' Sekunden nochmal.';return}
-      var m={to:FEEDBACK_TO,label:'🧭 Feedback',mood:mood,text:txt,where:cb.checked?where:'',ts:Date.now()},out=[];
-      try{out=JSON.parse(lget('sm_chat_fb_out')||'[]')}catch(e){}out.push(m);lset('sm_chat_fb_out',JSON.stringify(out.slice(-50)));lset('sm_chat_fb_last',String(m.ts));lset('sm_chat_fb_draft','');
-      sh.textContent='';var t2=el('b','wz-t','✅ Gesendet'),bub=el('div','wz-bub'),c2=el('button','go','Schließen');
-      bub.appendChild(el('small',null,'🧭 Feedback · an @'+FEEDBACK_TO+(m.where?' · '+m.where:'')));bub.appendChild(el('div',null,(m.mood?m.mood+' ':'')+m.text));
-      c2.type='button';c2.onclick=close;sh.appendChild(t2);sh.appendChild(bub);sh.appendChild(el('p','wz-f','Test: nichts wurde wirklich gesendet. In der App landet das als gekennzeichnete Nachricht im Chat.'));sh.appendChild(c2);sh.setAttribute('aria-live','polite');c2.focus()};
+      var m={to:FEEDBACK_TO,label:'🧭 Feedback',mood:mood,text:txt,where:cb.checked?where:'',ts:Date.now()};
+      var H=window.SMFeedback||(document.documentElement.classList.contains('live')&&window.parent&&window.parent.SMFeedback)||null;
+      function done(res){
+        var out=[];try{out=JSON.parse(lget('sm_chat_fb_out')||'[]')}catch(e){}out.push(m);lset('sm_chat_fb_out',JSON.stringify(out.slice(-50)));lset('sm_chat_fb_last',String(m.ts));lset('sm_chat_fb_draft','');
+        sh.textContent='';var t2=el('b','wz-t','✅ Gesendet'),bub=el('div','wz-bub'),c2=el('button','go','Schließen');
+        bub.appendChild(el('small',null,'🧭 Feedback · an @'+FEEDBACK_TO+(m.where?' · '+m.where:'')));bub.appendChild(el('div',null,(m.mood?m.mood+' ':'')+m.text));
+        c2.type='button';c2.onclick=close;sh.appendChild(t2);sh.appendChild(bub);
+        sh.appendChild(el('p','wz-f',!H?'Test: nichts wurde wirklich gesendet. In der App landet das als gekennzeichnete Nachricht im Chat.':res&&res.self?'Du bist @'+FEEDBACK_TO+' – gespeichert (lokal).':'Danke! Das liest ein Mensch.'));
+        sh.appendChild(c2);sh.setAttribute('aria-live','polite');c2.focus()}
+      if(!H){done();return}
+      ok.disabled=true;msg.className='wz-f';msg.textContent='Wird gesendet …';
+      H.send({mood:mood,text:txt,where:m.where}).then(function(res){
+        if(res&&res.ok){done(res)}else{ok.disabled=false;msg.className='wz-f err';msg.textContent=(res&&res.err)||'Das hat nicht geklappt – dein Text bleibt erhalten.'}
+      }).catch(function(){ok.disabled=false;msg.className='wz-f err';msg.textContent='Das hat nicht geklappt – dein Text bleibt erhalten.'})};
     ta.focus()};
   window.Wiz=Wiz;
 })();

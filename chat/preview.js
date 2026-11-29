@@ -17,22 +17,78 @@
     d.innerHTML = '<h2 style="margin-top:1.2rem">🧪 Vorschau</h2><p class="hub-sub">Neue Ansichten mit deinen echten Daten. Zum Testen.</p>' +
       '<label class="comic-row"><input type="checkbox" id="pvUni"> 🌌 Universum als Startseite</label>' +
       '<label class="comic-row"><input type="checkbox" id="pvFok"> 🎬 Fokus-Ansicht im Chat</label>' +
+      '<label class="comic-row"><input type="checkbox" id="pvPla"> 🪐 Planeten-System (Demo-Daten)</label>' +
       '<p class="hub-sub" id="pvMsg" role="status">Die Seite lädt nach dem Umschalten neu.</p>';
     pane.appendChild(d);
-    var u = d.querySelector('#pvUni'), f = d.querySelector('#pvFok');
-    u.checked = !!F.universum; f.checked = !!F.fokus;
+    var u = d.querySelector('#pvUni'), f = d.querySelector('#pvFok'), pl = d.querySelector('#pvPla');
+    u.checked = !!F.universum; f.checked = !!F.fokus; pl.checked = !!F.planet;
     function save() {
-      var o = flags(); o.universum = u.checked; o.fokus = f.checked;
+      var o = flags(); o.universum = u.checked; o.fokus = f.checked; o.planet = pl.checked;
       try { localStorage.setItem('sm_chat_labor_flags', JSON.stringify(o)); } catch (e) {}
       try { sessionStorage.removeItem('sm_live_started'); } catch (e) {}
       d.querySelector('#pvMsg').textContent = 'Wird neu geladen …';
       setTimeout(function () { location.reload(); }, 500);
     }
-    u.onchange = save; f.onchange = save;
+    u.onchange = save; f.onchange = save; pl.onchange = save;
   }
   if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', hubSwitches); else hubSwitches();
 
-  if (!F.universum && !F.fokus) return;
+  // ── Feedback (für alle, unabhängig von den Schaltern) ─────────────
+  var FB_HANDLE = 'DragonsChain';
+  function fbReady() { return typeof CODE !== 'undefined' && CODE && typeof getContacts === 'function' && typeof openChat === 'function' && typeof sendMessage === 'function'; }
+  async function fbSend(o) {
+    if (!fbReady()) return { ok: false, err: 'Die App ist noch nicht bereit – kurz warten und nochmal.' };
+    var code = '', name = FB_HANDLE;
+    try { var cc = JSON.parse(localStorage.getItem('sm_chat_fb_code') || 'null'); if (cc && cc.code) code = cc.code; } catch (e) {}
+    if (!code) {
+      try {
+        var r = await tfetch(API + '/messenger/handle/' + encodeURIComponent(FB_HANDLE));
+        if (!r.ok) return { ok: false, err: r.status === 404 ? 'Handle @' + FB_HANDLE + ' nicht gefunden.' : 'Server gerade nicht erreichbar.' };
+        var j = await r.json(); code = j.code; name = j.name || FB_HANDLE;
+        try { localStorage.setItem('sm_chat_fb_code', JSON.stringify({ code: code, name: name })); } catch (e) {}
+      } catch (e) { return { ok: false, err: 'Keine Verbindung zum Server.' }; }
+    }
+    if (code === CODE) return { ok: true, self: true };
+    var text = '🧭 Feedback' + (o.mood ? ' ' + o.mood : '') + (o.where ? ' · ' + o.where : '') + '\n' + o.text;
+    var inp = document.getElementById('msgInput'), draft = inp ? inp.value : '';
+    var prev = typeof CURRENT_ROOM !== 'undefined' ? CURRENT_ROOM : '', pc = typeof PARTNER_CODE !== 'undefined' ? PARTNER_CODE : '', pn = typeof PARTNER_NAME !== 'undefined' ? PARTNER_NAME : '';
+    try {
+      addContact(code, name);
+      var room = [CODE, code].sort().join('-');
+      if (prev !== room) await openChat(room, code, name);
+      inp = document.getElementById('msgInput'); if (!inp) return { ok: false, err: 'Chat nicht verfügbar.' };
+      inp.value = text; await sendMessage();
+      // wieder dahin, wo die Person vorher war
+      if (prev && prev !== room) await openChat(prev, pc, pn);
+      else if (!prev) { try { goBackToList(); } catch (e) {} }
+      var i2 = document.getElementById('msgInput'); if (i2 && prev && prev !== room) i2.value = draft;
+      return { ok: true };
+    } catch (e) { return { ok: false, err: 'Senden hat nicht geklappt.' }; }
+  }
+  window.SMFeedback = { send: fbSend };
+  function loadWiz(cb) {
+    if (window.Wiz) return cb();
+    var s = document.createElement('script'); s.src = 'wizard.js'; s.onload = cb; document.head.appendChild(s);
+  }
+  function openFb(where) { loadWiz(function () { Wiz.page = where; Wiz.feedback({ where: where }); }); }
+  function fbButtons() {
+    var hdr = document.querySelector('#chatListScreen .chat-list-header');
+    if (hdr && !document.getElementById('smFb')) {
+      var b = document.createElement('button'); b.type = 'button'; b.id = 'smFb'; b.className = 'new-chat-btn'; b.textContent = '💬';
+      b.title = 'Feedback geben'; b.setAttribute('aria-label', 'Feedback geben'); b.onclick = function () { openFb('Chat-Liste'); };
+      hdr.insertBefore(b, hdr.querySelector('.new-chat-btn') || hdr.firstChild);
+    }
+    var pane = document.querySelector('#settingsLayer [data-pane="look"]');
+    if (pane && !document.getElementById('smFbHub')) {
+      var d = document.createElement('div'); d.id = 'smFbHub';
+      d.innerHTML = '<h2 style="margin-top:1.2rem">💬 Feedback</h2><p class="hub-sub">Sag uns, was gefällt und was nicht. Geht als gekennzeichnete Nachricht an @' + FB_HANDLE + '.</p><button type="button" class="hub-btn" id="smFbHubBtn" style="width:100%">💬 Feedback schreiben</button>';
+      pane.appendChild(d); d.querySelector('#smFbHubBtn').onclick = function () { openFb('Hub'); };
+    }
+  }
+  if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', fbButtons); else fbButtons();
+  setTimeout(fbButtons, 1500); setTimeout(fbButtons, 4000);
+
+  if (!F.universum && !F.fokus && !F.planet) return;
 
   var box = null, frame = null, kind = '';
   function ready() { return typeof CODE !== 'undefined' && CODE && typeof getContacts === 'function' && typeof loadRoomMessages === 'function'; }
@@ -40,6 +96,7 @@
   function day(ms) { return Math.max(0, Math.round(ms / 864e5)); }
 
   // ── Daten (nur lesen) ───────────────────────────────────────────────
+  var RC = {}; // Cache pro Raum: unveränderte Räume werden nicht erneut entschlüsselt
   async function contacts() {
     if (!ready()) return [];
     var cs = getContacts(), meta = getMeta(), seen = typeof getSeen === 'function' ? getSeen() : {}, now = Date.now(), by = {}, k;
@@ -51,7 +108,8 @@
       if (codes.indexOf(CODE) < 0) continue;
       var pc = codes.filter(function (x) { return x !== CODE; })[0];
       if (!pc) continue;
-      var msgs = await loadRoomMessages(room);
+      var raw = localStorage.getItem(k) || '', ch = RC[room], msgs;
+      if (ch && ch.raw === raw) msgs = ch.msgs; else { msgs = await loadRoomMessages(room); RC[room] = { raw: raw, msgs: msgs }; }
       if (!by[pc]) by[pc] = { code: pc, name: '', room: room, n: 0, mine: 0, theirs: 0, first: 0, last: 0, unread: 0 };
       var o = by[pc]; o.room = room; o.n = msgs.length;
       msgs.forEach(function (m) {
@@ -67,7 +125,7 @@
         d: o.first ? day(now - o.first) : 0,
         f: o.last ? day(now - o.last) : 60,
         r: hi ? lo / hi : 0,
-        v: m.ver ? 1 : 0, req: m.req ? 1 : 0, gone: m.gone ? 1 : 0, unread: o.unread
+        v: m.ver ? 1 : 0, req: m.req ? 1 : 0, gone: m.gone ? 1 : 0, unread: o.unread, n: o.n
       };
     }).filter(function (c) { return !c.gone; });
   }
@@ -79,9 +137,10 @@
       if (m.kind === 'image') return out.push({ me: me, k: 'img', t: t, ts: m.ts });
       if (m.kind === 'voice') return out.push({ me: me, k: 'vox', x: '🎤', t: t, ts: m.ts });
       if (m.kind === 'egghint') return out.push({ me: me, k: 't', x: '🥚 Easter-Egg-Hinweis', t: t, ts: m.ts });
+      var qq = null; try { var pq = typeof parseQuote === 'function' && parseQuote(m.text || ''); if (pq) { var au = pq.senderIsAuthor ? m.from : (m.from === CODE ? PARTNER_CODE : CODE); qq = { who: au === CODE ? 'Du' : (PARTNER_NAME || ''), x: pq.excerpt }; } } catch (e) {}
       var raw = typeof stripQuoteText === 'function' ? stripQuoteText(m.text || '') : String(m.text || ''), p = { text: raw, mood: 'speech' };
       try { if (typeof parseMood === 'function') p = parseMood(raw); } catch (e) {}
-      out.push({ me: me, k: p.mood === 'wow' ? 'wow' : p.mood === 'question' ? 'q' : 't', x: p.text || raw, t: t, ts: m.ts });
+      out.push({ me: me, k: p.mood === 'wow' ? 'wow' : p.mood === 'question' ? 'q' : 't', x: p.text || raw, t: t, ts: m.ts, q: qq });
     });
     return out;
   }
@@ -93,7 +152,7 @@
     box.id = 'smLive';
     box.setAttribute('role', 'dialog');
     box.setAttribute('aria-label', 'Universum und Fokus-Chat');
-    box.style.cssText = 'position:fixed;left:0;right:0;top:0;bottom:0;z-index:9000;background:#04060f;display:none';
+    box.style.cssText = 'position:fixed;left:0;right:0;top:0;bottom:0;z-index:500;background:#04060f;display:none';
     frame = document.createElement('iframe');
     frame.title = 'Universum';
     frame.style.cssText = 'width:100%;height:100%;border:0;background:#04060f;display:block';
@@ -122,23 +181,26 @@
   }
   function show(what, opt) {
     mount(); opt = opt || {};
-    var url = what === 'fokus'
+    var url = what === 'planet' ? 'planet.html?live=1' : what === 'fokus'
       ? 'fokus.html?live=1&room=' + encodeURIComponent(opt.room) + '&c=' + encodeURIComponent(opt.name || '') + '&h=' + encodeURIComponent(opt.code || '')
       : 'universum.html?live=1' + (opt.star ? '&star=' + encodeURIComponent(opt.star) : '');
+    // gleiche Seite schon offen → nicht neu laden (kein Flackern, kein Zustandsverlust)
+    var same = box.style.display === 'block' && kind === what && frame.getAttribute('data-u') === url;
     kind = what;
-    frame.src = url;
+    if (!same) { frame.setAttribute('data-u', url); frame.src = url; }
     box.style.display = 'block';
     fit(); clearInterval(fitT); fitT = setInterval(fit, 300);
     try { sessionStorage.setItem('sm_live_started', '1'); } catch (e) {}
   }
-  function hide() { if (!box) return; clearInterval(fitT); box.style.bottom = '0px'; box.style.display = 'none'; frame.src = 'about:blank'; kind = ''; }
+  function hide() { if (!box) return; frame.removeAttribute('data-u'); clearInterval(fitT); box.style.bottom = '0px'; box.style.display = 'none'; frame.src = 'about:blank'; kind = ''; }
 
-  var API = {
+  var SMAPI = {
     flags: function () { return flags(); },
     me: function () { return { code: typeof CODE !== 'undefined' ? CODE : '', name: (typeof PROFILE !== 'undefined' && PROFILE && PROFILE.name) || '' }; },
     contacts: contacts,
     messages: messages,
     roomOf: roomOf,
+    planets: function () { show('planet'); },
     universe: function (star) { show('universum', { star: star }); },
     chat: async function (code, name) {
       if (!ready()) return;
@@ -158,9 +220,30 @@
       var inp = document.getElementById('msgInput'); if (!inp) return false;
       inp.value = text; await sendMessage(); return true;
     },
+    // Medien (Bild/Voice) laufen über die echten, schon entschlüsselten Elemente des normalen Chats
+    media: function (ts) {
+      var el = document.querySelector('#messages .message[data-ts="' + ts + '"]'); if (!el) return null;
+      var g = el.querySelector('.img-gone'); if (g) return { gone: g.textContent };
+      var im = el.querySelector('img.chat-img'); if (im) return { src: im.getAttribute('src') ? im.src : '', blur: im.classList.contains('blur') };
+      var vx = el.querySelector('.vox'); if (vx) { var b = vx.querySelector('.vox-play'); return { vox: 1, ready: !!vx._url, icon: b ? b.textContent : '▶' }; }
+      return null;
+    },
+    tap: function (ts) {
+      var el = document.querySelector('#messages .message[data-ts="' + ts + '"]'); if (!el) return false;
+      var b = el.querySelector('.vox-play') || el.querySelector('img.chat-img'); if (!b) return false;
+      b.click(); return true;
+    },
+    // Antworten / Kopieren laufen über die echten Funktionen des normalen Chats
+    reply: function (ts) { var el = document.querySelector('#messages .message[data-ts="' + ts + '"]'); if (!el) return false; startReplyTo(el); return true; },
+    copy: function (ts) {
+      var el = document.querySelector('#messages .message[data-ts="' + ts + '"]'); if (!el) return '';
+      var c = el.querySelector('.cm-txt') ? el.querySelector('.cm-txt').cloneNode(true) : el.cloneNode(true);
+      c.querySelectorAll('.qt,.msg-time,.img-tap').forEach(function (n) { n.remove(); });
+      return String(c.textContent).trim();
+    },
     unread: function () { return 0; }
   };
-  window.SMLive = API;
+  window.SMLive = SMAPI;
 
   // ── Einstiegspunkte ────────────────────────────────────────────────
   function btn(label, title, cls, fn) {
@@ -174,6 +257,10 @@
       var u = btn('🌌', 'Dein Universum', 'new-chat-btn', function () { show('universum'); });
       u.id = 'smLiveUni';
       var ref = hdr.querySelector('.new-chat-btn'); hdr.insertBefore(u, ref || hdr.firstChild);
+    }
+    if (F.planet && hdr && !document.getElementById('smLivePla')) {
+      var pb = btn('🪐', 'Planeten-System', 'new-chat-btn', function () { show('planet'); });
+      pb.id = 'smLivePla'; hdr.insertBefore(pb, hdr.querySelector('.new-chat-btn') || hdr.firstChild);
     }
     var ch = document.querySelector('#chatDetailScreen .chat-header');
     if (F.fokus && ch && !document.getElementById('smLiveFok')) {
