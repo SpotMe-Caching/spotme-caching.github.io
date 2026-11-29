@@ -1,0 +1,162 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Planeten – SpotMe Messenger</title>
+<meta name="description" content="Testseite: Planeten – Gruppen, die sich real treffen. Grober Standort statt GPS-Tracking.">
+<meta name="theme-color" content="#04060f">
+<meta name="robots" content="noindex">
+<link rel="icon" type="image/png" href="icons/spot_192.png">
+<link rel="stylesheet" href="../fonts.css">
+<style>
+:root{--bg:#04060f;--card:#0d1426;--bord:rgba(255,255,255,.09);--gold:#ffd45a;--acc:#f59e0b;--cy:#22d3ee;--ok:#10b981;--text:#e8edf5;--muted:#8793ab;--sans:'Outfit',system-ui,-apple-system,'Segoe UI',sans-serif}
+*{margin:0;padding:0;box-sizing:border-box}
+html{background:var(--bg)}
+body{font-family:var(--sans);background:radial-gradient(ellipse at 50% 0%,#14224a,var(--bg) 60%) fixed;color:var(--text);font-size:17px;line-height:1.55;-webkit-text-size-adjust:100%}
+.wrap{max-width:560px;margin:0 auto;padding:0 16px 70px}
+a{color:var(--cy)}
+.top{display:flex;align-items:center;gap:.6rem;margin:14px 0 4px}
+.top a{font-size:.9rem;text-decoration:none;background:#131d36;border:1px solid var(--bord);border-radius:12px;padding:.45rem .8rem;color:var(--text);min-height:44px;display:inline-flex;align-items:center}
+.sandbox{background:rgba(245,158,11,.12);border:1px dashed var(--acc);color:#ffd9a0;border-radius:12px;padding:.6rem .9rem;font-size:.9rem;margin:14px 0}
+h1{font-size:1.5rem;margin:.6rem 0 .2rem}
+h2{font-size:1.2rem;margin:1.8rem 0 .5rem}
+.fine{color:var(--muted);font-size:.85rem}
+.card{background:var(--card);border:1px solid var(--bord);border-radius:16px;padding:.9rem 1rem;margin:.6rem 0}
+.chips{display:flex;flex-wrap:wrap;gap:.4rem;margin:.4rem 0 .8rem}
+.chips button,.btn{font:inherit;font-size:.9rem;background:#131d36;border:1px solid var(--bord);color:var(--text);border-radius:999px;padding:.4rem .85rem;min-height:40px}
+.chips button.on{border-color:var(--cy);background:#0e2a33;color:var(--cy)}
+.btn{border-radius:12px;padding:.65rem 1rem;font-weight:700}
+.btn.p{background:#0e7490;border-color:var(--cy)}
+.btn:disabled{opacity:.55}
+.sky{position:relative;width:100%;aspect-ratio:1/.8;border-radius:22px;border:1px solid var(--bord);overflow:hidden;background:radial-gradient(circle at 50% 50%,#0f1c3d 0,#070b1a 55%,#04060f 100%)}
+.sky svg{position:absolute;inset:0;width:100%;height:100%}
+.sky g[data-i]{cursor:pointer}
+.sky g[data-i]:focus-visible{outline:2px solid var(--cy)}
+.tag{display:inline-block;font-size:.75rem;border-radius:999px;padding:.05rem .55rem;margin-right:.3rem;border:1px solid var(--bord);background:#131d36}
+.tag.o{border-color:#10b981;color:#7fe3b8}.tag.p{border-color:#f59e0b;color:#ffd9a0}
+.rows{display:grid;grid-template-columns:auto 1fr;gap:.2rem .8rem;font-size:.9rem;margin:.5rem 0}
+.rows span{color:var(--muted)}
+label{display:block;font-size:.85rem;color:var(--muted);margin:.7rem 0 .2rem}
+input[type=text],select{width:100%;font:inherit;background:#0a1124;border:1px solid var(--bord);color:var(--text);border-radius:10px;padding:.6rem .7rem;min-height:44px}
+.ck{display:flex;gap:.6rem;align-items:flex-start;margin:.6rem 0;color:var(--text);font-size:.9rem}
+.ck input{margin-top:.25rem;width:20px;height:20px;flex:none}
+.note{border-left:3px solid var(--cy);padding:.2rem .7rem;margin:.6rem 0;color:#cfe9ef;font-size:.9rem}
+.note.w{border-color:var(--acc);color:#ffd9a0}
+#msg{margin-top:.6rem;font-size:.9rem}
+#msg.ok{color:#7fe3b8}#msg.err{color:#ff9a9a}
+details.card summary{cursor:pointer;font-weight:600}
+details.card ul{margin:.5rem 0 .2rem 1.1rem;font-size:.9rem}
+details.card li{margin:.25rem 0}
+#fb{position:fixed;right:14px;bottom:14px;z-index:20;font:inherit;font-size:1.2rem;background:#131d36;border:1px solid var(--cy);color:var(--text);border-radius:50%;width:48px;height:48px}
+@media (prefers-reduced-motion:no-preference){.orb{animation:bob 6s ease-in-out infinite}@keyframes bob{50%{transform:translateY(-3px)}}}
+</style>
+</head>
+<body>
+<div class="wrap">
+<div class="top"><a href="labor.html">‹ Labor</a></div>
+<div class="sandbox">🧪 <b>Testseite.</b> Alles hier ist Beispiel-Daten – nichts wird gesendet, gespeichert oder per GPS ermittelt.</div>
+<h1>🪐 Planeten</h1>
+<p class="fine">Ein Stern ist eine Person, dein Sternbild sind deine Kontakte. Ein <b>Planet</b> ist ein Ort, an dem sich eine Gruppe real trifft – zum Beispiel für regelmäßige Partys in Valencia.</p>
+
+<h2>In meiner Nähe</h2>
+<p class="fine">Wo soll gesucht werden? Ohne GPS: einfach die Stadt wählen.</p>
+<div class="chips" id="city" role="group" aria-label="Stadt wählen"></div>
+<div class="chips"><button type="button" id="gps">📡 Ungefähren Standort freigeben (Demo)</button></div>
+<div class="note" id="gpsN">Es wird nur die <b>Stadt</b> bestimmt, nie deine genaue Position. Du kannst die Freigabe jederzeit widerrufen.</div>
+<div class="sky" id="sky"></div>
+<div id="info"></div>
+
+<h2>🌍 Planet gründen</h2>
+<div class="card">
+  <label for="fN">Name des Planeten</label><input type="text" id="fN" maxlength="30" placeholder="z. B. Valencia Nights" autocomplete="off">
+  <label for="fC">Stadt (grob – kein genauer Ort)</label><select id="fC"></select>
+  <label for="fR">Wie oft?</label><select id="fR"><option>jede Woche</option><option>alle 2 Wochen</option><option>einmal im Monat</option><option>unregelmäßig</option></select>
+  <label for="fT">Wer darf rein?</label>
+  <select id="fT"><option value="p">🔒 Privat – nur mit Einladung</option><option value="o">🌍 Offen – in der Umgebungssuche sichtbar</option></select>
+  <div class="note w" id="fTn"></div>
+  <label class="ck"><input type="checkbox" id="f18"><span><b>Ab 18.</b> Planeten mit Partys sind nur für Erwachsene.</span></label>
+  <label class="ck"><input type="checkbox" id="fK"><span>Ich habe die <b>Regeln</b> gelesen: Der genaue Treffpunkt wird erst nach dem Beitritt gezeigt, Mitglieder können melden und ich kann sperren.</span></label>
+  <button class="btn p" type="button" id="fGo">🪐 Planet gründen (nur Test)</button>
+  <div id="msg" role="status"></div>
+</div>
+
+<details class="card" open>
+  <summary>📘 Konzept in Kürze</summary>
+  <ul>
+    <li><b>Stern · Sternbild · Planet:</b> Person · Vertrauenskreis · realer Treffpunkt.</li>
+    <li><b>Standort:</b> Ein Planet hat nur eine Stadt/Region. Gefunden wird er über die gewählte Stadt. GPS ist freiwillig und liefert auch nur die Stadt.</li>
+    <li><b>Privat oder offen:</b> Privat = nur per Einladung. Offen = in der Umgebungssuche, immer klar als öffentlich gekennzeichnet.</li>
+    <li><b>Treffpunkt:</b> Genauer Ort erst nach Beitritt (wie beim Check-in im Caching). Gäste sehen nur die Stadt.</li>
+    <li><b>Termine:</b> Ein Treffen ist ein Live-Spot-Termin – Tickets und Ankündigung gibt es schon.</li>
+    <li><b>Schutz:</b> Ab 18, Melden, Sperren, Admin-Prüfung offener Planeten. Kein Tracking, keine Weitergabe von Standortdaten.</li>
+    <li><b>Offen:</b> Moderationsaufwand, Mindestgröße für „offen“, ob Planeten auch im Universum der Mitglieder als Himmelskörper auftauchen.</li>
+  </ul>
+</details>
+</div>
+<button type="button" id="fb" aria-label="Feedback geben">💬</button>
+<script src="wizard.js"></script>
+<script>
+(function(){
+  function $(i){return document.getElementById(i)}
+  function esc(s){return String(s).replace(/[&<>"]/g,function(c){return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]})}
+  var CITIES=['Valencia','Barcelona','Girona','Madrid'];
+  var P=[
+    {n:'Valencia Nights',c:'Valencia',m:34,t:'o',r:'jede Woche',next:'Sa 5. Dez · 22:00',spot:'Club-Terrasse am Hafen (genauer Ort nach Beitritt)',col:'#b9a6ff'},
+    {n:'Rooftop Crew',c:'Valencia',m:12,t:'p',r:'alle 2 Wochen',next:'Fr 11. Dez · 20:30',spot:'Dachterrasse in Ruzafa (nur für Mitglieder)',col:'#ff8a5b'},
+    {n:'Costa Brava Beats',c:'Girona',m:21,t:'o',r:'einmal im Monat',next:'So 20. Dez · 18:00',spot:'Strandbar bei Palamós (genauer Ort nach Beitritt)',col:'#22d3ee'},
+    {n:'Gràcia Garden',c:'Barcelona',m:48,t:'o',r:'jede Woche',next:'Do 3. Dez · 21:00',spot:'Hinterhof in Gràcia (genauer Ort nach Beitritt)',col:'#ffd45a'}
+  ];
+  var city='Valencia',sel=-1,joined={},asked={};
+  $('fC').innerHTML=CITIES.map(function(c){return '<option>'+c+'</option>'}).join('');
+  function chips(){$('city').innerHTML=CITIES.map(function(c){return '<button type="button" class="'+(c===city?'on':'')+'" data-c="'+c+'" aria-pressed="'+(c===city)+'">'+c+'</button>'}).join('')}
+  $('city').addEventListener('click',function(e){var b=e.target.closest('[data-c]');if(!b)return;city=b.dataset.c;sel=-1;chips();draw()});
+  $('gps').onclick=function(){city='Valencia';sel=-1;chips();draw();$('gpsN').innerHTML='📡 Demo: Standort grob erkannt – <b>Valencia</b>. Gespeichert wird nichts, die Freigabe lässt sich jederzeit widerrufen.'};
+  function list(){return P.map(function(p,i){return {p:p,i:i}}).filter(function(x){return x.p.c===city})}
+  function draw(){
+    var L=list(),h='<svg viewBox="0 0 400 320" role="img" aria-label="Planeten in '+esc(city)+'">';
+    for(var s=0;s<40;s++){var x=(s*97)%400,y=(s*53)%320;h+='<circle cx="'+x+'" cy="'+y+'" r="'+(s%4?0.7:1.2)+'" fill="#fff" opacity="'+(0.2+(s%5)*0.1)+'"/>'}
+    L.forEach(function(o,k){
+      var p=o.p,n=L.length,cx=n===1?200:70+k*(260/(n-1||1)),cy=150+(k%2?36:-24),r=22+Math.min(p.m,50)*0.45,on=o.i===sel;
+      h+='<g data-i="'+o.i+'" tabindex="0" role="button" aria-label="'+esc(p.n)+', '+p.m+' Mitglieder, '+(p.t==='o'?'offen':'privat')+'" class="orb">'
+        +(on?'<circle cx="'+cx+'" cy="'+cy+'" r="'+(r+9)+'" fill="none" stroke="#22d3ee" stroke-width="1.5"/>':'')
+        +'<ellipse cx="'+cx+'" cy="'+cy+'" rx="'+(r*1.7)+'" ry="'+(r*.38)+'" fill="none" stroke="'+p.col+'" stroke-opacity=".5" transform="rotate(-18 '+cx+' '+cy+')"/>'
+        +'<circle cx="'+cx+'" cy="'+cy+'" r="'+r+'" fill="'+p.col+'" fill-opacity=".85"/>'
+        +'<circle cx="'+(cx-r*.3)+'" cy="'+(cy-r*.3)+'" r="'+(r*.55)+'" fill="#fff" fill-opacity=".18"/>'
+        +'<text x="'+cx+'" y="'+(cy+r+16)+'" text-anchor="middle" fill="#e8edf5" font-size="12">'+esc(p.n)+'</text>'
+        +(p.t==='p'?'<text x="'+cx+'" y="'+(cy+5)+'" text-anchor="middle" font-size="16">🔒</text>':'')
+        +'</g>'});
+    if(!L.length)h+='<text x="200" y="160" text-anchor="middle" fill="#8793ab" font-size="14">Noch kein Planet in '+esc(city)+'.</text><text x="200" y="182" text-anchor="middle" fill="#8793ab" font-size="12">Gründe den ersten – unten.</text>';
+    h+='</svg>';$('sky').innerHTML=h;info()}
+  function pick(e){var g=e.target.closest('[data-i]');if(!g)return;sel=+g.getAttribute('data-i');draw();var f=$('sky').querySelector('[data-i="'+sel+'"]');if(f)f.focus({preventScroll:true})}
+  $('sky').addEventListener('click',pick);
+  $('sky').addEventListener('keydown',function(e){if(e.key==='Enter'||e.key===' '){e.preventDefault();pick(e)}});
+  function info(){
+    var p=P[sel];if(!p||p.c!==city){$('info').innerHTML='<p class="fine" style="text-align:center;margin-top:.5rem">Tippe einen Planeten an.</p>';return}
+    var j=joined[sel],a=asked[sel];
+    $('info').innerHTML='<div class="card"><b style="font-size:1.1rem">'+esc(p.n)+'</b><div style="margin:.3rem 0"><span class="tag '+p.t+'">'+(p.t==='o'?'🌍 Offen':'🔒 Privat')+'</span><span class="tag">🔞 ab 18</span></div>'
+      +'<div class="rows"><span>Stadt</span><b>'+esc(p.c)+'</b><span>Mitglieder</span><b>'+p.m+'</b><span>Rhythmus</span><b>'+esc(p.r)+'</b><span>Nächstes Treffen</span><b>'+esc(p.next)+'</b><span>Treffpunkt</span><b>'+(j?esc(p.spot):'🔐 nach Beitritt sichtbar')+'</b></div>'
+      +(p.t==='p'&&!j?'<div class="note w">Privater Planet: du kommst nur mit Einladung hinein.</div>':'')
+      +'<button class="btn p" type="button" id="jn"'+(j||a||p.t==='p'?' disabled':'')+'>'+(j?'✔ Du bist dabei':a?'⏳ Anfrage gesendet':p.t==='p'?'🔒 Nur mit Einladung':'Beitreten anfragen')+'</button>'
+      +' <button class="btn" type="button" id="rp">🚩 Melden</button><div class="fine" id="is" style="margin-top:.4rem" role="status"></div></div>'}
+  $('info').addEventListener('click',function(e){
+    if(e.target.id==='jn'){asked[sel]=true;info();$('is').textContent='Demo: Die Gründerin wird gefragt. Sobald sie zustimmt, siehst du den genauen Treffpunkt.';setTimeout(function(){joined[sel]=true;asked[sel]=false;info()},1600)}
+    else if(e.target.id==='rp'){$('is').textContent='Demo: Meldung geht an die Admins des Planeten und an das Universum. Du bleibst anonym.'}});
+  function tn(){$('fTn').textContent=$('fT').value==='o'?'Offen: Der Planet erscheint für alle in der Umgebungssuche – mit Stadt, Name und Beschreibung. Das Universum prüft offene Planeten.':'Privat: nur wer von dir eingeladen wird, sieht den Planeten.'}
+  $('fT').onchange=tn;tn();
+  $('fGo').onclick=function(){
+    var m=$('msg'),n=$('fN').value.trim();m.className='';
+    if(n.length<3){m.className='err';m.textContent='Gib dem Planeten einen Namen (mind. 3 Zeichen).';return}
+    if(!$('f18').checked){m.className='err';m.textContent='Bitte bestätige: ab 18.';return}
+    if(!$('fK').checked){m.className='err';m.textContent='Bitte bestätige die Regeln.';return}
+    var cols=['#b9a6ff','#ff8a5b','#22d3ee','#ffd45a','#7ee0a8'];
+    P.push({n:n,c:$('fC').value,m:1,t:$('fT').value,r:$('fR').value,next:'noch kein Termin',spot:'(dein Treffpunkt – nur für Mitglieder)',col:cols[P.length%cols.length]});
+    city=$('fC').value;sel=P.length-1;joined[sel]=true;chips();draw();
+    m.className='ok';m.textContent='✅ „'+n+'“ ist gegründet (nur Test). Du siehst ihn oben in '+city+'.';
+    window.scrollTo({top:0,behavior:'smooth'})};
+  $('fb').onclick=function(){Wiz.page='Planeten';Wiz.feedback({where:'Planeten'})};
+  chips();draw();
+})();
+</script>
+</body>
+</html>
