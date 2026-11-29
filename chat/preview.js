@@ -17,18 +17,19 @@
     d.innerHTML = '<h2 style="margin-top:1.2rem">🧪 Vorschau</h2><p class="hub-sub">Neue Ansichten mit deinen echten Daten. Zum Testen.</p>' +
       '<label class="comic-row"><input type="checkbox" id="pvUni"> 🌌 Universum als Startseite</label>' +
       '<label class="comic-row"><input type="checkbox" id="pvFok"> 🎬 Fokus-Ansicht im Chat</label>' +
+      '<label class="comic-row"><input type="checkbox" id="pvPla"> 🪐 Planeten-System (Demo-Daten)</label>' +
       '<p class="hub-sub" id="pvMsg" role="status">Die Seite lädt nach dem Umschalten neu.</p>';
     pane.appendChild(d);
-    var u = d.querySelector('#pvUni'), f = d.querySelector('#pvFok');
-    u.checked = !!F.universum; f.checked = !!F.fokus;
+    var u = d.querySelector('#pvUni'), f = d.querySelector('#pvFok'), pl = d.querySelector('#pvPla');
+    u.checked = !!F.universum; f.checked = !!F.fokus; pl.checked = !!F.planet;
     function save() {
-      var o = flags(); o.universum = u.checked; o.fokus = f.checked;
+      var o = flags(); o.universum = u.checked; o.fokus = f.checked; o.planet = pl.checked;
       try { localStorage.setItem('sm_chat_labor_flags', JSON.stringify(o)); } catch (e) {}
       try { sessionStorage.removeItem('sm_live_started'); } catch (e) {}
       d.querySelector('#pvMsg').textContent = 'Wird neu geladen …';
       setTimeout(function () { location.reload(); }, 500);
     }
-    u.onchange = save; f.onchange = save;
+    u.onchange = save; f.onchange = save; pl.onchange = save;
   }
   if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', hubSwitches); else hubSwitches();
 
@@ -87,7 +88,7 @@
   if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', fbButtons); else fbButtons();
   setTimeout(fbButtons, 1500); setTimeout(fbButtons, 4000);
 
-  if (!F.universum && !F.fokus) return;
+  if (!F.universum && !F.fokus && !F.planet) return;
 
   var box = null, frame = null, kind = '';
   function ready() { return typeof CODE !== 'undefined' && CODE && typeof getContacts === 'function' && typeof loadRoomMessages === 'function'; }
@@ -178,7 +179,7 @@
   }
   function show(what, opt) {
     mount(); opt = opt || {};
-    var url = what === 'fokus'
+    var url = what === 'planet' ? 'planet.html?live=1' : what === 'fokus'
       ? 'fokus.html?live=1&room=' + encodeURIComponent(opt.room) + '&c=' + encodeURIComponent(opt.name || '') + '&h=' + encodeURIComponent(opt.code || '')
       : 'universum.html?live=1' + (opt.star ? '&star=' + encodeURIComponent(opt.star) : '');
     kind = what;
@@ -195,6 +196,7 @@
     contacts: contacts,
     messages: messages,
     roomOf: roomOf,
+    planets: function () { show('planet'); },
     universe: function (star) { show('universum', { star: star }); },
     chat: async function (code, name) {
       if (!ready()) return;
@@ -251,6 +253,10 @@
       var u = btn('🌌', 'Dein Universum', 'new-chat-btn', function () { show('universum'); });
       u.id = 'smLiveUni';
       var ref = hdr.querySelector('.new-chat-btn'); hdr.insertBefore(u, ref || hdr.firstChild);
+    }
+    if (F.planet && hdr && !document.getElementById('smLivePla')) {
+      var pb = btn('🪐', 'Planeten-System', 'new-chat-btn', function () { show('planet'); });
+      pb.id = 'smLivePla'; hdr.insertBefore(pb, hdr.querySelector('.new-chat-btn') || hdr.firstChild);
     }
     var ch = document.querySelector('#chatDetailScreen .chat-header');
     if (F.fokus && ch && !document.getElementById('smLiveFok')) {

@@ -9,6 +9,7 @@
 <meta name="robots" content="noindex">
 <link rel="icon" type="image/png" href="icons/spot_192.png">
 <link rel="stylesheet" href="../fonts.css">
+<script>try{if(/[?&]live=1/.test(location.search)&&window.parent!==window&&window.parent.SMLive)document.documentElement.className+=" live"}catch(e){}</script>
 <style>
 :root{--bg:#04060f;--card:#0d1426;--bord:rgba(255,255,255,.09);--gold:#ffd45a;--acc:#f59e0b;--cy:#22d3ee;--ok:#10b981;--text:#e8edf5;--muted:#8793ab;--sans:'Outfit',system-ui,-apple-system,'Segoe UI',sans-serif}
 *{margin:0;padding:0;box-sizing:border-box}
@@ -49,6 +50,9 @@ details.card summary{cursor:pointer;font-weight:600}
 details.card ul{margin:.5rem 0 .2rem 1.1rem;font-size:.9rem}
 details.card li{margin:.25rem 0}
 #fb{position:fixed;right:14px;bottom:14px;z-index:20;font:inherit;font-size:1.2rem;background:#131d36;border:1px solid var(--cy);color:var(--text);border-radius:50%;width:48px;height:48px}
+.swz{display:flex;gap:.4rem;margin:10px 0 0}.swz a{flex:1;text-align:center;text-decoration:none;font-size:.9rem;font-weight:700;color:var(--text);background:#131d36;border:1px solid var(--bord);border-radius:12px;padding:.55rem .4rem;min-height:44px;display:flex;align-items:center;justify-content:center}.swz a[aria-current=page]{border-color:var(--cy);background:#0e2a33;color:var(--cy)}
+#liveBar{display:none}.live #liveBar{display:flex;align-items:center;gap:.5rem;margin:12px 0 10px}#liveBar h1{font-size:1.05rem;flex:1;margin:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}#liveBar button{font:inherit;font-size:.9rem;font-weight:700;background:#131d36;border:1px solid var(--bord);color:var(--text);border-radius:12px;padding:.45rem .8rem;min-height:44px}#liveBar button.x{border-color:var(--cy);background:#0e2a33}
+.live .hd,.live .top,.live .sandbox,.live .swz,.live #fb{display:none}.live .liven{display:block}.liven{display:none}
 @media (prefers-reduced-motion:no-preference){.orb{animation:bob 6s ease-in-out infinite}@keyframes bob{50%{transform:translateY(-3px)}}}
 
 .tabs{display:flex;gap:.4rem;margin:.8rem 0;position:sticky;top:0;z-index:15;background:rgba(4,6,15,.9);padding:.4rem 0;backdrop-filter:blur(6px)}
@@ -65,9 +69,12 @@ select.mini{width:auto;min-height:40px;padding:.3rem .6rem;font-size:.9rem}
 </head>
 <body>
 <div class="wrap">
+<div id="liveBar"><button type="button" class="x" id="lvClose" aria-label="Zurück zu den Chats">‹ Chats</button><h1>🪐 Planeten</h1><button type="button" id="lvUni" aria-label="Zum Universum">🌌</button><button type="button" id="lvFb" aria-label="Feedback geben">💬</button></div>
 <div class="top"><a href="labor.html">‹ Labor</a></div>
+<nav class="swz" aria-label="Bereich wählen"><a href="universum.html">🌌 Universum</a><a href="planet.html" aria-current="page">🪐 Planeten</a></nav>
 <div class="sandbox">🧪 <b>Testseite.</b> Alles hier ist Beispiel-Daten – nichts wird gesendet, gespeichert oder per GPS ermittelt.</div>
-<h1>🪐 Planeten</h1>
+<h1 class="hd">🪐 Planeten</h1>
+<p class="fine liven" style="margin-bottom:.6rem">🧪 Demo-Daten: Planeten werden erst mit dem Server echt gespeichert. Nichts wird gesendet.</p>
 <p class="fine">Ein Stern ist eine Person, dein Sternbild sind deine Kontakte. Ein <b>Planet</b> ist eine Gruppe, die sich real trifft – zum Beispiel für regelmäßige Partys.</p>
 <div class="tabs" role="tablist" id="tabs">
   <button type="button" role="tab" data-v="mine" aria-selected="true">🌌 Meine</button>
@@ -236,6 +243,8 @@ select.mini{width:auto;min-height:40px;padding:.3rem .6rem;font-size:.9rem}
     P.push({n:n,c:c,g:g,m:1,t:$('fT').value,h:$('fH').value,r:$('fR').value,a:10,next:'noch kein Termin',spot:'(dein Treffpunkt – nur für Mitglieder)',col:cols[P.length%cols.length]});
     joined[P.length-1]=1;m.className='ok';m.textContent='✅ „'+n+'“ ist gegründet (nur Test) und erscheint unter „Meine“.';view('mine');window.scrollTo({top:0,behavior:'smooth'})};
   $('fb').onclick=function(){Wiz.page='Planeten';Wiz.feedback({where:'Planeten'})};
+  if(document.documentElement.classList.contains('live')){var SM=window.parent.SMLive;
+    $('lvClose').onclick=function(){SM.list()};$('lvUni').onclick=function(){SM.universe()};$('lvFb').onclick=function(){Wiz.page='Planeten (live)';Wiz.feedback({where:'Planeten'})}}
   render();
 })();
 </script>

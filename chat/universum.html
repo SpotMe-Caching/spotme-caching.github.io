@@ -141,12 +141,14 @@ details.lst summary{cursor:pointer;font-weight:600}
 #liveBar h1{font-size:1.05rem;flex:1;margin:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 #liveBar button{font:inherit;font-size:.9rem;font-weight:700;background:#131d36;border:1px solid var(--bord);color:var(--text);border-radius:12px;padding:.45rem .8rem;min-height:44px}
 #liveBar button.x{border-color:var(--cy);background:#0e2a33}
+.swz{display:flex;gap:.4rem;margin:12px 0 0}.swz a{flex:1;text-align:center;text-decoration:none;font-size:.9rem;font-weight:700;color:var(--text);background:#131d36;border:1px solid var(--bord);border-radius:12px;padding:.55rem .4rem;min-height:44px;display:flex;align-items:center;justify-content:center}.swz a[aria-current=page]{border-color:var(--cy);background:#0e2a33;color:var(--cy)}.live .swz{display:none}#lvPla{display:none}.live.pl #lvPla{display:inline-block}
 .live .empty h3{margin-bottom:.3rem}
 </style>
 </head>
 <body>
 <div class="wrap">
-<div id="liveBar"><button type="button" class="x" id="lvClose" aria-label="Zurück zu den Chats">‹ Chats</button><h1>🌌 Universum</h1><button type="button" id="lvNew" aria-label="Neuer Chat – jemanden einladen">＋</button><button type="button" id="lvTour" aria-label="Rundgang starten">🧭</button><button type="button" id="lvFb" aria-label="Feedback geben">💬</button></div>
+<div id="liveBar"><button type="button" class="x" id="lvClose" aria-label="Zurück zu den Chats">‹ Chats</button><h1>🌌 Universum</h1><button type="button" id="lvPla" aria-label="Zum Planetensystem">🪐</button><button type="button" id="lvNew" aria-label="Neuer Chat – jemanden einladen">＋</button><button type="button" id="lvTour" aria-label="Rundgang starten">🧭</button><button type="button" id="lvFb" aria-label="Feedback geben">💬</button></div>
+<nav class="swz" aria-label="Bereich wählen"><a href="universum.html" aria-current="page">🌌 Universum</a><a href="planet.html">🪐 Planeten</a></nav>
 <div class="sandbox">🧪 <b>Testseite.</b> Alles hier ist Beispiel-Daten – nichts wird gesendet oder gespeichert. Zum Anschauen und Verbessern.</div>
 
 <h2 style="margin-top:.4rem">🌌 Dein Universum</h2>
@@ -523,7 +525,7 @@ details.lst summary{cursor:pointer;font-weight:600}
     msg('✅ Bewerbung eingegangen. Das Universum prüft sie. (Test: nichts wurde gesendet)','ok')};
   chips();wait();env();inv();slots();draw();cmTog();
   function liveInit(){
-    $('lvClose').onclick=function(){SM.list()};$('lvNew').onclick=function(){SM.newChat()};$('lvTour').onclick=function(){tourU()};$('lvFb').onclick=function(){Wiz.feedback({where:'Universum'})};
+    $('lvClose').onclick=function(){SM.list()};$('lvNew').onclick=function(){SM.newChat()};if(SM.flags&&SM.flags().planet)document.documentElement.classList.add('pl');$('lvPla').onclick=function(){SM.planets()};$('lvTour').onclick=function(){tourU()};$('lvFb').onclick=function(){Wiz.feedback({where:'Universum'})};
     (function(){var d=document.createElement('div');d.id='lvInv';d.className='card';d.style.marginTop='.8rem';
       d.innerHTML='<b>✨ Sterne einladen</b><p class="fine" id="lvInvT" style="margin:.3rem 0 .6rem"></p><button class="btn p" type="button" id="lvInvB">＋ Jemanden einladen</button>';
       var l=$('lst');l.parentNode.insertBefore(d,l.nextSibling);$('lvInvB').onclick=function(){SM.newChat()}})();
