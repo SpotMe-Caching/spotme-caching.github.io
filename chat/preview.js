@@ -79,9 +79,10 @@
       if (m.kind === 'image') return out.push({ me: me, k: 'img', t: t, ts: m.ts });
       if (m.kind === 'voice') return out.push({ me: me, k: 'vox', x: '🎤', t: t, ts: m.ts });
       if (m.kind === 'egghint') return out.push({ me: me, k: 't', x: '🥚 Easter-Egg-Hinweis', t: t, ts: m.ts });
+      var qq = null; try { var pq = typeof parseQuote === 'function' && parseQuote(m.text || ''); if (pq) { var au = pq.senderIsAuthor ? m.from : (m.from === CODE ? PARTNER_CODE : CODE); qq = { who: au === CODE ? 'Du' : (PARTNER_NAME || ''), x: pq.excerpt }; } } catch (e) {}
       var raw = typeof stripQuoteText === 'function' ? stripQuoteText(m.text || '') : String(m.text || ''), p = { text: raw, mood: 'speech' };
       try { if (typeof parseMood === 'function') p = parseMood(raw); } catch (e) {}
-      out.push({ me: me, k: p.mood === 'wow' ? 'wow' : p.mood === 'question' ? 'q' : 't', x: p.text || raw, t: t, ts: m.ts });
+      out.push({ me: me, k: p.mood === 'wow' ? 'wow' : p.mood === 'question' ? 'q' : 't', x: p.text || raw, t: t, ts: m.ts, q: qq });
     });
     return out;
   }
@@ -170,6 +171,14 @@
       var el = document.querySelector('#messages .message[data-ts="' + ts + '"]'); if (!el) return false;
       var b = el.querySelector('.vox-play') || el.querySelector('img.chat-img'); if (!b) return false;
       b.click(); return true;
+    },
+    // Antworten / Kopieren laufen über die echten Funktionen des normalen Chats
+    reply: function (ts) { var el = document.querySelector('#messages .message[data-ts="' + ts + '"]'); if (!el) return false; startReplyTo(el); return true; },
+    copy: function (ts) {
+      var el = document.querySelector('#messages .message[data-ts="' + ts + '"]'); if (!el) return '';
+      var c = el.querySelector('.cm-txt') ? el.querySelector('.cm-txt').cloneNode(true) : el.cloneNode(true);
+      c.querySelectorAll('.qt,.msg-time,.img-tap').forEach(function (n) { n.remove(); });
+      return String(c.textContent).trim();
     },
     unread: function () { return 0; }
   };
