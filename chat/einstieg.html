@@ -1,0 +1,134 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Der stille Einstieg – SpotMe Messenger</title>
+<meta name="description" content="Testseite: Der Einstieg als kleine Geschichte in 6 Stationen – statt Handbuch.">
+<meta name="theme-color" content="#04060f">
+<meta name="robots" content="noindex">
+<link rel="icon" type="image/png" href="icons/spot_192.png">
+<link rel="stylesheet" href="../fonts.css">
+<style>
+:root{--bg:#04060f;--card:#0d1426;--bord:rgba(255,255,255,.09);--gold:#ffd45a;--acc:#f59e0b;--cy:#22d3ee;--text:#e8edf5;--muted:#8793ab;--sans:'Outfit',system-ui,-apple-system,'Segoe UI',sans-serif}
+*{margin:0;padding:0;box-sizing:border-box}
+html{background:var(--bg)}
+body{font-family:var(--sans);background:radial-gradient(ellipse at 50% 0%,#14224a,var(--bg) 60%) fixed;color:var(--text);font-size:17px;line-height:1.55;-webkit-text-size-adjust:100%;min-height:100vh}
+.wrap{max-width:560px;margin:0 auto;padding:0 16px 70px}
+a{color:var(--cy)}
+.top a.b{font-size:.9rem;text-decoration:none;background:#131d36;border:1px solid var(--bord);border-radius:12px;padding:.45rem .8rem;color:var(--text);min-height:44px;display:inline-flex;align-items:center;margin-top:14px}
+.sandbox{background:rgba(245,158,11,.12);border:1px dashed var(--acc);color:#ffd9a0;border-radius:12px;padding:.6rem .9rem;font-size:.9rem;margin:14px 0}
+.stage{position:relative;width:100%;aspect-ratio:1/.9;border-radius:22px;border:1px solid var(--bord);overflow:hidden;background:radial-gradient(circle at 50% 50%,#0f1c3d 0,#070b1a 55%,#04060f 100%)}
+.stage svg{position:absolute;inset:0;width:100%;height:100%}
+.dots{display:flex;justify-content:center;gap:.5rem;margin:.9rem 0 .2rem}
+.dots i{width:9px;height:9px;border-radius:50%;background:#26324f;transition:background .4s}
+.dots i.on{background:var(--cy)}.dots i.done{background:#14778a}
+.txt{min-height:11.5rem;margin-top:.4rem}
+.kap{font-size:.78rem;color:var(--muted);letter-spacing:.08em;text-transform:uppercase}
+h2{font-size:1.4rem;margin:.1rem 0 .4rem}
+.txt p{font-size:1.02rem}
+.act{margin-top:.7rem}
+.act input{width:100%;font:inherit;background:#0a1124;border:1px solid var(--bord);color:var(--text);border-radius:10px;padding:.6rem .7rem;min-height:46px}
+.act .fine,.fine{color:var(--muted);font-size:.85rem}
+.nav{display:flex;gap:.5rem;margin-top:.6rem}
+.nav button,.btn{font:inherit;font-size:.95rem;font-weight:700;background:#131d36;border:1px solid var(--bord);color:var(--text);border-radius:12px;padding:.65rem 1rem;min-height:48px}
+.nav .p,.btn.p{background:#0e7490;border-color:var(--cy);flex:1}
+.nav .s{margin-left:auto;font-weight:500;color:var(--muted);background:none;border:0}
+.end{display:none;margin-top:.8rem}
+.end a{display:block;text-align:center;text-decoration:none;font-weight:700;color:var(--text);background:#131d36;border:1px solid var(--bord);border-radius:12px;padding:.7rem;margin:.4rem 0;min-height:48px}
+.end a.p{background:#0e7490;border-color:var(--cy)}
+details.card{background:var(--card);border:1px solid var(--bord);border-radius:16px;padding:.9rem 1rem;margin:1.2rem 0}
+details summary{cursor:pointer;font-weight:600}
+.story h3{margin:1.2rem 0 .4rem;font-size:1.1rem;color:var(--gold)}
+.story p{margin:.5rem 0;font-size:.97rem}
+@keyframes tw{0%,100%{opacity:.25}50%{opacity:1}}
+@keyframes pop{from{opacity:0;transform:scale(.2)}to{opacity:1;transform:scale(1)}}
+@keyframes draw{to{stroke-dashoffset:0}}
+@keyframes fade{from{opacity:0}to{opacity:1}}
+@keyframes ring{0%{r:12;opacity:.8}100%{r:34;opacity:0}}
+.tw{animation:tw 3.2s ease-in-out infinite}
+.pop{transform-box:fill-box;transform-origin:center;animation:pop .9s ease both}
+.ln{stroke-dasharray:400;stroke-dashoffset:400;animation:draw 1.6s ease .4s forwards}
+.fd{animation:fade 1.2s ease both}
+.rg{animation:ring 2.4s ease-out infinite}
+.st{cursor:pointer}
+@media (prefers-reduced-motion:reduce){.tw,.rg{animation:none}.pop,.fd{animation:none}.ln{animation:none;stroke-dashoffset:0}}
+.live .top,.live .sandbox{display:none}
+#fb{position:fixed;right:14px;bottom:14px;z-index:20;font:inherit;font-size:1.2rem;background:#131d36;border:1px solid var(--cy);color:var(--text);border-radius:50%;width:48px;height:48px}
+</style>
+</head>
+<body>
+<div class="wrap">
+<div class="top"><a class="b" href="labor.html">‹ Labor</a></div>
+<div class="sandbox">🧪 <b>Testseite.</b> Der Einstieg als kleine Geschichte: 6 Stationen mit Mitmachen. Nichts wird gesendet oder gespeichert.</div>
+<div class="stage" id="stage" aria-hidden="true"></div>
+<div class="dots" id="dots" role="img" aria-label="Fortschritt"></div>
+<div class="txt" id="txt" aria-live="polite"></div>
+<div class="nav" id="nav"><button type="button" id="bk" aria-label="Zurück">‹</button><button type="button" class="p" id="nx">Weiter</button><button type="button" class="s" id="sk">Überspringen</button></div>
+<div class="end" id="end">
+  <a class="p" href="universum.html?wiz=1">🧭 Rundgang im Universum starten</a>
+  <a href="planet.html">🪐 Planeten-System ansehen</a>
+  <a href="labor.html">‹ Zurück ins Labor</a>
+</div>
+<details class="card story"><summary>📖 Die ganze Geschichte lesen</summary><h3>Kapitel 1: Kein Postfach mehr</h3><p>Es gibt kein Klingeln. Kein Stapel ungelesener Zeilen, der sich wie ein unbezahlter Berg vor dir auftürmt. Wenn du den Raum betrittst, fällt als Erstes das Geräusch ab. In gewöhnlichen Messengern beginnt alles mit einem Postfach – mit einer Liste von Erwartungen, die schon da waren, bevor du angekommen bist. Hier nicht. Hier ist Weite. Dunkelheit, die nicht bedrückt, sondern atmet, wie eine Nacht weit draußen, wo die Straßenlaternen längst aufgehört haben.</p><p>Du stehst nicht vor einem Korb voller Zettel. Du stehst in einem Raum. Anfangs wirkt er fast leer, beinahe unheimlich still, weil man gewohnt ist, sofort von Stimmen überfallen zu werden. Doch genau darin liegt die erste Bewegung: Du musst nichts abarbeiten. Niemand verlangt eine Antwort, bevor du weißt, wo du bist. In der Ferne schimmern ein paar feine Lichtpunkte, weit verstreut wie Inseln auf dunklem Wasser.</p><p>Und wenn doch einmal jemand an dich denkt, dann schreit es nicht. Der Stern dieses Menschen leuchtet nur ein wenig wärmer, ein leiser Puls, der wartet. Mehr nicht. Du entscheidest, wann du hinschaust.</p><p>Das ist die erste Regel, die sich ganz von selbst zeigt, ohne dass sie jemand aufschreibt: Dieser Ort gehört nicht dem Lärm. Er gehört der Gegenwart.</p><h3>Kapitel 2: Dein Name im Raum</h3><p>In anderen Welten füllt man Formulare aus und hofft, dass am Ende ein Profil steht. Hier setzt du deinen Namen nicht in ein Feld – du setzt ein Zeichen in die Dunkelheit.</p><p>Du wählst, wie du hier heißen willst, und im selben Moment zieht sich die Weite ein kleines Stück zusammen, um dir einen Platz zu geben. Ein einzelner, warmer Lichtpunkt entsteht, oben links im goldenen Schnitt des Raums. Ruhig, klar, mit einer zarten Aura, die nicht blendet, sondern trägt. Dein Stern.</p><p>Wenn du deinen Namen setzt, bist du nicht länger Gast hinter einem Fenster. Du bist ein Punkt mit Richtung. Wer dich später sucht, findet keinen leeren Schatten, sondern genau dieses ruhige Leuchten. Und für dich selbst ist es der Anker: Wohin du auch fliegst, mit einem Tipp auf „Zu mir“ stehst du wieder in deiner Mitte.</p><h3>Kapitel 3: Umsehen und prüfen</h3><p>Niemand springt gerne blind ins Dunkel, nur weil irgendwo ein Licht flackert. Also hebst du den Blick und tastest den Raum ab.</p><p>Du ziehst den Himmel mit einem Finger, zwei Finger lassen ihn näher kommen oder weiter weichen. Dein Sternbild breitet sich aus: Menschen, die du kennst, jeder ein Stern. Große, helle Sterne sind alte Freunde. Kleine, blasse sind noch frisch. Ein Stern mit Haken ist verifiziert, und wer neu bei dir anklopft, leuchtet am Rand mit einem orangenen Ring.</p><p>Du musst nicht sofort hin. Ein Tipp auf einen Stern zeigt dir eine Vorschau: wie lange ihr euch kennt, wie lange es still war, wer zuletzt geschrieben hat. Erst sehen, dann verstehen. Und wenn du dich entscheidest, öffnet sich das Gespräch im Fokus: Die neueste Nachricht steht vorn im Licht, ältere ziehen sich ruhig nach hinten, bis du sie mit einem Tipp zurückholst.</p><p>Eine Vorschau ist kein Versprechen. Du spürst die Stimmung, bevor du dich einlässt.</p><h3>Kapitel 4: Ein Planet als Gruppe</h3><p>Neben dem Universum liegt ein zweiter Raum, das Planeten-System. Wenn du dich ihm näherst, verändert sich der Maßstab. Aus fernen Punkten werden Planeten. Kein Chatkanal, der endlos nach unten rutscht, sondern ein eigener, klar umrissener Ort mit eigener Stimmung.</p><p>Ein Stern ist ein Mensch. Dein Sternbild sind die, denen du vertraust. Ein Planet ist ein Ort, an dem sich eine Gruppe wirklich trifft: für Partys in Valencia, für einen Lauf am Fluss, für einen Abend voller Musik. Er hat Gewicht, Grenzen und Atmosphäre.</p><p>Damit der Himmel ruhig bleibt, zeigt dir dein Planeten-System nur deine eigenen Planeten. Neue findest du beim Entdecken, wie auf einer Karte aus der Ferne: erst die Region, dann die Stadt als kleines Sonnensystem, dann der Planet. Offene Planeten stehen für alle sichtbar am Himmel, private Planeten bleiben unsichtbar, bis dich jemand einlädt. Den genauen Treffpunkt erfährst du erst, wenn du dazugehörst. Und weil dort echte Menschen aufeinandertreffen, ist es ein Ort für Erwachsene, mit Regeln, die jeder kennt, und einem Knopf zum Melden.</p><p>Du kannst eintreten, verweilen – und auch wieder gehen, ohne dass die Welt davon zerbricht.</p><h3>Kapitel 5: Der Ruf nach dem ersten Freund</h3><p>Ein einzelner Stern in der Dunkelheit ist ruhig, manchmal ein wenig einsam – aber nicht verloren. Wenn du jemanden holen willst, brauchst du kein Megafon. Es reicht ein gerichtetes Signal.</p><p>Von deinem warmen Lichtpunkt aus zieht sich eine feine Linie in die Weite. Du rufst nicht hundert Unbekannte an. Du schickst ein Zeichen an einen Menschen, von dem du weißt, dass er hierher passt: mit seinem Handle, mit einem Namen, mit einem Link.</p><p>Das Schöne daran ist die Ruhe. Jeder entscheidet selbst. Ohne Antwort passiert nichts, niemand wird bedrängt, niemand steht auf einer Liste. Und wenn dein Freund zusagt, entsteht ein gemeinsamer Raum, den nur ihr beide kennt, verschlüsselt, so dass er wirklich euch gehört. Du kannst sogar einen Umschlag schicken, der erst aufgeht, wenn die Zeit gekommen ist: Der Server kennt nur den verschlossenen Umschlag, nie den Inhalt.</p><p>Ein einziger Mensch, der deinem Signal folgt, verändert schon das Gleichgewicht der Nacht.</p><h3>Kapitel 6: Der Raum füllt sich</h3><p>Dann ist da plötzlich ein zweiter Stern. Nicht weit von deinem entfernt, warm und deutlich, und zwischen euch spannt sich eine feine Linie aus Licht. Die Stille ist nicht verschwunden – sie hat sich verwandelt. Aus Leere wird geteilte Gegenwart.</p><p>Schritt für Schritt wächst ein Himmel, der nicht überfüllt ist, sondern lebendig. Jeder neue Stern bringt sein eigenes Licht mit. Irgendwann fliegt vielleicht ein Komet vorbei, klar als Partner gekennzeichnet, einer nur, für alle sichtbar, ohne Tracking. Und wenn zwei Sternbilder einander vertrauen, dürfen sie sich auf einer Karte zeigen: du siehst die Namen deiner Sterne, die des anderen bleiben anonym.</p><p>Nichts hier wurde dir durch ein dickes Regelwerk aufgezwungen. Du hast den Raum betreten, deinen Namen gesetzt, dich umgesehen, einen Planeten erkannt, einen Freund gerufen und gespürt, wie Verbindung entsteht.</p><p>Der stille Einstieg ist vorbei – und der eigentliche Himmel liegt offen vor euch.</p></details>
+</div>
+<button type="button" id="fb" aria-label="Feedback geben">💬</button>
+<script src="wizard.js"></script>
+<script>
+(function(){
+  function $(i){return document.getElementById(i)}
+  function esc(s){return String(s).replace(/[&<>"]/g,function(c){return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]})}
+  var rm=window.matchMedia&&matchMedia('(prefers-reduced-motion:reduce)').matches;
+  var K=[
+   {k:'Kapitel 1',t:'Kein Postfach mehr',p:'Hier beginnt nichts mit einem Stapel ungelesener Nachrichten. Es ist still. Nichts drängt, du musst nichts abarbeiten – wer an dich denkt, leuchtet nur leise.'},
+   {k:'Kapitel 2',t:'Dein Name im Raum',p:'Du füllst kein Formular aus – du setzt ein Zeichen. Dein Name entzündet deinen Stern. Er zeigt, wo du stehst, noch bevor ein Wort gefallen ist.',a:'name'},
+   {k:'Kapitel 3',t:'Umsehen, ohne einzutreten',p:'Ziehen, zoomen, einen Stern antippen: Du bekommst eine Vorschau, bevor du dich einlässt. Probier es – tipp einen Stern.',a:'peek'},
+   {k:'Kapitel 4',t:'Ein Planet ist eine Gruppe',p:'Planeten sind Gruppen, die sich wirklich treffen – jede mit eigener Stimmung. Du findest sie über Region und Stadt. Den genauen Treffpunkt siehst du erst, wenn du dabei bist.'},
+   {k:'Kapitel 5',t:'Der Ruf nach dem ersten Freund',p:'Kein Megafon: ein Signal an einen Menschen. Jeder entscheidet selbst – ohne Antwort passiert nichts.',a:'call'},
+   {k:'Kapitel 6',t:'Der Raum füllt sich',p:'Ein zweiter Stern, eine Linie aus Licht. Dein Himmel wächst ruhig, mit Sternen und Planeten. Der Einstieg ist vorbei – der Himmel liegt offen vor euch.'}
+  ];
+  var i=0,name='',called=false,peek=-1;
+  function stars(n,seed){var h='';for(var s=0;s<n;s++){var x=(s*97+seed)%400,y=(s*53+seed*3)%360;h+='<circle class="tw" cx="'+x+'" cy="'+y+'" r="'+(s%4?.8:1.3)+'" fill="#fff" style="animation-delay:'+((s%7)*.4)+'s"/>'}return h}
+  function me(x,y,lbl){return '<g class="pop"><circle cx="'+x+'" cy="'+y+'" r="20" fill="none" stroke="#f59e0b" stroke-width="2"/><text x="'+x+'" y="'+(y+7)+'" text-anchor="middle" font-size="20" fill="#ffd45a">★</text><text x="'+x+'" y="'+(y+38)+'" text-anchor="middle" font-size="12" font-weight="700" fill="#e8edf5">'+esc(lbl)+'</text></g>'}
+  function star(x,y,r,col,lbl,idx,faint){return '<g class="'+(idx!==undefined?'st':'')+'" '+(idx!==undefined?'data-s="'+idx+'" tabindex="0" role="button" aria-label="'+esc(lbl)+'"':'')+' opacity="'+(faint?.35:1)+'"><circle cx="'+x+'" cy="'+y+'" r="'+(r+14)+'" fill="transparent"/><text x="'+x+'" y="'+(y+r*.4)+'" text-anchor="middle" font-size="'+(r*2)+'" fill="'+col+'">★</text>'+(lbl?'<text x="'+x+'" y="'+(y+r+14)+'" text-anchor="middle" font-size="11" fill="#cfd8ea">'+esc(lbl)+'</text>':'')+'</g>'}
+  function scene(){
+    var h='<svg viewBox="0 0 400 360" role="presentation">'+stars(i===0?18:46,i*13);
+    if(i===0){h+='<ellipse cx="200" cy="190" rx="150" ry="70" fill="#0a1226" opacity=".5"/><g class="fd"><circle cx="90" cy="120" r="2" fill="#7da0ff"/><circle cx="300" cy="250" r="2" fill="#7da0ff"/><circle cx="330" cy="90" r="1.6" fill="#7da0ff"/></g>'}
+    if(i===1){h+=me(120,120,name||'Dein Name')}
+    if(i===2){h+=me(100,100,name||'Ich');
+      var S=[[250,90,10,'#ffd45a','Gesa'],[300,200,7,'#9db6ff','Alex'],[180,240,9,'#ffd45a','Mara'],[90,270,6,'#9db6ff','Lena']];
+      S.forEach(function(s,k){h+='<line x1="100" y1="100" x2="'+s[0]+'" y2="'+s[1]+'" stroke="#f59e0b" stroke-opacity=".25"/>'});
+      S.forEach(function(s,k){h+=star(s[0],s[1],s[2],s[3],s[4],k)});
+      if(peek>=0){var s=S[peek];h+='<g class="fd"><rect x="'+Math.min(230,Math.max(10,s[0]-70))+'" y="'+Math.min(300,s[1]+28)+'" width="150" height="48" rx="10" fill="#0d1426" stroke="#22d3ee"/><text x="'+(Math.min(230,Math.max(10,s[0]-70))+10)+'" y="'+(Math.min(300,s[1]+28)+20)+'" font-size="12" font-weight="700" fill="#e8edf5">'+esc(s[4])+' · seit 4 Monaten</text><text x="'+(Math.min(230,Math.max(10,s[0]-70))+10)+'" y="'+(Math.min(300,s[1]+28)+38)+'" font-size="11" fill="#8793ab">zuletzt vor 3 Tagen</text></g>'}}
+    if(i===3){[[110,120,26,'#b9a6ff','Valencia Nights'],[290,110,18,'#ff8a5b','Rooftop'],[200,250,22,'#22d3ee','Ruzafa Beats']].forEach(function(p,k){h+='<g class="pop" style="animation-delay:'+(k*.25)+'s"><ellipse cx="'+p[0]+'" cy="'+p[1]+'" rx="'+(p[2]*1.7)+'" ry="'+(p[2]*.38)+'" fill="none" stroke="'+p[3]+'" stroke-opacity=".5" transform="rotate(-18 '+p[0]+' '+p[1]+')"/><circle cx="'+p[0]+'" cy="'+p[1]+'" r="'+p[2]+'" fill="'+p[3]+'" fill-opacity=".88"/><circle cx="'+(p[0]-p[2]*.3)+'" cy="'+(p[1]-p[2]*.3)+'" r="'+(p[2]*.5)+'" fill="#fff" fill-opacity=".2"/><text x="'+p[0]+'" y="'+(p[1]+p[2]+16)+'" text-anchor="middle" font-size="11" fill="#e8edf5">'+p[4]+'</text></g>'})}
+    if(i===4){h+=me(110,200,name||'Ich');
+      if(called){h+='<line class="ln" x1="130" y1="190" x2="290" y2="120" stroke="#22d3ee" stroke-width="2"/><g class="fd" style="animation-delay:1.2s"><circle class="rg" cx="300" cy="115" r="12" fill="none" stroke="#22d3ee"/>'+star(300,115,10,'#9db6ff','?')+'</g>'}
+      else h+=star(300,115,10,'#9db6ff','Jemand',undefined,true)}
+    if(i===5){h+=me(110,200,name||'Ich')+'<line class="ln" x1="130" y1="190" x2="290" y2="120" stroke="#f59e0b" stroke-opacity=".7" stroke-width="2"/><g class="pop" style="animation-delay:.5s">'+star(300,115,12,'#ffd45a','Dein Freund')+'</g>'
+      +'<g class="pop" style="animation-delay:1.1s"><ellipse cx="240" cy="270" rx="46" ry="11" fill="none" stroke="#b9a6ff" stroke-opacity=".5" transform="rotate(-18 240 270)"/><circle cx="240" cy="270" r="22" fill="#b9a6ff" fill-opacity=".88"/></g><line class="ln" x1="300" y1="125" x2="250" y2="250" stroke="#b9a6ff" stroke-opacity=".5" style="animation-delay:1.4s"/>'}
+    $('stage').innerHTML=h+'</svg>'}
+  function render(){
+    var c=K[i];
+    $('dots').innerHTML=K.map(function(_,k){return '<i class="'+(k===i?'on':k<i?'done':'')+'"></i>'}).join('');
+    var a='';
+    if(c.a==='name')a='<div class="act"><label class="fine" for="nm">Wie willst du hier heißen?</label><input id="nm" type="text" maxlength="20" autocomplete="off" placeholder="z. B. MrDrag" value="'+esc(name)+'"></div>';
+    if(c.a==='call')a='<div class="act"><button type="button" class="btn p" id="cl" style="width:100%">'+(called?'✔ Signal gesendet (Demo)':'✨ Signal senden')+'</button><div class="fine" style="margin-top:.4rem">Demo: Es wird nichts gesendet.</div></div>';
+    $('txt').innerHTML='<div class="kap">'+c.k+' von 6</div><h2>'+esc(c.t)+'</h2><p>'+esc(c.p)+'</p>'+a;
+    $('nx').textContent=i===K.length-1?'Fertig':'Weiter';$('bk').style.visibility=i?'visible':'hidden';
+    scene();
+    var nm=$('nm');if(nm)nm.oninput=function(){name=nm.value.trim();scene()};
+    var cl=$('cl');if(cl)cl.onclick=function(){called=true;render()}}
+  function done(){$('stage').parentNode.querySelectorAll('.dots,.txt,.nav').forEach(function(e){e.style.display='none'});$('end').style.display='block';
+    $('stage').innerHTML='<svg viewBox="0 0 400 360">'+stars(60,5)+me(130,140,name||'Ich')+'<text x="200" y="320" text-anchor="middle" font-size="15" fill="#cfd8ea">Der Himmel liegt offen.</text></svg>'}
+  $('nx').onclick=function(){if(i<K.length-1){i++;render()}else done()};
+  $('bk').onclick=function(){if(i>0){i--;render()}};
+  $('sk').onclick=done;
+  $('stage').addEventListener('click',function(e){var g=e.target.closest('[data-s]');if(g&&i===2){peek=+g.dataset.s;scene()}});
+  $('stage').addEventListener('keydown',function(e){if((e.key==='Enter'||e.key===' ')&&i===2){var g=e.target.closest('[data-s]');if(g){e.preventDefault();peek=+g.dataset.s;scene()}}});
+  document.addEventListener('keydown',function(e){if(e.target.tagName==='INPUT')return;if(e.key==='ArrowRight')$('nx').click();if(e.key==='ArrowLeft')$('bk').click()});
+  $('fb').onclick=function(){Wiz.page='Der stille Einstieg';Wiz.feedback({where:'Der stille Einstieg'})};
+  render();
+})();
+</script>
+</body>
+</html>
