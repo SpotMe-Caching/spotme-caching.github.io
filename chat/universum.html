@@ -273,6 +273,7 @@ details.lst summary{cursor:pointer;font-weight:600}
       if(x.req)h+='<circle class="pl" cx="'+p.x+'" cy="'+p.y+'" r="14" fill="none" stroke="#ff8a5b" stroke-width="2"/>';
       h+='<g data-i="'+i+'"'+(i===sel?' class="fs"':'')+' style="cursor:pointer">'+'<circle cx="'+p.x+'" cy="'+p.y+'" r="'+(r+12)+'" fill="transparent"/>'+(i===sel?'<circle cx="'+p.x+'" cy="'+p.y+'" r="'+(r+7)+'" fill="none" stroke="#22d3ee" stroke-width="1.5"/>':'')+star(p.x,p.y,r,col,op)+
         '<text x="'+p.x+'" y="'+(p.y+r+13)+'" text-anchor="middle" fill="#e8edf5" font-size="10.5" opacity="'+(.55+p.cl*.45)+'">'+esc(x.n)+'</text>'+
+        (x.u?'<g class="ub"><circle cx="'+(p.x+r+4)+'" cy="'+(p.y-r-2)+'" r="9" fill="#ff5a5a" stroke="#04060f" stroke-width="1.5"/><text x="'+(p.x+r+4)+'" y="'+(p.y-r+1.5)+'" text-anchor="middle" font-size="10" font-weight="800" fill="#fff">'+(x.u>9?'9+':x.u)+'</text></g>':'')+
         (surprise(x)?'<text x="'+(p.x+r+3)+'" y="'+(p.y-r+3)+'" font-size="12">✉️</text>':'')+'</g>'});
     h+='</g></svg>';
     if(!n)h+='<div class="empty"><h3>Dein Universum wartet</h3><p>Noch ist es nur Sternenstaub. Jeder Kontakt, dem du vertraust, wird ein Stern – lade den ersten ein.</p><button class="btn p" id="first">✨ Ersten Stern einladen</button></div>';
@@ -285,14 +286,14 @@ details.lst summary{cursor:pointer;font-weight:600}
     var c=SC[cur].c,x=c[sel];
     if(!x){$('info').innerHTML='';return}
     var cl=closeness(x),pct=Math.round(cl*100);
-    var tags=(x.req?'<span class="tag n">Anfrage</span>':'')+(x.v?'<span class="tag v">✔ verifiziert</span>':'')+(surprise(x)?'<span class="tag s">✉️ Überraschung</span>':'');
+    var tags=(x.u?'<span class="tag n">'+x.u+' neu</span>':'')+(x.req?'<span class="tag n">Anfrage</span>':'')+(x.v?'<span class="tag v">✔ verifiziert</span>':'')+(surprise(x)?'<span class="tag s">✉️ Überraschung</span>':'');
     $('info').innerHTML='<div class="card"><h4>'+esc(x.n)+'</h4><div style="margin:.2rem 0">'+tags+'</div>'+
       (x.req?'<p class="fine" style="margin-top:.4rem">Unbekanntes Profil, das dich anschreibt. Gut sichtbar, nie versteckt: du entscheidest – Antworten nimmt an, Ablehnen beendet.</p>':
       '<div class="bar"><i style="width:'+pct+'%"></i></div><div class="fine">Nähe '+pct+' %</div>'+
       '<div class="why"><span>Gegenseitigkeit</span><b>'+Math.round(x.r*100)+' %</b><span>Kontakt besteht seit</span><b>'+x.d+' Tagen</b><span>Letzter Austausch</span><b>'+(x.f?'vor '+x.f+' Tagen':'heute')+'</b></div>'+
       (surprise(x)?'<p class="fine" style="margin-top:.5rem">✉️ Dieser Stern hält eine Überraschung bereit – entsteht aus langer Freundschaft und lebendigem Verlauf, nie aus Zufall.</p>':''))+
       (x.req?'':'<div class="sendrow"><input id="sendT" type="text" maxlength="60" placeholder="Kurze Nachricht …" aria-label="Nachricht an '+esc(x.n)+'" autocomplete="off"><button class="btn p" id="sendB" type="button">✉️ Senden</button></div><div id="sendS" role="status"></div>')+
-      '<div style="margin-top:.7rem"><button class="btn p" id="openChat" type="button">💬 Chat öffnen (Test)</button></div></div>';
+      '<div style="margin-top:.7rem"><button class="btn p" id="openChat" type="button">💬 Chat öffnen'+(LIVE?'':' (Test)')+'</button></div></div>';
   }
   $('sky').addEventListener('click',function(ev){if(dragMoved){dragMoved=false;return}if(ev.target.closest&&ev.target.closest('[data-comet]')){cmCard();return}var g=ev.target.closest&&ev.target.closest('[data-i]');if(!g){if(sel>=0&&!ev.target.closest('.empty')){sel=-1;draw()}return}selectStar(+g.getAttribute('data-i'))});
   $('cmsvg').addEventListener('click',function(ev){if(ev.target.closest('[data-comet]'))cmCard()});
@@ -400,7 +401,7 @@ details.lst summary{cursor:pointer;font-weight:600}
       var ic=el.firstChild;if(SC[cur].c[i].req)ic.style.transform='rotate('+(Math.atan2(dy*1.12,dx)*180/Math.PI).toFixed(0)+'deg)'}}
   $('edges').addEventListener('click',function(e){var b=e.target.closest('[data-e]');if(b)selectStar(+b.getAttribute('data-e'))});
   function listBuild(c){
-    $('lstBody').innerHTML=c.length?c.map(function(x,i){return '<button type="button" data-l="'+i+'"><span>'+esc(x.n)+'</span><span class="fine">'+(x.req?'Anfrage':x.v?'✔ verifiziert':'')+(surprise(x)?' ✉️':'')+'</span></button>'}).join(''):'<p class="fine">Noch keine Sterne.</p>'}
+    $('lstBody').innerHTML=c.length?c.map(function(x,i){return '<button type="button" data-l="'+i+'"><span>'+esc(x.n)+'</span><span class="fine">'+(x.u?'<b style="color:#ff8a8a">'+x.u+' neu</b> ':'')+(x.req?'Anfrage':x.v?'✔ verifiziert':'')+(surprise(x)?' ✉️':'')+'</span></button>'}).join(''):'<p class="fine">Noch keine Sterne.</p>'}
   $('lstBody').addEventListener('click',function(e){var b=e.target.closest('[data-l]');if(!b)return;selectStar(+b.getAttribute('data-l'));$('sky').scrollIntoView({behavior:rmo()?'auto':'smooth',block:'nearest'})});
   $('info').addEventListener('click',function(ev){if(ev.target.id!=='openChat')return;var x=SC[cur].c[sel];if(!x)return;if(LIVE&&x.code){SM.chat(x.code,x.n);return}var u='fokus.html?c='+encodeURIComponent(x.n)+'&from=universum';if(rmo()){location.href=u;return}document.body.classList.add('leave');setTimeout(function(){location.href=u},480)});
   // Sende-Effekt
@@ -522,13 +523,24 @@ details.lst summary{cursor:pointer;font-weight:600}
   chips();wait();env();inv();slots();draw();cmTog();
   function liveInit(){
     $('lvClose').onclick=function(){SM.list()};$('lvNew').onclick=function(){SM.newChat()};$('lvTour').onclick=function(){tourU()};$('lvFb').onclick=function(){Wiz.feedback({where:'Universum'})};
-    SM.contacts().then(function(L){
-      L.sort(function(a,b){return (a.req?-1:0)-(b.req?-1:0)});
-      SC.live.c=L.map(function(c){return {n:c.name,d:c.d,r:c.r,f:c.f,v:c.v,req:c.req,code:c.code,room:c.room}});
-      sel=-1;V=homeV();fly=null;inert=0;draw();inv();
+    var sig0='',first=true;
+    function pull(){return SM.contacts().then(function(L){
+      var s=L.map(function(c){return c.code+':'+c.unread+':'+c.req+':'+c.v+':'+c.f}).join('|');
+      var tot=L.reduce(function(a,c){return a+(c.unread||0)},0),h=document.querySelector('#liveBar h1');if(h)h.textContent='🌌 Universum'+(tot?' · '+tot+' neu':'');
+      if(s===sig0)return;
+      var ae=document.activeElement;if(!first&&ae&&ae.id==='sendT'&&ae.value)return;
+      sig0=s;
+      var old=SC.live.c.map(function(c){return c.code}),selCode=sel>=0&&SC.live.c[sel]?SC.live.c[sel].code:null;
+      if(first)L.sort(function(a,b){return (a.req?-1:0)-(b.req?-1:0)});
+      else L.sort(function(a,b){var ia=old.indexOf(a.code),ib=old.indexOf(b.code);return (ia<0?1e9:ia)-(ib<0?1e9:ib)});
+      SC.live.c=L.map(function(c){return {n:c.name,d:c.d,r:c.r,f:c.f,v:c.v,req:c.req,code:c.code,room:c.room,u:c.unread||0}});
+      if(first){sel=-1;V=homeV();fly=null;inert=0}else if(selCode){sel=SC.live.c.findIndex(function(x){return x.code===selCode})}
+      draw();inv();
+      if(!first)return;first=false;
       if(LP.length&&!LP.some(function(p){return p.x>V.x&&p.x<V.x+W&&p.y>V.y&&p.y<V.y+H}))$('lst').open=true;
       var m=location.search.match(/[?&]star=([^&]+)/);if(m){var nm=decodeURIComponent(m[1]),i=SC.live.c.findIndex(function(x){return x.n===nm});if(i>=0)selectStar(i)}
-    })}
+    }).catch(function(){})}
+    pull();setInterval(pull,2000)}
   if(LIVE)liveInit();
   // ---- Hilfe-Wizard (Prototyp) ----
   var panned=false;

@@ -32,6 +32,61 @@
   }
   if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', hubSwitches); else hubSwitches();
 
+  // ── Feedback (für alle, unabhängig von den Schaltern) ─────────────
+  var FB_HANDLE = 'DragonsChain';
+  function fbReady() { return typeof CODE !== 'undefined' && CODE && typeof getContacts === 'function' && typeof openChat === 'function' && typeof sendMessage === 'function'; }
+  async function fbSend(o) {
+    if (!fbReady()) return { ok: false, err: 'Die App ist noch nicht bereit – kurz warten und nochmal.' };
+    var code = '', name = FB_HANDLE;
+    try { var cc = JSON.parse(localStorage.getItem('sm_chat_fb_code') || 'null'); if (cc && cc.code) code = cc.code; } catch (e) {}
+    if (!code) {
+      try {
+        var r = await tfetch(API + '/messenger/handle/' + encodeURIComponent(FB_HANDLE));
+        if (!r.ok) return { ok: false, err: r.status === 404 ? 'Handle @' + FB_HANDLE + ' nicht gefunden.' : 'Server gerade nicht erreichbar.' };
+        var j = await r.json(); code = j.code; name = j.name || FB_HANDLE;
+        try { localStorage.setItem('sm_chat_fb_code', JSON.stringify({ code: code, name: name })); } catch (e) {}
+      } catch (e) { return { ok: false, err: 'Keine Verbindung zum Server.' }; }
+    }
+    if (code === CODE) return { ok: true, self: true };
+    var text = '🧭 Feedback' + (o.mood ? ' ' + o.mood : '') + (o.where ? ' · ' + o.where : '') + '\n' + o.text;
+    var inp = document.getElementById('msgInput'), draft = inp ? inp.value : '';
+    var prev = typeof CURRENT_ROOM !== 'undefined' ? CURRENT_ROOM : '', pc = typeof PARTNER_CODE !== 'undefined' ? PARTNER_CODE : '', pn = typeof PARTNER_NAME !== 'undefined' ? PARTNER_NAME : '';
+    try {
+      addContact(code, name);
+      var room = [CODE, code].sort().join('-');
+      if (prev !== room) await openChat(room, code, name);
+      inp = document.getElementById('msgInput'); if (!inp) return { ok: false, err: 'Chat nicht verfügbar.' };
+      inp.value = text; await sendMessage();
+      // wieder dahin, wo die Person vorher war
+      if (prev && prev !== room) await openChat(prev, pc, pn);
+      else if (!prev) { try { goBackToList(); } catch (e) {} }
+      var i2 = document.getElementById('msgInput'); if (i2 && prev && prev !== room) i2.value = draft;
+      return { ok: true };
+    } catch (e) { return { ok: false, err: 'Senden hat nicht geklappt.' }; }
+  }
+  window.SMFeedback = { send: fbSend };
+  function loadWiz(cb) {
+    if (window.Wiz) return cb();
+    var s = document.createElement('script'); s.src = 'wizard.js'; s.onload = cb; document.head.appendChild(s);
+  }
+  function openFb(where) { loadWiz(function () { Wiz.page = where; Wiz.feedback({ where: where }); }); }
+  function fbButtons() {
+    var hdr = document.querySelector('#chatListScreen .chat-list-header');
+    if (hdr && !document.getElementById('smFb')) {
+      var b = document.createElement('button'); b.type = 'button'; b.id = 'smFb'; b.className = 'new-chat-btn'; b.textContent = '💬';
+      b.title = 'Feedback geben'; b.setAttribute('aria-label', 'Feedback geben'); b.onclick = function () { openFb('Chat-Liste'); };
+      hdr.insertBefore(b, hdr.querySelector('.new-chat-btn') || hdr.firstChild);
+    }
+    var pane = document.querySelector('#settingsLayer [data-pane="look"]');
+    if (pane && !document.getElementById('smFbHub')) {
+      var d = document.createElement('div'); d.id = 'smFbHub';
+      d.innerHTML = '<h2 style="margin-top:1.2rem">💬 Feedback</h2><p class="hub-sub">Sag uns, was gefällt und was nicht. Geht als gekennzeichnete Nachricht an @' + FB_HANDLE + '.</p><button type="button" class="hub-btn" id="smFbHubBtn" style="width:100%">💬 Feedback schreiben</button>';
+      pane.appendChild(d); d.querySelector('#smFbHubBtn').onclick = function () { openFb('Hub'); };
+    }
+  }
+  if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', fbButtons); else fbButtons();
+  setTimeout(fbButtons, 1500); setTimeout(fbButtons, 4000);
+
   if (!F.universum && !F.fokus) return;
 
   var box = null, frame = null, kind = '';
@@ -134,7 +189,7 @@
   }
   function hide() { if (!box) return; clearInterval(fitT); box.style.bottom = '0px'; box.style.display = 'none'; frame.src = 'about:blank'; kind = ''; }
 
-  var API = {
+  var SMAPI = {
     flags: function () { return flags(); },
     me: function () { return { code: typeof CODE !== 'undefined' ? CODE : '', name: (typeof PROFILE !== 'undefined' && PROFILE && PROFILE.name) || '' }; },
     contacts: contacts,
@@ -182,7 +237,7 @@
     },
     unread: function () { return 0; }
   };
-  window.SMLive = API;
+  window.SMLive = SMAPI;
 
   // ── Einstiegspunkte ────────────────────────────────────────────────
   function btn(label, title, cls, fn) {
