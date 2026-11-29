@@ -296,8 +296,10 @@ input[type=range]{width:100%;accent-color:var(--cy)}
     return SM.messages(ROOM).then(function(arr){
       stat('Live · '+arr.length+' Nachrichten');
       arr=arr.slice(-40);var s2=arr.length+':'+(arr.length?arr[arr.length-1].ts:0);if(s2===sig&&!first)return;sig=s2;
-      if(first||arr.length<MSG.length){MSG=[];arr.forEach(function(m){m.i=MSG.length;MSG.push(m)});build();return}
-      for(var i=MSG.length;i<arr.length;i++)add(arr[i])}).then(function(){mediaSync()}).catch(function(e){stat('Live · Fehler: '+(e&&e.message||e))})}
+      var lastOld=MSG.length?MSG[MSG.length-1].ts:null,idx=-1;
+      if(!first&&lastOld!=null)for(var k=arr.length-1;k>=0;k--)if(arr[k].ts===lastOld){idx=k;break}
+      if(first||idx<0){MSG=[];arr.forEach(function(m){m.i=MSG.length;MSG.push(m)});build();return}
+      for(var i=idx+1;i<arr.length;i++)add(arr[i])}).then(function(){mediaSync()}).catch(function(e){stat('Live · Fehler: '+(e&&e.message||e))})}
   function stat(t){var h=$('hId'),sm=h&&h.querySelector('small');if(sm)sm.textContent=t}
   window.addEventListener('error',function(e){if(LIVE)stat('Live · Fehler: '+(e.message||'?'))});
   window.addEventListener('unhandledrejection',function(e){if(LIVE)stat('Live · Fehler: '+(e.reason&&e.reason.message||e.reason))});
