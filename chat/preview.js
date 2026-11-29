@@ -96,6 +96,7 @@
   function day(ms) { return Math.max(0, Math.round(ms / 864e5)); }
 
   // ── Daten (nur lesen) ───────────────────────────────────────────────
+  var RC = {}; // Cache pro Raum: unveränderte Räume werden nicht erneut entschlüsselt
   async function contacts() {
     if (!ready()) return [];
     var cs = getContacts(), meta = getMeta(), seen = typeof getSeen === 'function' ? getSeen() : {}, now = Date.now(), by = {}, k;
@@ -107,7 +108,8 @@
       if (codes.indexOf(CODE) < 0) continue;
       var pc = codes.filter(function (x) { return x !== CODE; })[0];
       if (!pc) continue;
-      var msgs = await loadRoomMessages(room);
+      var raw = localStorage.getItem(k) || '', ch = RC[room], msgs;
+      if (ch && ch.raw === raw) msgs = ch.msgs; else { msgs = await loadRoomMessages(room); RC[room] = { raw: raw, msgs: msgs }; }
       if (!by[pc]) by[pc] = { code: pc, name: '', room: room, n: 0, mine: 0, theirs: 0, first: 0, last: 0, unread: 0 };
       var o = by[pc]; o.room = room; o.n = msgs.length;
       msgs.forEach(function (m) {
@@ -123,7 +125,7 @@
         d: o.first ? day(now - o.first) : 0,
         f: o.last ? day(now - o.last) : 60,
         r: hi ? lo / hi : 0,
-        v: m.ver ? 1 : 0, req: m.req ? 1 : 0, gone: m.gone ? 1 : 0, unread: o.unread
+        v: m.ver ? 1 : 0, req: m.req ? 1 : 0, gone: m.gone ? 1 : 0, unread: o.unread, n: o.n
       };
     }).filter(function (c) { return !c.gone; });
   }
@@ -182,13 +184,15 @@
     var url = what === 'planet' ? 'planet.html?live=1' : what === 'fokus'
       ? 'fokus.html?live=1&room=' + encodeURIComponent(opt.room) + '&c=' + encodeURIComponent(opt.name || '') + '&h=' + encodeURIComponent(opt.code || '')
       : 'universum.html?live=1' + (opt.star ? '&star=' + encodeURIComponent(opt.star) : '');
+    // gleiche Seite schon offen → nicht neu laden (kein Flackern, kein Zustandsverlust)
+    var same = box.style.display === 'block' && kind === what && frame.getAttribute('data-u') === url;
     kind = what;
-    frame.src = url;
+    if (!same) { frame.setAttribute('data-u', url); frame.src = url; }
     box.style.display = 'block';
     fit(); clearInterval(fitT); fitT = setInterval(fit, 300);
     try { sessionStorage.setItem('sm_live_started', '1'); } catch (e) {}
   }
-  function hide() { if (!box) return; clearInterval(fitT); box.style.bottom = '0px'; box.style.display = 'none'; frame.src = 'about:blank'; kind = ''; }
+  function hide() { if (!box) return; frame.removeAttribute('data-u'); clearInterval(fitT); box.style.bottom = '0px'; box.style.display = 'none'; frame.src = 'about:blank'; kind = ''; }
 
   var SMAPI = {
     flags: function () { return flags(); },

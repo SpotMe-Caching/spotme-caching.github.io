@@ -530,8 +530,9 @@ details.lst summary{cursor:pointer;font-weight:600}
       d.innerHTML='<b>✨ Sterne einladen</b><p class="fine" id="lvInvT" style="margin:.3rem 0 .6rem"></p><button class="btn p" type="button" id="lvInvB">＋ Jemanden einladen</button>';
       var l=$('lst');l.parentNode.insertBefore(d,l.nextSibling);$('lvInvB').onclick=function(){SM.newChat()}})();
     var sig0='',first=true;
-    function pull(){return SM.contacts().then(function(L){
-      var s=L.map(function(c){return c.code+':'+c.unread+':'+c.req+':'+c.v+':'+c.f}).join('|');
+    var pbusy=false;
+    function pull(){if(pbusy)return Promise.resolve();pbusy=true;return SM.contacts().then(function(L){
+      var s=L.map(function(c){return c.code+':'+c.unread+':'+c.req+':'+c.v+':'+c.n}).sort().join('|');
       var tot=L.reduce(function(a,c){return a+(c.unread||0)},0),h=document.querySelector('#liveBar h1');if(h)h.textContent='🌌 Universum'+(tot?' · '+tot+' neu':'');
       if(s===sig0)return;
       var ae=document.activeElement;if(!first&&ae&&ae.id==='sendT'&&ae.value)return;
@@ -545,8 +546,8 @@ details.lst summary{cursor:pointer;font-weight:600}
       if(!first)return;first=false;
       if(LP.length&&!LP.some(function(p){return p.x>V.x&&p.x<V.x+W&&p.y>V.y&&p.y<V.y+H}))$('lst').open=true;
       var m=location.search.match(/[?&]star=([^&]+)/);if(m){var nm=decodeURIComponent(m[1]),i=SC.live.c.findIndex(function(x){return x.n===nm});if(i>=0)selectStar(i)}
-    }).catch(function(){})}
-    pull();setInterval(pull,2000)}
+    }).catch(function(){}).then(function(){pbusy=false})}
+    pull();setInterval(function(){if(!document.hidden)pull()},4000)}
   if(LIVE)liveInit();
   // ---- Hilfe-Wizard (Prototyp) ----
   var panned=false;
