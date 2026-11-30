@@ -204,7 +204,9 @@ details summary{cursor:pointer;font-weight:600}
   function seekTo(x){if(emb){clk.b=x;clk.s=performance.now()}else au.currentTime=x}
   function mmss(x){x=Math.max(0,Math.floor(x));return Math.floor(x/60)+':'+('0'+x%60).slice(-2)}
   function chap(t){var k=0;for(var j=0;j<T.length;j++)if(t>=T[j])k=j;return k}
-  function tick(){if(!song)return;var t=now();$('smT').textContent=mmss(t);if(!tm){var k=chap(t);if(k!==i){i=k;ph=0;render()}var pn=phIdx(i,t);if(pn!==ph){ph=pn;applyPh()}}requestAnimationFrame(tick)}
+  var END=367; // Songlänge 6:07
+  function fin(){song=false;try{au.pause()}catch(e){}$('smIf').src='about:blank';$('sm').style.display='none';done()}
+  function tick(){if(!song)return;var t=now();if(t>=END&&!tm){fin();return}$('smT').textContent=mmss(t);if(!tm){var k=chap(t);if(k!==i){i=k;ph=0;render()}var pn=phIdx(i,t);if(pn!==ph){ph=pn;applyPh()}}requestAnimationFrame(tick)}
   fetch('einstieg.mp3',{method:'HEAD'}).then(function(r){if(r.ok){$('smGo').style.display='block';$('smEm').style.display='none'}}).catch(function(){});
   $('smGo').onclick=function(){song=true;$('smGo').style.display='none';$('smBar').style.display='flex';i=0;render();au.currentTime=0;var pr=au.play();if(pr&&pr.catch)pr.catch(function(){$('smT').textContent='Antippen zum Starten'});requestAnimationFrame(tick)};
   $('smPp').onclick=function(){if(emb){if(clk.on){clk.b=now();clk.on=false;$('smPp').textContent='▶'}else{clk.s=performance.now();clk.on=true;$('smPp').textContent='⏸';requestAnimationFrame(tick)}return}if(au.paused){au.play();$('smPp').textContent='⏸';requestAnimationFrame(tick)}else{au.pause();$('smPp').textContent='▶'}};
@@ -213,7 +215,7 @@ details summary{cursor:pointer;font-weight:600}
   $('smStart').onclick=function(){var b=$('smStart'),n=3;b.disabled=true;b.textContent=n;var iv=setInterval(function(){n--;if(n>0){b.textContent=n;return}clearInterval(iv);
     emb=true;song=true;$('smEmBox').querySelector('p').style.display='none';b.style.display='none';$('smBar').style.display='flex';i=0;ph=0;render();clk={b:0,s:performance.now(),on:true};requestAnimationFrame(tick);
     var t=$('smT');t.textContent='▶ JETZT im Player drücken!';t.style.color='#f59e0b';setTimeout(function(){t.style.color=''},2500)},1000)};
-  au.addEventListener('ended',function(){song=false;done()});
+  au.addEventListener('ended',fin);
   // Zeiten einstellen: beim Hören bei jedem Kapitelanfang "Jetzt" tippen
   function fl(n){var c=0;while(n>=FR[c].length){n-=FR[c].length;c++}return [c,n]}
   function lab(n){var f=fl(n);return 'Jetzt: K'+(f[0]+1)+' „'+HN[f[0]][f[1]]+' …“'}
