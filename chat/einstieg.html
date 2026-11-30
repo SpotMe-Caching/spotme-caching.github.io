@@ -66,6 +66,12 @@ details summary{cursor:pointer;font-weight:600}
 <div class="txt" id="txt" aria-live="polite"></div>
 <div class="nav" id="nav"><button type="button" id="bk" aria-label="Zurück">‹</button><button type="button" class="p" id="nx">Weiter</button><button type="button" class="s" id="sk">Überspringen</button></div>
 <div class="end" id="end">
+  <div class="card" id="song" style="background:var(--card);border:1px solid var(--bord);border-radius:16px;padding:.9rem 1rem;margin:.4rem 0 .8rem">
+    <b>🎧 Den Song dazu hören</b>
+    <p class="fine" style="margin:.3rem 0 .6rem">Beim Abspielen wird <b>suno.com</b> geladen – Suno sieht dabei deine IP-Adresse.</p>
+    <div id="songBox"><button type="button" class="btn p" id="songGo" style="width:100%">▶ Song laden</button></div>
+    <p class="fine" style="margin-top:.6rem">🎵 Song von Dragons Chain (<a href="https://suno.com/@mr_drag" target="_blank" rel="noopener noreferrer">@mr_drag auf Suno</a>) · erstellt mit <a href="https://suno.com" target="_blank" rel="noopener noreferrer">Suno</a></p>
+  </div>
   <a class="p" href="universum.html?wiz=1">🧭 Rundgang im Universum starten</a>
   <a href="planet.html">🪐 Planeten-System ansehen</a>
   <a href="labor.html">‹ Zurück ins Labor</a>
@@ -120,6 +126,7 @@ details summary{cursor:pointer;font-weight:600}
     var cl=$('cl');if(cl)cl.onclick=function(){called=true;render()}}
   function done(){$('stage').parentNode.querySelectorAll('.dots,.txt,.nav').forEach(function(e){e.style.display='none'});$('end').style.display='block';
     $('stage').innerHTML='<svg viewBox="0 0 400 360">'+stars(60,5)+me(130,140,name||'Ich')+'<text x="200" y="320" text-anchor="middle" font-size="15" fill="#cfd8ea">Der Himmel liegt offen.</text></svg>'}
+  $('songGo').onclick=function(){$('songBox').innerHTML='<iframe title="Suno-Song" src="https://suno.com/embed/1c2eadaf-f0fd-411a-a6ed-30d182e159fb" allow="autoplay; encrypted-media" referrerpolicy="no-referrer" loading="lazy" style="display:block;width:100%;height:420px;border:0;border-radius:14px;background:#000"></iframe>'};
   $('nx').onclick=function(){if(i<K.length-1){i++;render()}else done()};
   $('bk').onclick=function(){if(i>0){i--;render()}};
   $('sk').onclick=done;
