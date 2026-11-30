@@ -23,11 +23,11 @@
 
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover, interactive-widget=resizes-content">
-  <title>SpotMe Messenger</title>
-  <meta name="description" content="Der SpotMe Messenger: anonym und privat schreiben. Nur ein Name, keine Telefonnummer, keine E-Mail, keine Werbung. Als Link aufs Handy – ohne App-Store.">
+  <title>EinStern</title>
+  <meta name="description" content="Der EinStern: anonym und privat schreiben. Nur ein Name, keine Telefonnummer, keine E-Mail, keine Werbung. Als Link aufs Handy – ohne App-Store.">
   <meta property="og:type" content="website">
   <meta property="og:url" content="https://spotme-caching.github.io/chat/">
-  <meta property="og:title" content="SpotMe Messenger – Schreiben ohne Nummer, ohne E-Mail">
+  <meta property="og:title" content="EinStern – Schreiben ohne Nummer, ohne E-Mail">
   <meta property="og:description" content="Anonym und privat schreiben: nur ein Name, keine Telefonnummer, keine Werbung. Als Link aufs Handy – ohne App-Store.">
   <meta property="og:image" content="https://spotme-caching.github.io/chat/icons/spot_512.png">
   <meta name="twitter:card" content="summary">
@@ -148,7 +148,7 @@
       </div>
       <div class="hub-body">
         <section data-pane="ich">
-          <h2><img id="hubLogo" src="icons/spot_192.png" alt="iSee.Q" style="width:30px;height:30px;border-radius:8px;vertical-align:middle;margin-right:.45rem">Mein Messenger</h2>
+          <h2><img id="hubLogo" src="icons/spot_192.png" alt="EinStern" style="width:30px;height:30px;border-radius:8px;vertical-align:middle;margin-right:.45rem">Mein Messenger</h2>
           <p class="hub-sub">Alles an einem Ort – dein Profil, dein Look, deine Sicherheit.</p>
           <div class="hub-tiles">
             <div class="hub-tile"><b id="tChats">0</b><span>💬 Chats</span></div>
@@ -1364,7 +1364,7 @@ async function doBackup() {
     const file = new File([JSON.stringify(out)], `spot-chat-sicherung-${new Date().toISOString().slice(0, 10)}.json`, { type: 'application/json' });
     let done = false;
     if (navigator.canShare && navigator.canShare({ files: [file] })) {
-      try { await navigator.share({ files: [file], title: 'SpotMe Messenger – Sicherung' }); done = true; }
+      try { await navigator.share({ files: [file], title: 'EinStern – Sicherung' }); done = true; }
       catch (e) { if (e && e.name === 'AbortError') done = false; else { bkDownload(file); done = true; } }
     } else { bkDownload(file); done = true; }
     if (!done) {
