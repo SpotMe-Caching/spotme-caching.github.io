@@ -74,7 +74,7 @@ details summary{cursor:pointer;font-weight:600}
   <button type="button" class="btn p" id="smGo" style="width:100%;display:none">🎧 Mit Song erleben</button>
   <button type="button" class="btn p" id="smEm" style="width:100%">🎧 Mit Song erleben (Suno)</button>
   <div id="smEmBox" style="display:none"><p class="fine" style="margin:.2rem 0">1. <b>„Animation starten“</b> drücken: Countdown 3 · 2 · 1. 2. Bei <b>JETZT</b> im Player ▶ drücken. Suno sieht dabei deine IP.</p><iframe id="smIf" title="Suno-Song" allow="autoplay; encrypted-media" referrerpolicy="no-referrer" style="display:block;width:100%;height:300px;border:0;border-radius:14px;background:#000"></iframe><button type="button" class="btn p" id="smStart" style="width:100%;margin-top:.4rem">▶ Animation starten</button></div>
-  <div id="smBar" style="display:none;gap:.4rem;align-items:center"><button type="button" class="btn" id="smPp" aria-label="Pause">⏸</button><span class="fine" id="smT" style="flex:1;text-align:center">0:00</span><button type="button" class="btn" id="smM" title="1 Sek. zurück">−1</button><button type="button" class="btn" id="smP" title="1 Sek. vor">+1</button><button type="button" class="btn" id="smSet" title="Zeiten einstellen">⏱</button></div>
+  <div id="smBar" style="display:none;gap:.4rem;align-items:center"><button type="button" class="btn" id="smPp" aria-label="Pause">⏸</button><span class="fine" id="smT" style="flex:1;text-align:center">0:00</span><button type="button" class="btn" id="smM" title="1 Sek. zurück">−1</button><button type="button" class="btn" id="smP" title="1 Sek. vor">+1</button><button type="button" class="btn" id="smX" title="Abbrechen" aria-label="Abbrechen">✕</button><button type="button" class="btn" id="smEnd" title="Beenden">✕</button><button type="button" class="btn" id="smSet" title="Zeiten einstellen">⏱</button></div>
   <div id="smTm" class="fine" style="display:none;margin-top:.4rem"></div>
   <audio id="au" preload="none" src="einstieg.mp3"></audio>
 </div>
@@ -208,12 +208,14 @@ details summary{cursor:pointer;font-weight:600}
   function fin(){song=false;try{au.pause()}catch(e){}$('smIf').src='about:blank';$('sm').style.display='none';done()}
   function tick(){if(!song)return;var t=now();if(t>=END&&!tm){fin();return}$('smT').textContent=mmss(t);if(!tm){var k=chap(t);if(k!==i){i=k;ph=0;render()}var pn=phIdx(i,t);if(pn!==ph){ph=pn;applyPh()}}requestAnimationFrame(tick)}
   fetch('einstieg.mp3',{method:'HEAD'}).then(function(r){if(r.ok){$('smGo').style.display='block';$('smEm').style.display='none'}}).catch(function(){});
-  $('smGo').onclick=function(){song=true;$('smGo').style.display='none';$('smBar').style.display='flex';i=0;render();au.currentTime=0;var pr=au.play();if(pr&&pr.catch)pr.catch(function(){$('smT').textContent='Antippen zum Starten'});requestAnimationFrame(tick)};
+  $('smGo').onclick=function(){song=true;$('nav').style.display='none';$('smGo').style.display='none';$('smBar').style.display='flex';$('nav').style.display='none';i=0;render();au.currentTime=0;var pr=au.play();if(pr&&pr.catch)pr.catch(function(){$('smT').textContent='Antippen zum Starten'});requestAnimationFrame(tick)};
   $('smPp').onclick=function(){if(emb){if(clk.on){clk.b=now();clk.on=false;$('smPp').textContent='▶'}else{clk.s=performance.now();clk.on=true;$('smPp').textContent='⏸';requestAnimationFrame(tick)}return}if(au.paused){au.play();$('smPp').textContent='⏸';requestAnimationFrame(tick)}else{au.pause();$('smPp').textContent='▶'}};
+  $('smX').onclick=function(){location.reload()};
   $('smM').onclick=function(){seekTo(Math.max(0,now()-1))};$('smP').onclick=function(){seekTo(now()+1)};
+  $('smEnd').onclick=function(){fin()};
   $('smEm').onclick=function(){$('smEm').style.display='none';$('smEmBox').style.display='block';$('smIf').src='https://suno.com/embed/1c2eadaf-f0fd-411a-a6ed-30d182e159fb'};
   $('smStart').onclick=function(){var b=$('smStart'),n=3;b.disabled=true;b.textContent=n;var iv=setInterval(function(){n--;if(n>0){b.textContent=n;return}clearInterval(iv);
-    emb=true;song=true;$('smEmBox').querySelector('p').style.display='none';b.style.display='none';$('smBar').style.display='flex';i=0;ph=0;render();clk={b:0,s:performance.now(),on:true};requestAnimationFrame(tick);
+    emb=true;song=true;$('smEmBox').querySelector('p').style.display='none';b.style.display='none';$('smBar').style.display='flex';$('nav').style.display='none';i=0;ph=0;render();clk={b:0,s:performance.now(),on:true};requestAnimationFrame(tick);
     var t=$('smT');t.textContent='▶ JETZT im Player drücken!';t.style.color='#f59e0b';setTimeout(function(){t.style.color=''},2500)},1000)};
   au.addEventListener('ended',fin);
   // Zeiten einstellen: beim Hören bei jedem Kapitelanfang "Jetzt" tippen
