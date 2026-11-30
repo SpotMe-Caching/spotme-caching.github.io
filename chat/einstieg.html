@@ -64,9 +64,11 @@ details summary{cursor:pointer;font-weight:600}
 <div class="stage" id="stage" aria-hidden="true"></div>
 <div class="dots" id="dots" role="img" aria-label="Fortschritt"></div>
 <div class="txt" id="txt" aria-live="polite"></div>
-<div id="sm" style="display:none;margin:.2rem 0 .5rem">
-  <button type="button" class="btn p" id="smGo" style="width:100%">🎧 Mit Song erleben</button>
-  <div id="smBar" style="display:none;gap:.4rem;align-items:center"><button type="button" class="btn" id="smPp" aria-label="Pause">⏸</button><span class="fine" id="smT" style="flex:1;text-align:center">0:00</span><button type="button" class="btn" id="smSet" title="Zeiten einstellen">⏱</button></div>
+<div id="sm" style="margin:.2rem 0 .5rem">
+  <button type="button" class="btn p" id="smGo" style="width:100%;display:none">🎧 Mit Song erleben</button>
+  <button type="button" class="btn p" id="smEm" style="width:100%">🎧 Mit Song erleben (Suno)</button>
+  <div id="smEmBox" style="display:none"><p class="fine" style="margin:.2rem 0">1. Im Player ▶ drücken, 2. sofort hier <b>„Animation starten“</b>. Suno sieht dabei deine IP.</p><iframe id="smIf" title="Suno-Song" allow="autoplay; encrypted-media" referrerpolicy="no-referrer" style="display:block;width:100%;height:300px;border:0;border-radius:14px;background:#000"></iframe><button type="button" class="btn p" id="smStart" style="width:100%;margin-top:.4rem">▶ Animation starten</button></div>
+  <div id="smBar" style="display:none;gap:.4rem;align-items:center"><button type="button" class="btn" id="smPp" aria-label="Pause">⏸</button><span class="fine" id="smT" style="flex:1;text-align:center">0:00</span><button type="button" class="btn" id="smM" title="1 Sek. zurück">−1</button><button type="button" class="btn" id="smP" title="1 Sek. vor">+1</button><button type="button" class="btn" id="smSet" title="Zeiten einstellen">⏱</button></div>
   <div id="smTm" class="fine" style="display:none;margin-top:.4rem"></div>
   <audio id="au" preload="none" src="einstieg.mp3"></audio>
 </div>
@@ -133,8 +135,8 @@ details summary{cursor:pointer;font-weight:600}
   function done(){$('stage').parentNode.querySelectorAll('.dots,.txt,.nav').forEach(function(e){e.style.display='none'});$('end').style.display='block';
     $('stage').innerHTML='<svg viewBox="0 0 400 360">'+stars(60,5)+me(130,140,name||'Ich')+'<text x="200" y="320" text-anchor="middle" font-size="15" fill="#cfd8ea">Der Himmel liegt offen.</text></svg>'}
   $('songGo').onclick=function(){$('songBox').innerHTML='<iframe title="Suno-Song" src="https://suno.com/embed/1c2eadaf-f0fd-411a-a6ed-30d182e159fb" allow="autoplay; encrypted-media" referrerpolicy="no-referrer" loading="lazy" style="display:block;width:100%;height:420px;border:0;border-radius:14px;background:#000"></iframe>'};
-  $('nx').onclick=function(){if(song&&i<K.length-1)au.currentTime=T[i+1];if(i<K.length-1){i++;render()}else{song=false;au.pause();done()}};
-  $('bk').onclick=function(){if(i>0){i--;if(song)au.currentTime=T[i];render()}};
+  $('nx').onclick=function(){if(song&&i<K.length-1)seekTo(T[i+1]);if(i<K.length-1){i++;render()}else{song=false;au.pause();done()}};
+  $('bk').onclick=function(){if(i>0){i--;if(song)seekTo(T[i]);render()}};
   $('sk').onclick=function(){song=false;au.pause();done()};
   $('stage').addEventListener('click',function(e){var g=e.target.closest('[data-s]');if(g&&i===2){peek=+g.dataset.s;scene()}});
   $('stage').addEventListener('keydown',function(e){if((e.key==='Enter'||e.key===' ')&&i===2){var g=e.target.closest('[data-s]');if(g){e.preventDefault();peek=+g.dataset.s;scene()}}});
@@ -144,18 +146,23 @@ details summary{cursor:pointer;font-weight:600}
   // ---- Song-Modus: Audio steuert die Stationen (Datei: einstieg.mp3) ----
   var T=[0,69,118,164,243,288],song=false,tm=null; // Kapitel-Starts in Sekunden (1:09, 1:58, 2:44, 4:03, 4:48)
   try{var q=new URLSearchParams(location.search).get('t');if(q){var a=q.split(',').map(Number);if(a.length===6&&a.every(isFinite))T=a}}catch(e){}
-  var au=$('au');
+  var au=$('au'),emb=false,clk={b:0,s:0,on:false};
+  function now(){return emb?(clk.on?clk.b+(performance.now()-clk.s)/1000:clk.b):au.currentTime}
+  function seekTo(x){if(emb){clk.b=x;clk.s=performance.now()}else au.currentTime=x}
   function mmss(x){x=Math.max(0,Math.floor(x));return Math.floor(x/60)+':'+('0'+x%60).slice(-2)}
   function chap(t){var k=0;for(var j=0;j<T.length;j++)if(t>=T[j])k=j;return k}
-  function tick(){if(!song)return;var t=au.currentTime;$('smT').textContent=mmss(t);var k=chap(t);if(k!==i&&!tm){i=k;render()}requestAnimationFrame(tick)}
-  fetch('einstieg.mp3',{method:'HEAD'}).then(function(r){if(r.ok)$('sm').style.display='block'}).catch(function(){});
+  function tick(){if(!song)return;var t=now();$('smT').textContent=mmss(t);var k=chap(t);if(k!==i&&!tm){i=k;render()}requestAnimationFrame(tick)}
+  fetch('einstieg.mp3',{method:'HEAD'}).then(function(r){if(r.ok){$('smGo').style.display='block';$('smEm').style.display='none'}}).catch(function(){});
   $('smGo').onclick=function(){song=true;$('smGo').style.display='none';$('smBar').style.display='flex';i=0;render();au.currentTime=0;var pr=au.play();if(pr&&pr.catch)pr.catch(function(){$('smT').textContent='Antippen zum Starten'});requestAnimationFrame(tick)};
-  $('smPp').onclick=function(){if(au.paused){au.play();$('smPp').textContent='⏸';requestAnimationFrame(tick)}else{au.pause();$('smPp').textContent='▶'}};
+  $('smPp').onclick=function(){if(emb){if(clk.on){clk.b=now();clk.on=false;$('smPp').textContent='▶'}else{clk.s=performance.now();clk.on=true;$('smPp').textContent='⏸';requestAnimationFrame(tick)}return}if(au.paused){au.play();$('smPp').textContent='⏸';requestAnimationFrame(tick)}else{au.pause();$('smPp').textContent='▶'}};
+  $('smM').onclick=function(){seekTo(Math.max(0,now()-1))};$('smP').onclick=function(){seekTo(now()+1)};
+  $('smEm').onclick=function(){$('smEm').style.display='none';$('smEmBox').style.display='block';$('smIf').src='https://suno.com/embed/1c2eadaf-f0fd-411a-a6ed-30d182e159fb'};
+  $('smStart').onclick=function(){emb=true;song=true;$('smEmBox').querySelector('p').style.display='none';$('smStart').style.display='none';$('smBar').style.display='flex';$('smSet').style.display='none';i=0;render();clk={b:0,s:performance.now(),on:true};requestAnimationFrame(tick)};
   au.addEventListener('ended',function(){song=false;done()});
   // Zeiten einstellen: beim Hören bei jedem Kapitelanfang "Jetzt" tippen
   $('smSet').onclick=function(){if(tm){tm=null;$('smTm').style.display='none';return}tm=[0];$('smTm').style.display='block';
     $('smTm').innerHTML='Hör zu und tipp bei jedem neuen Kapitel auf <b>Jetzt</b>. <button type="button" class="btn" id="smNow">Jetzt: Kapitel 2</button><div id="smRes"></div>';
-    $('smNow').onclick=function(){tm.push(Math.round(au.currentTime));var n=tm.length;i=Math.min(n-1,5);render();
+    $('smNow').onclick=function(){tm.push(Math.round(now()));var n=tm.length;i=Math.min(n-1,5);render();
       $('smRes').textContent='Zeiten: '+tm.join(',');
       if(n>=6){T=tm.slice();tm=null;$('smNow').style.display='none';$('smRes').textContent='Fertig – Sekunden: '+T.join(',')+'  ('+T.map(mmss).join(' · ')+') – schick mir die Zeile.'}else $('smNow').textContent='Jetzt: Kapitel '+(n+1)}};
   render();
