@@ -1,6 +1,6 @@
 {
-  "name": "iSee.Q",
-  "short_name": "iSee.Q",
+  "name": "EinStern",
+  "short_name": "EinStern",
   "description": "Verschlüsselter P2P-Messanger  für iSee.Q – privat, mobil, offline-fähig.",
   "start_url": "https://spotme-caching.github.io/chat/index.html",
   "scope": "https://spotme-caching.github.io/chat/",
