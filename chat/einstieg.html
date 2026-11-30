@@ -130,7 +130,7 @@ details summary{cursor:pointer;font-weight:600}
     $('stage').innerHTML=h+'</svg>'}
 
   // ---- Phasen (aus dem Songtext): FR = Startanteil jeder Phase im Kapitel ----
-  var FR=[[0,0.373,0.687,0.787],[0,0.207,0.369,0.604,0.902],[0,0.269,0.362,0.436,0.553,0.76],[0,0.073,0.288,0.532,0.622,0.741,0.836],[0,0.219,0.343,0.642,0.786,0.891],[0,0.251,0.351,0.466,0.644,0.902]],HN=[["Es gibt kein","Hier ist Weite","In der Ferne","Und wenn jemand an dich"],["In anderen Welten","Du wählst, wie","Ein warmer Lichtpunkt","Du bist nicht länger","Mit einem Tipp"],["Niemand springt","Dein Sternbild breitet","Große, helle","Ein Haken heißt","Du musst nicht sofort","Und wenn du dich entscheidest"],["Neben dem Universum","Wenn du dich ihm","Ein Stern ist ein Mensch","Damit der Himmel","Neue findest","Offene Planeten","Den genauen Treffpunkt"],["Ein einzelner Stern","Von deinem Lichtpunkt","Du schickst ein Zeichen","Und wenn dein Freund","Du kannst sogar","Ein einziger Mensch"],["Dann ist da plötzlich","Schritt für Schritt","Irgendwann fliegt","Und wenn zwei Sternbilder","Nichts hier wurde","Der stille Einstieg ist"]],ph=0,D6=70,PT=[10,30,50,54,69,76,81,90,101,110,124,128,132,141,152,154,166,176,192,196,203,208,242,253,259,270,275,280,288,299,304,310,319,359];
+  var FR=[[0,0.373,0.687,0.787],[0,0.207,0.369,0.604,0.902],[0,0.269,0.362,0.436,0.553,0.76],[0,0.073,0.288,0.532,0.622,0.741,0.836],[0,0.219,0.343,0.642,0.786,0.891],[0,0.251,0.351,0.466,0.644,0.7,0.74,0.78,0.82,0.86,0.9,0.95]],HN=[["Es gibt kein","Hier ist Weite","In der Ferne","Und wenn jemand an dich"],["In anderen Welten","Du wählst, wie","Ein warmer Lichtpunkt","Du bist nicht länger","Mit einem Tipp"],["Niemand springt","Dein Sternbild breitet","Große, helle","Ein Haken heißt","Du musst nicht sofort","Und wenn du dich entscheidest"],["Neben dem Universum","Wenn du dich ihm","Ein Stern ist ein Mensch","Damit der Himmel","Neue findest","Offene Planeten","Den genauen Treffpunkt"],["Ein einzelner Stern","Von deinem Lichtpunkt","Du schickst ein Zeichen","Und wenn dein Freund","Du kannst sogar","Ein einziger Mensch"],["Dann ist da plötzlich","Schritt für Schritt","Irgendwann fliegt","Und wenn zwei Sternbilder","Nichts hier wurde","Du hast den Raum betreten","… deinen Namen gesetzt","… dich umgesehen","… einen Planeten erkannt","… einen Freund gerufen","… Verbindung gespürt","Der stille Einstieg ist"]],ph=0,D6=70,PT=[10,30,50,54,69,76,81,90,101,110,124,128,132,141,152,154,166,176,192,196,203,208,242,253,259,270,275,280,288,299,304,310,319,325,330,335,341,347,353,359];
   function Ly(p,x,q){return '<g class="ly" data-p="'+p+'"'+(q?' data-q="'+q+'"':'')+'>'+x+'</g>'}
   function mkPT(){var o=[];for(var c=0;c<6;c++){var e=c<5?T[c+1]:T[c]+D6;FR[c].forEach(function(f){o.push(+(T[c]+f*(e-T[c])).toFixed(1))})}return o}
   function phIdx(c,t){PT=PT||mkPT();var b=0;for(var k=0;k<c;k++)b+=FR[k].length;var r=0;for(var j=0;j<FR[c].length;j++)if(t>=PT[b+j])r=j;return r}
@@ -170,7 +170,8 @@ details summary{cursor:pointer;font-weight:600}
       +Ly(2,'<g class="cmt"><line x1="-40" y1="60" x2="0" y2="40" stroke="#22d3ee" stroke-opacity=".5" stroke-width="3"/><circle cx="0" cy="40" r="5" fill="#bfeaff"/></g><text x="200" y="26" text-anchor="middle" font-size="11" fill="#22d3ee">Komet · Partner</text>')
       +Ly(3,'<g stroke="#b9a6ff" stroke-opacity=".45"><line x1="250" y1="250" x2="310" y2="270"/><line x1="310" y1="270" x2="340" y2="240"/></g>'+[[250,250],[310,270],[340,240]].map(function(a){return star(a[0],a[1],6,'#b9a6ff','?')}).join('')+'<line x1="130" y1="205" x2="244" y2="250" stroke="#b9a6ff" stroke-dasharray="3 4" stroke-opacity=".6"/>')
       +Ly(4,'<circle class="brt" cx="110" cy="200" r="55" fill="#f59e0b" fill-opacity=".1"/><circle class="brt" cx="300" cy="115" r="55" fill="#ffd45a" fill-opacity=".1"/>')
-      +Ly(5,'<text x="200" y="345" text-anchor="middle" font-size="15" fill="#cfd8ea">Der Himmel liegt offen.</text>')}
+      +[['🚪','Raum'],['✍','Name'],['👁','Umsehen'],['🪐','Planet'],['📡','Freund'],['✨','Verbindung']].map(function(c,k){return Ly(5+k,'<circle cx="'+(44+k*62)+'" cy="318" r="17" fill="#0d1426" stroke="#f59e0b" stroke-opacity=".6"/><text x="'+(44+k*62)+'" y="324" text-anchor="middle" font-size="16">'+c[0]+'</text><text x="'+(44+k*62)+'" y="350" text-anchor="middle" font-size="10" fill="#cfd8ea">'+c[1]+'</text>',11)}).join('')
+      +Ly(11,'<text x="200" y="345" text-anchor="middle" font-size="15" fill="#cfd8ea">Der Himmel liegt offen.</text>')}
     var st=$('stage');st.classList.add('sg','notr');st.innerHTML=h+'</svg>';applyPh();requestAnimationFrame(function(){requestAnimationFrame(function(){st.classList.remove('notr')})})}
   function render(){
     var c=K[i];
@@ -197,7 +198,7 @@ details summary{cursor:pointer;font-weight:600}
   // ---- Song-Modus: Audio steuert die Stationen (Datei: einstieg.mp3) ----
   // Kapitel-Starts T in Sekunden: 1:09, 1:58, 2:44, 4:03, 4:48
   try{var q=new URLSearchParams(location.search).get('t');if(q){var a=q.split(',').map(Number);if(a.length===6&&a.every(isFinite))T=a}}catch(e){}
-  try{var qp=new URLSearchParams(location.search).get('p');if(qp){var ap=qp.split(',').map(Number);if(ap.length===34&&ap.every(isFinite)){PT=ap;var b=0;for(var c=0;c<6;c++){T[c]=ap[b];b+=FR[c].length}}}}catch(e){}
+  try{var qp=new URLSearchParams(location.search).get('p');if(qp){var ap=qp.split(',').map(Number);if(ap.length===PT.length&&ap.every(isFinite)){PT=ap;var b=0;for(var c=0;c<6;c++){T[c]=ap[b];b+=FR[c].length}}}}catch(e){}
   var au=$('au'),emb=false,clk={b:0,s:0,on:false};
   function now(){return emb?(clk.on?clk.b+(performance.now()-clk.s)/1000:clk.b):au.currentTime}
   function seekTo(x){if(emb){clk.b=x;clk.s=performance.now()}else au.currentTime=x}
@@ -217,10 +218,10 @@ details summary{cursor:pointer;font-weight:600}
   function fl(n){var c=0;while(n>=FR[c].length){n-=FR[c].length;c++}return [c,n]}
   function lab(n){var f=fl(n);return 'Jetzt: K'+(f[0]+1)+' „'+HN[f[0]][f[1]]+' …“'}
   $('smSet').onclick=function(){if(tm){tm=null;$('smTm').style.display='none';return}tm=[0];$('smTm').style.display='block';i=0;ph=0;render();
-    $('smTm').innerHTML='Hör zu und tipp genau dann auf <b>Jetzt</b>, wenn der angezeigte Satz anfängt (34 Marken). <button type="button" class="btn" id="smNow"></button><div id="smRes" style="word-break:break-all"></div>';
+    $('smTm').innerHTML='Hör zu und tipp genau dann auf <b>Jetzt</b>, wenn der angezeigte Satz anfängt (40 Marken). <button type="button" class="btn" id="smNow"></button><div id="smRes" style="word-break:break-all"></div>';
     $('smNow').textContent=lab(1);
-    $('smNow').onclick=function(){tm.push(+now().toFixed(1));var n=tm.length;$('smRes').textContent=n+'/34';
-      if(n>=34){PT=tm.slice();var b=0;for(var c=0;c<6;c++){T[c]=PT[b];b+=FR[c].length}var r=PT.join(',');tm=null;$('smNow').style.display='none';$('smRes').textContent='Fertig! Schick mir diese Zeile: '+r;return}
+    $('smNow').onclick=function(){tm.push(+now().toFixed(1));var n=tm.length;$('smRes').textContent=n+'/'+PT.length;
+      if(n>=PT.length){PT=tm.slice();var b=0;for(var c=0;c<6;c++){T[c]=PT[b];b+=FR[c].length}var r=PT.join(',');tm=null;$('smNow').style.display='none';$('smRes').textContent='Fertig! Schick mir diese Zeile: '+r;return}
       var f=fl(n-1);i=f[0];render();ph=f[1];applyPh();$('smNow').textContent=lab(n)}};
   render();
 })();
