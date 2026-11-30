@@ -52,6 +52,12 @@ details summary{cursor:pointer;font-weight:600}
 .fd{animation:fade 1.2s ease both}
 .rg{animation:ring 2.4s ease-out infinite}
 .st{cursor:pointer}
+.sg .ly{opacity:0;transition:opacity 1.4s ease}.sg .ly.on{opacity:1}.notr .ly,.notr .lnx{transition:none!important}
+.sg .lnx{stroke-dasharray:400;stroke-dashoffset:400;transition:stroke-dashoffset 1.8s ease}.sg .ly.on .lnx{stroke-dashoffset:0}
+.drf{animation:drf 16s ease-in-out infinite alternate}@keyframes drf{from{transform:translate(0,0)}to{transform:translate(-6px,4px)}}
+.brt{transform-box:fill-box;transform-origin:center;animation:brt 3.2s ease-in-out infinite}@keyframes brt{50%{transform:scale(1.14);opacity:.75}}
+.cmt{animation:cmt 7s linear infinite}@keyframes cmt{from{transform:translate(-60px,40px)}to{transform:translate(260px,-40px)}}
+@media (prefers-reduced-motion:reduce){.drf,.brt,.cmt{animation:none}}
 @media (prefers-reduced-motion:reduce){.tw,.rg{animation:none}.pop,.fd{animation:none}.ln{animation:none;stroke-dashoffset:0}}
 .live .top,.live .sandbox{display:none}
 #fb{position:fixed;right:14px;bottom:14px;z-index:20;font:inherit;font-size:1.2rem;background:#131d36;border:1px solid var(--cy);color:var(--text);border-radius:50%;width:48px;height:48px}
@@ -101,11 +107,12 @@ details summary{cursor:pointer;font-weight:600}
    {k:'Kapitel 5',t:'Der Ruf nach dem ersten Freund',p:'Kein Megafon: ein Signal an einen Menschen. Jeder entscheidet selbst – ohne Antwort passiert nichts.',a:'call'},
    {k:'Kapitel 6',t:'Der Raum füllt sich',p:'Ein zweiter Stern, eine Linie aus Licht. Dein Himmel wächst ruhig, mit Sternen und Planeten. Der Einstieg ist vorbei – der Himmel liegt offen vor euch.'}
   ];
-  var i=0,name='',called=false,peek=-1;
+  var i=0,name='',called=false,peek=-1,song=false,tm=null,T=[0,69,118,164,243,288];
   function stars(n,seed){var h='';for(var s=0;s<n;s++){var x=(s*97+seed)%400,y=(s*53+seed*3)%360;h+='<circle class="tw" cx="'+x+'" cy="'+y+'" r="'+(s%4?.8:1.3)+'" fill="#fff" style="animation-delay:'+((s%7)*.4)+'s"/>'}return h}
   function me(x,y,lbl){return '<g class="pop"><circle cx="'+x+'" cy="'+y+'" r="20" fill="none" stroke="#f59e0b" stroke-width="2"/><text x="'+x+'" y="'+(y+7)+'" text-anchor="middle" font-size="20" fill="#ffd45a">★</text><text x="'+x+'" y="'+(y+38)+'" text-anchor="middle" font-size="12" font-weight="700" fill="#e8edf5">'+esc(lbl)+'</text></g>'}
   function star(x,y,r,col,lbl,idx,faint){return '<g class="'+(idx!==undefined?'st':'')+'" '+(idx!==undefined?'data-s="'+idx+'" tabindex="0" role="button" aria-label="'+esc(lbl)+'"':'')+' opacity="'+(faint?.35:1)+'"><circle cx="'+x+'" cy="'+y+'" r="'+(r+14)+'" fill="transparent"/><text x="'+x+'" y="'+(y+r*.4)+'" text-anchor="middle" font-size="'+(r*2)+'" fill="'+col+'">★</text>'+(lbl?'<text x="'+x+'" y="'+(y+r+14)+'" text-anchor="middle" font-size="11" fill="#cfd8ea">'+esc(lbl)+'</text>':'')+'</g>'}
   function scene(){
+    if(song){sceneSong();return}
     var h='<svg viewBox="0 0 400 360" role="presentation">'+stars(i===0?18:46,i*13);
     if(i===0){h+='<ellipse cx="200" cy="190" rx="150" ry="70" fill="#0a1226" opacity=".5"/><g class="fd"><circle cx="90" cy="120" r="2" fill="#7da0ff"/><circle cx="300" cy="250" r="2" fill="#7da0ff"/><circle cx="330" cy="90" r="1.6" fill="#7da0ff"/></g>'}
     if(i===1){h+=me(120,120,name||'Dein Name')}
@@ -121,6 +128,50 @@ details summary{cursor:pointer;font-weight:600}
     if(i===5){h+=me(110,200,name||'Ich')+'<line class="ln" x1="130" y1="190" x2="290" y2="120" stroke="#f59e0b" stroke-opacity=".7" stroke-width="2"/><g class="pop" style="animation-delay:.5s">'+star(300,115,12,'#ffd45a','Dein Freund')+'</g>'
       +'<g class="pop" style="animation-delay:1.1s"><ellipse cx="240" cy="270" rx="46" ry="11" fill="none" stroke="#b9a6ff" stroke-opacity=".5" transform="rotate(-18 240 270)"/><circle cx="240" cy="270" r="22" fill="#b9a6ff" fill-opacity=".88"/></g><line class="ln" x1="300" y1="125" x2="250" y2="250" stroke="#b9a6ff" stroke-opacity=".5" style="animation-delay:1.4s"/>'}
     $('stage').innerHTML=h+'</svg>'}
+
+  // ---- Phasen (aus dem Songtext): FR = Startanteil jeder Phase im Kapitel ----
+  var FR=[[0,0.373,0.687,0.787],[0,0.207,0.369,0.604,0.902],[0,0.269,0.362,0.436,0.553,0.76],[0,0.073,0.288,0.532,0.622,0.741,0.836],[0,0.219,0.343,0.642,0.786,0.891],[0,0.251,0.351,0.466,0.644,0.902]],HN=[["Es gibt kein","Hier ist Weite","In der Ferne","Und wenn jemand an dich"],["In anderen Welten","Du wählst, wie","Ein warmer Lichtpunkt","Du bist nicht länger","Mit einem Tipp"],["Niemand springt","Dein Sternbild breitet","Große, helle","Ein Haken heißt","Du musst nicht sofort","Und wenn du dich entscheidest"],["Neben dem Universum","Wenn du dich ihm","Ein Stern ist ein Mensch","Damit der Himmel","Neue findest","Offene Planeten","Den genauen Treffpunkt"],["Ein einzelner Stern","Von deinem Lichtpunkt","Du schickst ein Zeichen","Und wenn dein Freund","Du kannst sogar","Ein einziger Mensch"],["Dann ist da plötzlich","Schritt für Schritt","Irgendwann fliegt","Und wenn zwei Sternbilder","Nichts hier wurde","Der stille Einstieg ist"]],ph=0,D6=70,PT=null;
+  function Ly(p,x,q){return '<g class="ly" data-p="'+p+'"'+(q?' data-q="'+q+'"':'')+'>'+x+'</g>'}
+  function mkPT(){var o=[];for(var c=0;c<6;c++){var e=c<5?T[c+1]:T[c]+D6;FR[c].forEach(function(f){o.push(+(T[c]+f*(e-T[c])).toFixed(1))})}return o}
+  function phIdx(c,t){PT=PT||mkPT();var b=0;for(var k=0;k<c;k++)b+=FR[k].length;var r=0;for(var j=0;j<FR[c].length;j++)if(t>=PT[b+j])r=j;return r}
+  function applyPh(){var g=$('stage').querySelectorAll('.ly');for(var k=0;k<g.length;k++){var p=+g[k].dataset.p,q=g[k].dataset.q?+g[k].dataset.q:99;g[k].classList.toggle('on',ph>=p&&ph<q)}}
+  function sceneSong(){
+    var n=name||'Ich',h='<svg viewBox="0 0 400 360" role="presentation"><g class="drf">'+stars(i===0?18:46,i*13)+'</g>';
+    if(i===0){h+=Ly(0,'<ellipse cx="200" cy="190" rx="150" ry="70" fill="#0a1226" opacity=".5"/>',1)+Ly(1,'<ellipse class="brt" cx="200" cy="190" rx="165" ry="80" fill="#0a1226" opacity=".8" stroke="#1d2f5c"/>')
+      +Ly(2,'<circle cx="90" cy="120" r="2" fill="#7da0ff"/><circle cx="300" cy="250" r="2" fill="#7da0ff"/><circle cx="330" cy="90" r="1.6" fill="#7da0ff"/><circle cx="150" cy="280" r="1.6" fill="#7da0ff"/>')
+      +Ly(3,'<circle class="rg" cx="260" cy="150" r="12" fill="none" stroke="#f59e0b"/><g class="brt">'+star(260,150,9,'#ffd45a','')+'</g>')}
+    if(i===1){h+=Ly(0,'<g stroke="#4a5a85" fill="none"><rect x="110" y="110" width="180" height="26" rx="5" stroke-dasharray="4 4"/><rect x="110" y="150" width="180" height="26" rx="5" stroke-dasharray="4 4"/><rect x="110" y="190" width="100" height="26" rx="5" stroke-dasharray="4 4"/></g>',1)
+      +Ly(1,'<circle class="rg" cx="120" cy="120" r="12" fill="none" stroke="#f59e0b"/><circle cx="120" cy="120" r="60" fill="none" stroke="#f59e0b" stroke-opacity=".25" stroke-dasharray="3 5"/>',2)
+      +Ly(2,me(120,120,n))+Ly(3,'<circle class="brt" cx="120" cy="120" r="36" fill="#f59e0b" fill-opacity=".14"/>')
+      +Ly(4,'<rect x="188" y="228" width="84" height="26" rx="13" fill="#0d1426" stroke="#22d3ee"/><text x="230" y="246" text-anchor="middle" font-size="12" fill="#e8edf5">Zu mir</text><line x1="190" y1="234" x2="136" y2="146" stroke="#22d3ee" stroke-opacity=".5" stroke-dasharray="3 4"/>')}
+    if(i===2){var S=[[250,90,10,'#ffd45a','Gesa'],[300,200,7,'#9db6ff','Alex'],[180,240,9,'#ffd45a','Mara'],[90,270,6,'#9db6ff','Lena']];
+      h+=me(100,100,n)+Ly(1,S.map(function(s){return '<line x1="100" y1="100" x2="'+s[0]+'" y2="'+s[1]+'" stroke="#f59e0b" stroke-opacity=".25"/>'}).join('')+S.map(function(s){return star(s[0],s[1],s[2],s[3],'')}).join(''))
+      +Ly(2,S.map(function(s){return '<text x="'+s[0]+'" y="'+(s[1]+s[2]+14)+'" text-anchor="middle" font-size="11" fill="#cfd8ea">'+s[4]+'</text>'}).join(''))
+      +Ly(3,'<text x="268" y="84" font-size="13" fill="#22d3ee">✓</text><text x="198" y="234" font-size="13" fill="#22d3ee">✓</text><circle cx="90" cy="270" r="15" fill="none" stroke="#f59e0b" stroke-width="2" stroke-dasharray="3 3"/>')
+      +Ly(4,'<g><rect x="180" y="118" width="150" height="48" rx="10" fill="#0d1426" stroke="#22d3ee"/><text x="190" y="138" font-size="12" font-weight="700" fill="#e8edf5">Gesa · seit 4 Monaten</text><text x="190" y="156" font-size="11" fill="#8793ab">zuletzt vor 3 Tagen</text></g>',5)
+      +Ly(5,'<g><rect x="215" y="262" width="150" height="26" rx="8" fill="#0d1426" stroke="#2a3558" opacity=".6"/><rect x="205" y="276" width="170" height="32" rx="9" fill="#0d1426" stroke="#2a3558" opacity=".8"/><rect x="195" y="294" width="190" height="42" rx="10" fill="#10203f" stroke="#22d3ee"/><text x="206" y="320" font-size="12" fill="#e8edf5">Neueste Nachricht, vorn im Licht</text></g>')}
+    if(i===3){var PL=[[110,120,26,'#b9a6ff','Valencia Nights'],[290,110,18,'#ff8a5b','Rooftop'],[200,250,22,'#22d3ee','Ruzafa Beats']];
+      h+=Ly(0,PL.map(function(p){return '<circle cx="'+p[0]+'" cy="'+p[1]+'" r="2" fill="#7da0ff"/>'}).join(''),1)
+      +Ly(1,PL.map(function(p){return '<g class="brt"><ellipse cx="'+p[0]+'" cy="'+p[1]+'" rx="'+(p[2]*1.7)+'" ry="'+(p[2]*.38)+'" fill="none" stroke="'+p[3]+'" stroke-opacity=".5" transform="rotate(-18 '+p[0]+' '+p[1]+')"/><circle cx="'+p[0]+'" cy="'+p[1]+'" r="'+p[2]+'" fill="'+p[3]+'" fill-opacity=".88"/><circle cx="'+(p[0]-p[2]*.3)+'" cy="'+(p[1]-p[2]*.3)+'" r="'+(p[2]*.5)+'" fill="#fff" fill-opacity=".2"/></g>'}).join(''))
+      +Ly(2,PL.map(function(p){return '<text x="'+p[0]+'" y="'+(p[1]+p[2]+16)+'" text-anchor="middle" font-size="11" fill="#e8edf5">'+p[4]+'</text>'}).join('')+'<text x="200" y="345" text-anchor="middle" font-size="12" fill="#cfd8ea">★ ein Mensch · 🪐 eine Gruppe</text>')
+      +Ly(3,'<circle cx="110" cy="120" r="38" fill="none" stroke="#fff" stroke-opacity=".7" stroke-dasharray="3 4"/><text x="110" y="80" text-anchor="middle" font-size="11" fill="#ffd45a">meine</text>')
+      +Ly(4,'<text x="200" y="30" text-anchor="middle" font-size="12" fill="#cfd8ea">🗺 Region › Stadt › Planet</text><ellipse cx="200" cy="180" rx="185" ry="120" fill="none" stroke="#22d3ee" stroke-opacity=".25"/><ellipse cx="200" cy="180" rx="120" ry="75" fill="none" stroke="#22d3ee" stroke-opacity=".35"/>')
+      +Ly(5,'<g><circle cx="340" cy="290" r="14" fill="none" stroke="#8793ab" stroke-dasharray="3 3"/><text x="340" y="295" text-anchor="middle" font-size="13">🔒</text><text x="340" y="320" text-anchor="middle" font-size="10" fill="#8793ab">privat</text></g>')
+      +Ly(6,'<text x="110" y="168" text-anchor="middle" font-size="16">📍</text><text x="110" y="184" text-anchor="middle" font-size="10" fill="#8793ab">erst wenn du dabei bist</text>')}
+    if(i===4){h+=me(110,200,n)+Ly(0,star(300,115,10,'#9db6ff','',undefined,true))
+      +Ly(1,'<line class="lnx" x1="130" y1="190" x2="290" y2="120" stroke="#22d3ee" stroke-width="2"/>')
+      +Ly(2,'<circle class="rg" cx="300" cy="115" r="12" fill="none" stroke="#22d3ee"/><text x="300" y="148" text-anchor="middle" font-size="11" fill="#22d3ee">@handle</text>')
+      +Ly(3,'<g class="brt">'+star(300,115,12,'#ffd45a','')+'</g><circle cx="205" cy="155" r="15" fill="#0d1426" stroke="#22d3ee"/><text x="205" y="160" text-anchor="middle" font-size="13">🔒</text>')
+      +Ly(4,'<text class="brt" x="205" y="118" text-anchor="middle" font-size="20">✉</text>')
+      +Ly(5,'<circle class="brt" cx="110" cy="200" r="48" fill="#f59e0b" fill-opacity=".1"/><circle class="brt" cx="300" cy="115" r="48" fill="#ffd45a" fill-opacity=".1"/>')}
+    if(i===5){h+=me(110,200,n)
+      +Ly(0,'<line class="lnx" x1="130" y1="190" x2="290" y2="120" stroke="#f59e0b" stroke-opacity=".7" stroke-width="2"/>'+star(300,115,12,'#ffd45a','Dein Freund'))
+      +Ly(1,[[60,90,5],[170,60,6],[350,200,6],[330,300,5],[70,310,5]].map(function(a){return star(a[0],a[1],a[2],'#ffd45a','')}).join('')+'<line x1="170" y1="62" x2="300" y2="112" stroke="#f59e0b" stroke-opacity=".3"/>')
+      +Ly(2,'<g class="cmt"><line x1="-40" y1="60" x2="0" y2="40" stroke="#22d3ee" stroke-opacity=".5" stroke-width="3"/><circle cx="0" cy="40" r="5" fill="#bfeaff"/></g><text x="200" y="26" text-anchor="middle" font-size="11" fill="#22d3ee">Komet · Partner</text>')
+      +Ly(3,'<g stroke="#b9a6ff" stroke-opacity=".45"><line x1="250" y1="250" x2="310" y2="270"/><line x1="310" y1="270" x2="340" y2="240"/></g>'+[[250,250],[310,270],[340,240]].map(function(a){return star(a[0],a[1],6,'#b9a6ff','?')}).join('')+'<line x1="130" y1="205" x2="244" y2="250" stroke="#b9a6ff" stroke-dasharray="3 4" stroke-opacity=".6"/>')
+      +Ly(4,'<circle class="brt" cx="110" cy="200" r="55" fill="#f59e0b" fill-opacity=".1"/><circle class="brt" cx="300" cy="115" r="55" fill="#ffd45a" fill-opacity=".1"/>')
+      +Ly(5,'<text x="200" y="345" text-anchor="middle" font-size="15" fill="#cfd8ea">Der Himmel liegt offen.</text>')}
+    var st=$('stage');st.classList.add('sg','notr');st.innerHTML=h+'</svg>';applyPh();requestAnimationFrame(function(){requestAnimationFrame(function(){st.classList.remove('notr')})})}
   function render(){
     var c=K[i];
     $('dots').innerHTML=K.map(function(_,k){return '<i class="'+(k===i?'on':k<i?'done':'')+'"></i>'}).join('');
@@ -144,27 +195,31 @@ details summary{cursor:pointer;font-weight:600}
   $('fb').onclick=function(){Wiz.page='Der stille Einstieg';Wiz.feedback({where:'Der stille Einstieg'})};
 
   // ---- Song-Modus: Audio steuert die Stationen (Datei: einstieg.mp3) ----
-  var T=[0,69,118,164,243,288],song=false,tm=null; // Kapitel-Starts in Sekunden (1:09, 1:58, 2:44, 4:03, 4:48)
+  // Kapitel-Starts T in Sekunden: 1:09, 1:58, 2:44, 4:03, 4:48
   try{var q=new URLSearchParams(location.search).get('t');if(q){var a=q.split(',').map(Number);if(a.length===6&&a.every(isFinite))T=a}}catch(e){}
+  try{var qp=new URLSearchParams(location.search).get('p');if(qp){var ap=qp.split(',').map(Number);if(ap.length===34&&ap.every(isFinite)){PT=ap;var b=0;for(var c=0;c<6;c++){T[c]=ap[b];b+=FR[c].length}}}}catch(e){}
   var au=$('au'),emb=false,clk={b:0,s:0,on:false};
   function now(){return emb?(clk.on?clk.b+(performance.now()-clk.s)/1000:clk.b):au.currentTime}
   function seekTo(x){if(emb){clk.b=x;clk.s=performance.now()}else au.currentTime=x}
   function mmss(x){x=Math.max(0,Math.floor(x));return Math.floor(x/60)+':'+('0'+x%60).slice(-2)}
   function chap(t){var k=0;for(var j=0;j<T.length;j++)if(t>=T[j])k=j;return k}
-  function tick(){if(!song)return;var t=now();$('smT').textContent=mmss(t);var k=chap(t);if(k!==i&&!tm){i=k;render()}requestAnimationFrame(tick)}
+  function tick(){if(!song)return;var t=now();$('smT').textContent=mmss(t);if(!tm){var k=chap(t);if(k!==i){i=k;ph=0;render()}var pn=phIdx(i,t);if(pn!==ph){ph=pn;applyPh()}}requestAnimationFrame(tick)}
   fetch('einstieg.mp3',{method:'HEAD'}).then(function(r){if(r.ok){$('smGo').style.display='block';$('smEm').style.display='none'}}).catch(function(){});
   $('smGo').onclick=function(){song=true;$('smGo').style.display='none';$('smBar').style.display='flex';i=0;render();au.currentTime=0;var pr=au.play();if(pr&&pr.catch)pr.catch(function(){$('smT').textContent='Antippen zum Starten'});requestAnimationFrame(tick)};
   $('smPp').onclick=function(){if(emb){if(clk.on){clk.b=now();clk.on=false;$('smPp').textContent='▶'}else{clk.s=performance.now();clk.on=true;$('smPp').textContent='⏸';requestAnimationFrame(tick)}return}if(au.paused){au.play();$('smPp').textContent='⏸';requestAnimationFrame(tick)}else{au.pause();$('smPp').textContent='▶'}};
   $('smM').onclick=function(){seekTo(Math.max(0,now()-1))};$('smP').onclick=function(){seekTo(now()+1)};
   $('smEm').onclick=function(){$('smEm').style.display='none';$('smEmBox').style.display='block';$('smIf').src='https://suno.com/embed/1c2eadaf-f0fd-411a-a6ed-30d182e159fb'};
-  $('smStart').onclick=function(){emb=true;song=true;$('smEmBox').querySelector('p').style.display='none';$('smStart').style.display='none';$('smBar').style.display='flex';$('smSet').style.display='none';i=0;render();clk={b:0,s:performance.now(),on:true};requestAnimationFrame(tick)};
+  $('smStart').onclick=function(){emb=true;song=true;$('smEmBox').querySelector('p').style.display='none';$('smStart').style.display='none';$('smBar').style.display='flex';i=0;render();clk={b:0,s:performance.now(),on:true};requestAnimationFrame(tick)};
   au.addEventListener('ended',function(){song=false;done()});
   // Zeiten einstellen: beim Hören bei jedem Kapitelanfang "Jetzt" tippen
-  $('smSet').onclick=function(){if(tm){tm=null;$('smTm').style.display='none';return}tm=[0];$('smTm').style.display='block';
-    $('smTm').innerHTML='Hör zu und tipp bei jedem neuen Kapitel auf <b>Jetzt</b>. <button type="button" class="btn" id="smNow">Jetzt: Kapitel 2</button><div id="smRes"></div>';
-    $('smNow').onclick=function(){tm.push(Math.round(now()));var n=tm.length;i=Math.min(n-1,5);render();
-      $('smRes').textContent='Zeiten: '+tm.join(',');
-      if(n>=6){T=tm.slice();tm=null;$('smNow').style.display='none';$('smRes').textContent='Fertig – Sekunden: '+T.join(',')+'  ('+T.map(mmss).join(' · ')+') – schick mir die Zeile.'}else $('smNow').textContent='Jetzt: Kapitel '+(n+1)}};
+  function fl(n){var c=0;while(n>=FR[c].length){n-=FR[c].length;c++}return [c,n]}
+  function lab(n){var f=fl(n);return 'Jetzt: K'+(f[0]+1)+' „'+HN[f[0]][f[1]]+' …“'}
+  $('smSet').onclick=function(){if(tm){tm=null;$('smTm').style.display='none';return}tm=[0];$('smTm').style.display='block';i=0;ph=0;render();
+    $('smTm').innerHTML='Hör zu und tipp genau dann auf <b>Jetzt</b>, wenn der angezeigte Satz anfängt (34 Marken). <button type="button" class="btn" id="smNow"></button><div id="smRes" style="word-break:break-all"></div>';
+    $('smNow').textContent=lab(1);
+    $('smNow').onclick=function(){tm.push(+now().toFixed(1));var n=tm.length;$('smRes').textContent=n+'/34';
+      if(n>=34){PT=tm.slice();var b=0;for(var c=0;c<6;c++){T[c]=PT[b];b+=FR[c].length}var r=PT.join(',');tm=null;$('smNow').style.display='none';$('smRes').textContent='Fertig! Schick mir diese Zeile: '+r;return}
+      var f=fl(n-1);i=f[0];render();ph=f[1];applyPh();$('smNow').textContent=lab(n)}};
   render();
 })();
 </script>
