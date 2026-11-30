@@ -24,6 +24,7 @@ h1{font-size:1.5rem;margin:.6rem 0 .2rem}
 .cover{position:relative;border-radius:16px;overflow:hidden;border:1px solid var(--bord);background:radial-gradient(circle at 50% 40%,#16295a,#070b1a 70%);aspect-ratio:1/1;display:flex;align-items:center;justify-content:center;text-align:center}
 .cover img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;opacity:.55}
 .cover .in{position:relative;padding:1rem}
+.chips{display:flex;flex-wrap:wrap;gap:.4rem;margin:.6rem 0}.chips button{font:inherit;font-size:.9rem;background:#131d36;border:1px solid var(--bord);color:var(--text);border-radius:999px;padding:.4rem .85rem;min-height:44px}.chips button.on{border-color:var(--cy);background:#0e2a33;color:var(--cy)}
 .btn{font:inherit;font-size:1rem;font-weight:700;background:#0e7490;border:1px solid var(--cy);color:var(--text);border-radius:12px;padding:.75rem 1.1rem;min-height:48px;text-decoration:none;display:inline-block}
 .btn.g{background:#131d36;border-color:var(--bord)}
 iframe{display:block;width:100%;height:420px;border:0;border-radius:16px;background:#000}
@@ -38,17 +39,19 @@ input{width:100%;font:inherit;background:#0a1124;border:1px solid var(--bord);co
 <div class="top"><a class="b" href="labor.html">‹ Labor</a></div>
 <div class="sandbox">🧪 <b>Testseite.</b> Hier wird der Song von Suno eingebettet. Suno erfährt dabei, dass du zuhörst – deshalb lädt die Seite ihn erst nach deinem Tipp.</div>
 <h1>🎧 Der stille Einstieg – der Song</h1>
-<p class="fine">Die Geschichte als Song. Von @dragonschain, erstellt mit Suno.</p>
+<p class="fine">Die Geschichte als Song.</p>
 
+<div class="chips" id="ex" role="group" aria-label="Beispiel wählen"><button type="button" data-k="0" class="on">Der stille Einstieg</button><button type="button" data-k="1">Erster Advent in der alten Mühle</button></div>
 <div class="card" style="padding:0;border:0;background:none">
   <div class="cover" id="stage">
     <img id="cv" alt="" referrerpolicy="no-referrer" hidden>
     <div class="in">
-      <p style="margin-bottom:.8rem">Beim Abspielen wird <b>suno.com</b> geladen.<br><span class="fine">Dabei sieht Suno deine IP-Adresse und setzt eventuell Cookies.</span></p>
+      <p style="margin-bottom:.8rem">Song von <b>Dragons Chain</b> · erstellt mit <b>Suno</b><br>Beim Abspielen wird <b>suno.com</b> geladen.<br><span class="fine">Dabei sieht Suno deine IP-Adresse und setzt eventuell Cookies.</span></p>
       <button type="button" class="btn" id="go">▶ Song laden</button>
     </div>
   </div>
 </div>
+<p class="fine" id="credit" style="margin:.5rem 0">🎵 Song von Dragons Chain (<a href="https://suno.com/@mr_drag" target="_blank" rel="noopener noreferrer">@mr_drag auf Suno</a>) · erstellt mit <a href="https://suno.com" target="_blank" rel="noopener noreferrer">Suno</a><span id="creditX"></span></p>
 <p class="fine" style="margin:.5rem 0"><a id="ext" target="_blank" rel="noopener noreferrer" href="https://suno.com/s/OkaIVMDvIyS7DqN6">Falls das Einbetten nicht klappt: auf Suno öffnen ↗</a></p>
 
 <details class="card">
@@ -62,12 +65,18 @@ input{width:100%;font:inherit;background:#0a1124;border:1px solid var(--bord);co
 <script>
 (function(){
   function $(i){return document.getElementById(i)}
-  var ID='1c2eadaf-f0fd-411a-a6ed-30d182e159fb',RE=/[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}/i;
+  var EX=[{id:'1c2eadaf-f0fd-411a-a6ed-30d182e159fb',ext:'https://suno.com/s/OkaIVMDvIyS7DqN6',x:''},
+    {id:'03c9fbb1-9d34-4023-b971-78bd07706267',ext:'https://suno.com/s/1RW0n2XA1DXetk3A',x:' · ReAct auf den Blog <a href="https://baltruschphoto.blog/2026/11/29/mit-sandra-in-einer-alten-muehle/" target="_blank" rel="noopener noreferrer">„Mit Sandra in einer alten Mühle“ (baltruschphoto.blog) ↗</a>'}];
+  var ID=EX[0].id,RE=/[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}/i;
   function setId(i){ID=i.toLowerCase();$('ext').href='https://suno.com/song/'+ID;
     if(!$('stage').querySelector('iframe')){$('cv').hidden=true;$('stage').querySelector('.in').style.display=''}else load()}
   function load(){
     var st=$('stage');st.style.aspectRatio='auto';st.innerHTML='<iframe title="Suno-Song" src="https://suno.com/embed/'+ID+'" allow="autoplay; encrypted-media" referrerpolicy="no-referrer" loading="lazy"></iframe>'}
   $('go').onclick=load;
+  $('ex').addEventListener('click',function(e){var b=e.target.closest('[data-k]');if(!b)return;var k=+b.dataset.k,x=EX[k];
+    [].forEach.call($('ex').children,function(c){c.classList.toggle('on',c===b)});
+    $('creditX').innerHTML=x.x;setId(x.id);$('ext').href=x.ext;
+    var st=$('stage');if(!st.querySelector('iframe')){st.style.aspectRatio='';}});
   $('use').onclick=function(){var v=$('sid').value.trim(),m=v.match(RE),msg=$('msg');
     if(!m){msg.className='err';msg.textContent='Keine Song-ID gefunden. Beispiel: …/song/1c2eadaf-f0fd-411a-a6ed-30d182e159fb';return}
     msg.className='fine';msg.textContent='Übernommen.';setId(m[0])};
