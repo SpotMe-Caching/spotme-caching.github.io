@@ -1196,3 +1196,14 @@ body { background: var(--bg, #080b10); color: var(--text, #dce8f0); font-family:
 .egg-act button{flex:1;padding:.7rem;border-radius:12px;border:1px solid rgba(255,255,255,.12);background:#131d36;color:#e8edf5;font-size:1rem}
 .egg-act button.go{background:#0e7490;border-color:#22d3ee;font-weight:700}
 .egg-act button:disabled{opacity:.4}
+
+/* Stimmungs-Smiley */
+.mood-prev{display:flex;align-items:center;gap:.8rem;margin:.4rem 0 .6rem}
+.mood-grid{display:grid;grid-template-columns:repeat(8,1fr);gap:.35rem}
+.mood-grid button{font-size:1.35rem;padding:.35rem 0;border-radius:10px;border:1px solid rgba(255,255,255,.12);background:#131d36;cursor:pointer}
+.mood-grid button.on{border-color:#22d3ee;background:#0e3a4a}
+.mood-cols{display:flex;gap:.5rem;margin:.6rem 0;justify-content:space-between}
+.mood-cols button{width:32px;height:32px;border-radius:50%;border:2px solid transparent;cursor:pointer;flex:none}
+.mood-cols button.on{border-color:#fff;box-shadow:0 0 0 2px #22d3ee}
+.mood-dur{display:flex;gap:1.2rem;margin:.2rem 0 .6rem;font-size:.9rem;color:var(--muted2,#9aa6bd)}
+.avatar,.hd-avatar{transition:background .3s}

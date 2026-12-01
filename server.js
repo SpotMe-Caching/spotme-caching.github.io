@@ -463,6 +463,7 @@ async function initDB() {
     await pool.query(`CREATE INDEX IF NOT EXISTS messenger_images_rcpt ON messenger_images (recipient)`);
     // Easter-Egg-Rang (nur die Anzahl gefundener Eier, freiwillig – Eier-Lotse ab 3). Kein Inhalt, keine Zeit.
     await pool.query(`CREATE TABLE IF NOT EXISTS messenger_eggs (code TEXT PRIMARY KEY, n INTEGER NOT NULL, at BIGINT NOT NULL)`);
+    await pool.query(`CREATE TABLE IF NOT EXISTS messenger_mood (code TEXT PRIMARY KEY, em TEXT NOT NULL, col TEXT NOT NULL, until_ms BIGINT)`);
     await pool.query(`CREATE TABLE IF NOT EXISTS messenger_img_log (sender TEXT NOT NULL, at BIGINT NOT NULL)`);
     await pool.query(`CREATE INDEX IF NOT EXISTS messenger_img_log_s ON messenger_img_log (sender, at)`);
     await pool.query(`ALTER TABLE profiles ADD COLUMN IF NOT EXISTS last_visit BIGINT`);
@@ -1511,6 +1512,41 @@ app.post("/api/messenger/eggs", async (req, res) => {
     res.json({ ok: true, shown: true, n });
   } catch (e) { console.error("POST eggs:", e.message); if (!res.headersSent) res.status(500).json({ error: "Datenbankfehler" }); }
 });
+// ── Stimmungs-Smiley (statt Buchstabe im Profilbild): feste Auswahl, keine freien Eingaben → keine Moderation nötig ──
+const MSGR_MOODS = ["😀","😉","🤔","🤫","😴","🥳","😢","😡","😎","🥰","🤯","😇","🤗","😬","🙃","🤒"];
+const MSGR_MOOD_COLS = ["gold","blau","gruen","rosa","lila","rot","tuerkis","grau"];
+// Setzen: {em, col, hours: 24 | 0 (dauerhaft)}; em leer = entfernen
+app.post("/api/messenger/mood", async (req, res) => {
+  try {
+    const code = await msgrAuthHdr(req, res); if (!code) return;
+    const em = String(req.body?.em || "");
+    if (!em) { await pool.query("DELETE FROM messenger_mood WHERE code=$1", [code]); return res.json({ ok: true, set: false }); }
+    const col = String(req.body?.col || "gold");
+    if (!MSGR_MOODS.includes(em) || !MSGR_MOOD_COLS.includes(col)) return res.status(400).json({ error: "ungültige Stimmung" });
+    const hours = Number(req.body?.hours) === 24 ? 24 : 0;
+    const until = hours ? Date.now() + hours * 3600e3 : null;
+    await pool.query("INSERT INTO messenger_mood (code, em, col, until_ms) VALUES ($1,$2,$3,$4) ON CONFLICT (code) DO UPDATE SET em=$2, col=$3, until_ms=$4", [code, em, col, until]);
+    res.json({ ok: true, set: true, until });
+  } catch (e) { console.error("POST mood:", e.message); if (!res.headersSent) res.status(500).json({ error: "Datenbankfehler" }); }
+});
+// Stimmungen mehrerer Kontakte auf einmal: nur für Kontakte, mit denen man schon schreibt (gemeinsames Paar), nie für Fremde
+app.get("/api/messenger/moods", async (req, res) => {
+  try {
+    const code = await msgrAuthHdr(req, res); if (!code) return;
+    const list = String(req.query.codes || "").split(",").map(normCode).filter(isMsgCode).filter(c => c !== code).slice(0, 80);
+    if (!list.length) return res.json({});
+    const now = Date.now();
+    const q = await pool.query(
+      `SELECT m.code, m.em, m.col, m.until_ms FROM messenger_mood m
+       WHERE m.code = ANY($1) AND (m.until_ms IS NULL OR m.until_ms > $2)
+         AND EXISTS (SELECT 1 FROM messenger_pairs p WHERE p.lo=LEAST(m.code,$3) AND p.hi=GREATEST(m.code,$3) AND p.answered)`,
+      [list, now, code]);
+    const out = {};
+    for (const r of q.rows) out[r.code] = { em: r.em, col: r.col };
+    pool.query("DELETE FROM messenger_mood WHERE until_ms IS NOT NULL AND until_ms <= $1", [now]).catch(() => {});
+    res.json(out);
+  } catch (e) { console.error("GET moods:", e.message); if (!res.headersSent) res.status(500).json({ error: "Datenbankfehler" }); }
+});
 // Verschlüsseltes Bild hochladen → id; der Chat verweist danach per Nachricht "🖼IMG|id|ts" darauf
 app.post("/api/messenger/image/:recipient", express.raw({ type: "application/octet-stream", limit: "480kb" }), async (req, res) => {
   try {
@@ -1986,6 +2022,7 @@ app.delete("/api/account/:code", async (req, res) => {
       await run("messenger_img_log", "DELETE FROM messenger_img_log WHERE sender=$1", [normCode(code)]);
       await run("messenger_pubkeys", "DELETE FROM messenger_pubkeys WHERE code=$1", [normCode(code)]);
       await run("messenger_eggs", "DELETE FROM messenger_eggs WHERE code=$1", [normCode(code)]);
+      await run("messenger_mood", "DELETE FROM messenger_mood WHERE code=$1", [normCode(code)]);
       if (isMsgCode(normCode(code))) await run("messenger_gone", "INSERT INTO messenger_gone (code, at) VALUES ($1,$2) ON CONFLICT (code) DO UPDATE SET at=$2", [normCode(code), Date.now()]);
       await client.query("COMMIT");
     } catch (e) {
