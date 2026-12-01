@@ -139,7 +139,7 @@
 
   <div id="settingsLayer" class="hidden overlay hub-layer">
     <div class="hub-wrap">
-      <div class="hub-top"><span class="hub-logo"><i></i>SPOT<b>ME</b> Messenger</span><button class="hub-x" onclick="hideSettings()" aria-label="Schließen">✕</button></div>
+      <div class="hub-top"><span class="hub-logo"><i></i>EIN<b>STERN</b></span><button class="hub-x" onclick="hideSettings()" aria-label="Schließen">✕</button></div>
       <div class="hub-tabs" id="hubTabs">
         <button data-tab="ich" class="on" onclick="hubTab('ich')">👤 Ich</button>
         <button data-tab="look" onclick="hubTab('look')">🗯️ Aussehen</button>
@@ -182,6 +182,14 @@
           <label class="comic-row"><input type="checkbox" id="blowToggle" onchange="setBlow(this.checked)"> 💨 Pusten = zurück zur Kontaktliste (Easter Egg)</label>
           <p class="hub-note">Pustest du im offenen Chat kurz ins Mikrofon, „bläst“ du den Chat weg und landest in der Kontaktliste. Das Mikrofon lauscht nur <b>lokal</b> auf Pusten (kein Aufnehmen, nichts wird gespeichert oder gesendet) und ist nur im offenen Chat an – dein Handy zeigt dann das Mikrofon-Symbol. Standard: aus.</p>
           <p class="hub-note">Nur gegenseitig: Du siehst es bei Chatpartnern nur, wenn du es selbst einschaltest und sie es auch an haben. Es gibt nie eine Uhrzeit, nur drei Stufen. Aus = du siehst nichts und wirst nicht angezeigt.</p>
+          <div class="hub-h">Meine Stimmung</div>
+          <div class="mood-prev"><div class="avatar" id="moodPrev">?</div><div class="hub-note" id="moodNote" style="margin:0">Noch keine Stimmung – dein Profilbild zeigt den Buchstaben.</div></div>
+          <div class="mood-grid" id="moodGrid"></div>
+          <div class="mood-cols" id="moodCols"></div>
+          <div class="mood-dur"><label><input type="radio" name="moodDur" value="24" checked> 24 Stunden</label><label><input type="radio" name="moodDur" value="0"> dauerhaft</label></div>
+          <button class="link-btn hub-full" onclick="moodSave()">Stimmung zeigen</button>
+          <button class="link-btn hub-full" onclick="moodClear()">Stimmung entfernen</button>
+          <p class="hub-note">Dein Smiley ersetzt den Buchstaben im Profilbild. Sichtbar nur für Kontakte, die dir schon geantwortet haben – nie für Fremde. Feste Auswahl, keine freien Eingaben. Bei „24 Stunden“ springt es von selbst zurück.</p>
           <div class="hub-h">Dein Name (die ID bleibt gleich)</div>
           <div class="copy-row">
             <input type="text" id="setName" maxlength="40">
@@ -1116,6 +1124,7 @@ function hubTiles() {
     bgRefresh();
     const rt = document.getElementById('recToggle'); if (rt) rt.checked = lsGet('sm_chat_rec') === '1';
     const st = document.getElementById('seenToggle'); if (st) st.checked = lsGet('sm_chat_lastseen') === '1';
+    moodInit();
     const bt = document.getElementById('blowToggle'); if (bt) bt.checked = lsGet('sm_chat_blow') === '1';
     const set = (i, v) => { const e = document.getElementById(i); if (e) e.textContent = v; };
     set('tChats', Object.keys(getContacts()).length);
@@ -1692,7 +1701,7 @@ async function renderChatList() {
   const chats = Object.entries(byRoom).map(([room, c]) => Object.assign({ room }, c)).sort((a, b) => b.lastTs - a.lastTs);
   container.innerHTML = chats.map(c => `
     <div class="chat-item" data-room="${escapeHtml(c.room)}" data-code="${escapeHtml(c.partnerCode)}" data-name="${escapeHtml(c.partnerName)}">
-      <div class="avatar${(metaAll[c.partnerCode] || {}).gone ? ' gone' : ''}">${escapeHtml((c.partnerName[0] || '?').toUpperCase())}${eggRankKind((metaAll[c.partnerCode] || {}).e || 0) ? `<span class="egg-badge ek-${eggRankKind(metaAll[c.partnerCode].e)}">${EGG_IC[eggRankKind(metaAll[c.partnerCode].e)]}</span>` : ''}</div>
+      <div class="avatar${(metaAll[c.partnerCode] || {}).gone ? ' gone' : ''}"${avStyle(c.partnerCode)}>${avInner(c.partnerCode, c.partnerName)}${eggRankKind((metaAll[c.partnerCode] || {}).e || 0) ? `<span class="egg-badge ek-${eggRankKind(metaAll[c.partnerCode].e)}">${EGG_IC[eggRankKind(metaAll[c.partnerCode].e)]}</span>` : ''}</div>
       <div class="chat-info">
         <div class="chat-name">${escapeHtml(c.partnerName)}${(metaAll[c.partnerCode] || {}).ver ? ' <span class="ver-tick" title="Verifiziert">✔</span>' : ''}</div>
         <div class="chat-preview">${((metaAll[c.partnerCode] || {}).vp && ['ask-in', 'judge'].includes(metaAll[c.partnerCode].vp.st)) ? '<span class="chat-tag ver">🔏 Frage wartet</span> ' : ''}${((metaAll[c.partnerCode] || {}).rc || []).length ? '<span class="chat-tag ver">🤝 Empfehlung</span> ' : ''}${(metaAll[c.partnerCode] || {}).gone ? '<span class="chat-tag gone">🗑 Konto gelöscht</span> ' : (metaAll[c.partnerCode] || {}).paused ? '<span class="chat-tag">⏸ pausiert</span> ' : (metaAll[c.partnerCode] || {}).req ? '<span class="chat-tag req">📨 Anfrage</span> ' : ''}${escapeHtml(c.lastText)}</div>
@@ -1700,6 +1709,7 @@ async function renderChatList() {
       <div class="chat-meta"><div class="chat-time">${c.timeStr}</div>${c.unread ? `<div class="unread-badge">${c.unread}</div>` : ''}</div>
       <button class="chat-del" data-del="${escapeHtml(c.room)}" aria-label="Kontakt beenden" title="Kontakt beenden">🗑</button>
     </div>`).join('') || `<p class="text-center" style="padding:2rem;color:var(--muted2);">Noch keine Chats.<br>Tippe auf + und gib eine ID ein.<br><br>Deine ID: <b>${fmtId(CODE)}</b></p>`;
+  refreshMoods().catch(() => {});
 }
 document.addEventListener('click', (e) => {
   const re = e.target.closest && e.target.closest('[data-reopen]');
@@ -1815,7 +1825,7 @@ async function openChat(room, partnerCode, partnerName) {
   VC_OPEN = false;
   updateHeaderCode();
   refreshPartnerHandle(partnerCode); loadPartnerSeen(partnerCode);
-  document.getElementById('headerAvatar').textContent = (partnerName[0] || '?').toUpperCase();
+  setHeaderAv(partnerCode, partnerName);
   updateP2PUI(canSendImage(), canSendImage() ? 'P2P Aktiv' : 'Server-Modus');
   applyChatState();
   updateHeaderVer();
@@ -2577,6 +2587,73 @@ async function loadPartnerSeen(code) {
     }
     if (c.on && SEEN_TXT[c.bucket] && code === PARTNER_CODE) { el.textContent = SEEN_TXT[c.bucket]; el.classList.remove('hidden'); }
   } catch (e) {}
+}
+// ── Stimmungs-Smiley (ersetzt den Buchstaben im Profilbild; feste Auswahl, 24 h oder dauerhaft) ──
+const SMILES = ['😀','😉','🤔','🤫','😴','🥳','😢','😡','😎','🥰','🤯','😇','🤗','😬','🙃','🤒'];
+const MOOD_COLS = { gold: ['#f5b73b', '#ff9f00'], blau: ['#3b82f6', '#22d3ee'], gruen: ['#22c55e', '#86efac'], rosa: ['#ff4f7b', '#ff9fb5'], lila: ['#8b5cf6', '#c4b5fd'], rot: ['#ef4444', '#ff8a5b'], tuerkis: ['#14b8a6', '#5eead4'], grau: ['#64748b', '#94a3b8'] };
+let MOODC = {}; try { MOODC = JSON.parse(lsGet('sm_chat_moodc') || '{}') || {}; } catch (e) { MOODC = {}; }
+let MOODC_TS = 0, MOOD_PICK = { em: '', col: 'gold' };
+function moodGrad(col) { const c = MOOD_COLS[col]; return c ? `linear-gradient(135deg,${c[0]},${c[1]})` : ''; }
+function moodOf(code) { const m = MOODC[code]; return (m && SMILES.includes(m.em) && !(metaOf(code) || {}).gone) ? m : null; }
+function avInner(code, name) { const m = moodOf(code); return m ? m.em : escapeHtml(((name || '?')[0] || '?').toUpperCase()); }
+function avStyle(code) { const m = moodOf(code); return m ? ` style="background:${moodGrad(m.col)};font-size:1.5rem"` : ''; }
+function setHeaderAv(code, name) {
+  const el = document.getElementById('headerAvatar'); if (!el) return;
+  const m = moodOf(code);
+  el.textContent = m ? m.em : ((name || '?')[0] || '?').toUpperCase();
+  el.style.background = m ? moodGrad(m.col) : ''; el.style.fontSize = m ? '1.5rem' : '';
+}
+function ownMood() {
+  try { const m = JSON.parse(lsGet('sm_chat_mood') || 'null'); if (!m || !m.em) return null; if (m.until && Date.now() > m.until) { lsSet('sm_chat_mood', ''); return null; } return m; } catch (e) { return null; }
+}
+async function refreshMoods(force) {
+  if (!CODE || !TOKEN || document.hidden) return;
+  if (!force && Date.now() - MOODC_TS < 60 * 1000) return;
+  MOODC_TS = Date.now();
+  const codes = Object.keys(getContacts()); if (!codes.length) return;
+  try {
+    const r = await tfetch(`${API}/messenger/moods?codes=${codes.join(',')}`, { headers: { 'x-spotme-code': CODE, 'x-spotme-token': TOKEN } }, 10000);
+    if (!r.ok) return;
+    const j = await r.json(), a = JSON.stringify(MOODC), n = JSON.stringify(j);
+    if (a === n) return;
+    MOODC = j; lsSet('sm_chat_moodc', n);
+    if (CURRENT_ROOM && PARTNER_CODE) setHeaderAv(PARTNER_CODE, PARTNER_NAME);
+    else renderChatList();
+  } catch (e) {}
+}
+setInterval(() => { if (!CURRENT_ROOM) refreshMoods().catch(() => {}); }, 2 * 60 * 1000);
+function moodPreview() {
+  const pv = document.getElementById('moodPrev'), nt = document.getElementById('moodNote'); if (!pv) return;
+  const o = ownMood(), em = MOOD_PICK.em || (o && o.em) || '', col = MOOD_PICK.em ? MOOD_PICK.col : ((o && o.col) || MOOD_PICK.col);
+  pv.textContent = em || (CODE ? (((PROFILE && PROFILE.name) || 'Ich')[0] || '?').toUpperCase() : '?'); pv.style.background = em ? moodGrad(col) : ''; pv.style.fontSize = em ? '1.5rem' : '';
+  if (nt) nt.textContent = o ? 'Aktiv: ' + o.em + (o.until ? ' · noch bis ' + new Date(o.until).toLocaleTimeString('de-DE', { hour: '2-digit', minute: '2-digit' }) + ' Uhr' : ' · dauerhaft') : 'Noch keine Stimmung – dein Profilbild zeigt den Buchstaben.';
+}
+function moodInit() {
+  const g = document.getElementById('moodGrid'), c = document.getElementById('moodCols'); if (!g || !c) return;
+  const o = ownMood(); if (o && !MOOD_PICK.em) MOOD_PICK = { em: o.em, col: o.col };
+  g.innerHTML = SMILES.map(e => `<button type="button" class="${MOOD_PICK.em === e ? 'on' : ''}" data-em="${e}" aria-label="Stimmung ${e}">${e}</button>`).join('');
+  c.innerHTML = Object.keys(MOOD_COLS).map(k => `<button type="button" class="${MOOD_PICK.col === k ? 'on' : ''}" data-col="${k}" aria-label="Farbe ${k}" style="background:${moodGrad(k)}"></button>`).join('');
+  g.onclick = (ev) => { const b = ev.target.closest('[data-em]'); if (!b) return; MOOD_PICK.em = b.dataset.em; moodInit(); };
+  c.onclick = (ev) => { const b = ev.target.closest('[data-col]'); if (!b) return; MOOD_PICK.col = b.dataset.col; moodInit(); };
+  moodPreview();
+}
+async function moodPost(em, col, hours) {
+  const r = await tfetch(`${API}/messenger/mood`, { method: 'POST', headers: { 'Content-Type': 'application/json', 'x-spotme-code': CODE, 'x-spotme-token': TOKEN }, body: JSON.stringify({ em, col, hours }) }, 15000);
+  if (!r.ok) throw new Error('mood ' + r.status);
+  return r.json();
+}
+async function moodSave() {
+  if (!MOOD_PICK.em) { setMsg('Erst einen Smiley wählen'); return; }
+  const hours = (document.querySelector('input[name="moodDur"]:checked') || {}).value === '0' ? 0 : 24;
+  try {
+    const j = await moodPost(MOOD_PICK.em, MOOD_PICK.col, hours);
+    lsSet('sm_chat_mood', JSON.stringify({ em: MOOD_PICK.em, col: MOOD_PICK.col, until: j.until || 0 }));
+    moodPreview(); setMsg('✅ Stimmung ' + MOOD_PICK.em + ' wird deinen Kontakten gezeigt');
+  } catch (e) { setMsg('Keine Verbindung – bitte später erneut versuchen'); }
+}
+async function moodClear() {
+  try { await moodPost('', '', 0); lsSet('sm_chat_mood', ''); MOOD_PICK = { em: '', col: 'gold' }; moodInit(); setMsg('Stimmung entfernt – wieder der Buchstabe'); }
+  catch (e) { setMsg('Keine Verbindung – bitte später erneut versuchen'); }
 }
 // @Handle des Kontakts vom Server holen (höchstens stündlich je Kontakt) – auch wenn er per ID hinzugefügt wurde
 async function refreshPartnerHandle(code) {
