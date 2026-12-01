@@ -94,7 +94,7 @@ jobs:
         run: |
           RES=android/app/src/main/res
           cp -r icons/* "$RES"/
-          printf '<?xml version="1.0" encoding="utf-8"?>\n<resources>\n    <color name="ic_launcher_background">#0C0E12</color>\n</resources>\n' > "$RES/values/ic_launcher_background.xml"
+          printf '<?xml version="1.0" encoding="utf-8"?>\n<resources>\n    <color name="ic_launcher_background">#121829</color>\n</resources>\n' > "$RES/values/ic_launcher_background.xml"
           ls "$RES"/mipmap-xxxhdpi
 
       - name: Signatur-Schlüssel vorbereiten
