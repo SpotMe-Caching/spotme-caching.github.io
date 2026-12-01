@@ -2595,13 +2595,13 @@ let MOODC = {}; try { MOODC = JSON.parse(lsGet('sm_chat_moodc') || '{}') || {}; 
 let MOODC_TS = 0, MOOD_PICK = { em: '', col: 'gold' };
 function moodGrad(col) { const c = MOOD_COLS[col]; return c ? `linear-gradient(135deg,${c[0]},${c[1]})` : ''; }
 function moodOf(code) { const m = MOODC[code]; return (m && SMILES.includes(m.em) && !(metaOf(code) || {}).gone) ? m : null; }
-function avInner(code, name) { const m = moodOf(code); return m ? m.em : escapeHtml(((name || '?')[0] || '?').toUpperCase()); }
-function avStyle(code) { const m = moodOf(code); return m ? ` style="background:${moodGrad(m.col)};font-size:1.5rem"` : ''; }
+function avInner(code, name) { const m = moodOf(code); return m ? `<span class="mood-in">${m.em}</span>` : escapeHtml(((name || '?')[0] || '?').toUpperCase()); }
+function avStyle(code) { const m = moodOf(code); return m ? ` style="background:${moodGrad(m.col)};padding:4px"` : ''; }
+function moodAv(el, m, fallback) { if (!el) return; el.classList.toggle('mood', !!m); el.innerHTML = m ? `<span class="mood-in">${m.em}</span>` : fallback; el.style.background = m ? moodGrad(m.col) : ''; el.style.fontSize = ''; }
 function setHeaderAv(code, name) {
   const el = document.getElementById('headerAvatar'); if (!el) return;
   const m = moodOf(code);
-  el.textContent = m ? m.em : ((name || '?')[0] || '?').toUpperCase();
-  el.style.background = m ? moodGrad(m.col) : ''; el.style.fontSize = m ? '1.5rem' : '';
+  moodAv(el, m, escapeHtml(((name || '?')[0] || '?').toUpperCase()));
 }
 function ownMood() {
   try { const m = JSON.parse(lsGet('sm_chat_mood') || 'null'); if (!m || !m.em) return null; if (m.until && Date.now() > m.until) { lsSet('sm_chat_mood', ''); return null; } return m; } catch (e) { return null; }
@@ -2625,7 +2625,7 @@ setInterval(() => { if (!CURRENT_ROOM) refreshMoods().catch(() => {}); }, 2 * 60
 function moodPreview() {
   const pv = document.getElementById('moodPrev'), nt = document.getElementById('moodNote'); if (!pv) return;
   const o = ownMood(), em = MOOD_PICK.em || (o && o.em) || '', col = MOOD_PICK.em ? MOOD_PICK.col : ((o && o.col) || MOOD_PICK.col);
-  pv.textContent = em || (CODE ? (((PROFILE && PROFILE.name) || 'Ich')[0] || '?').toUpperCase() : '?'); pv.style.background = em ? moodGrad(col) : ''; pv.style.fontSize = em ? '1.5rem' : '';
+  moodAv(pv, em ? { em, col } : null, escapeHtml(CODE ? (((PROFILE && PROFILE.name) || 'Ich')[0] || '?').toUpperCase() : '?'));
   if (nt) nt.textContent = o ? 'Aktiv: ' + o.em + (o.until ? ' · noch bis ' + new Date(o.until).toLocaleTimeString('de-DE', { hour: '2-digit', minute: '2-digit' }) + ' Uhr' : ' · dauerhaft') : 'Noch keine Stimmung – dein Profilbild zeigt den Buchstaben.';
 }
 function moodInit() {
