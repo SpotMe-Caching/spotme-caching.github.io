@@ -1207,3 +1207,7 @@ body { background: var(--bg, #080b10); color: var(--text, #dce8f0); font-family:
 .mood-cols button.on{border-color:#fff;box-shadow:0 0 0 2px #22d3ee}
 .mood-dur{display:flex;gap:1.2rem;margin:.2rem 0 .6rem;font-size:.9rem;color:var(--muted2,#9aa6bd)}
 .avatar,.hd-avatar{transition:background .3s}
+.avatar.mood,.hd-avatar.mood{padding:4px;border:0}
+.hd-avatar.mood{padding:3px}
+.mood-in{display:flex;align-items:center;justify-content:center;width:100%;height:100%;border-radius:50%;background:#0d1426;font-size:2rem;line-height:1;overflow:hidden}
+.hd-avatar .mood-in{font-size:1.6rem}
