@@ -180,11 +180,13 @@ input[type=range]{width:100%;accent-color:var(--cy)}
   var DEMO=[{me:0,k:'t',x:'Ich hab eine Überraschung für dich …'},{me:0,k:'wow',x:'WOW!'},{me:1,k:'t',x:LONG},{me:0,k:'vox',x:'0:27'},{me:0,k:'img'}];
   var demoI=0;
   function fmt(){var d=Math.floor((Date.now()-t0)/1000);return ('0'+Math.floor(d/60)%60).slice(-2)+':'+('0'+d%60).slice(-2)}
+  function stTxt(m){return (m.t||'')+(LIVE&&m.me?(m.t?' ':'')+(m.st===2?'⭐':'✨'):'')}
+  function smallH(m){var x=stTxt(m);return x?'<small>'+x+'</small>':''}
   function bubble(m){
     var c='b'+(m.k==='wow'?' wow':m.k==='q'?' q':'');
     var lm=(LIVE&&m.ts)?' lm" data-lm="'+m.ts:'';
     var inner=m.k==='img'?'<div class="img'+lm+'">🖼</div>':m.k==='vox'?'<div class="vox'+lm+'"><i>▶</i><s></s><span>'+esc(m.x)+'</span></div>':esc(m.x);
-    return '<div class="m '+(m.me?'me':'th')+'" data-i="'+m.i+'"><div class="'+c+(LIVE&&m.k==='img'?' imgb':'')+'">'+(m.q?'<div class="qt"><b>'+esc(m.q.who)+'</b><span>'+esc(m.q.x)+'</span></div>':'')+inner+(m.k==='wow'?'':'<small>'+m.t+'</small>')+'</div></div>';
+    return '<div class="m '+(m.me?'me':'th')+'" data-i="'+m.i+'"><div class="'+c+(LIVE&&m.k==='img'?' imgb':'')+'">'+(m.q?'<div class="qt"><b>'+esc(m.q.who)+'</b><span>'+esc(m.q.x)+'</span></div>':'')+inner+(m.k==='wow'?'':smallH(m))+'</div></div>';
   }
   function build(){deck.innerHTML=MSG.map(bubble).join('');layout();if(LIVE&&window.mediaSync)mediaSync()}
   function layout(){
@@ -295,9 +297,10 @@ input[type=range]{width:100%;accent-color:var(--cy)}
   function liveSync(first){
     return SM.messages(ROOM).then(function(arr){
       stat('Live · '+arr.length+' Nachrichten');
-      arr=arr.slice(-40);var s2=arr.length+':'+(arr.length?arr[arr.length-1].ts:0);if(s2===sig&&!first)return;sig=s2;
+      arr=arr.slice(-40);var rdc=arr.filter(function(m){return m.st===2}).length,s2=arr.length+':'+(arr.length?arr[arr.length-1].ts:0)+':'+rdc;if(s2===sig&&!first)return;sig=s2;
       var lastOld=MSG.length?MSG[MSG.length-1].ts:null,idx=-1;
       if(!first&&lastOld!=null)for(var k=arr.length-1;k>=0;k--)if(arr[k].ts===lastOld){idx=k;break}
+      if(!first&&idx===arr.length-1){MSG.forEach(function(d){var a=arr.filter(function(x){return x.ts===d.ts})[0];if(a&&a.st!==d.st){d.st=a.st;var el=deck.querySelector('[data-i="'+d.i+'"] small');if(el)el.textContent=stTxt(d)}});return}
       if(first||idx<0){MSG=[];arr.forEach(function(m){m.i=MSG.length;MSG.push(m)});build();return}
       for(var i=idx+1;i<arr.length;i++)add(arr[i])}).then(function(){mediaSync()}).catch(function(e){stat('Live · Fehler: '+(e&&e.message||e))})}
   function stat(t){var h=$('hId'),sm=h&&h.querySelector('small');if(sm)sm.textContent=t}

@@ -133,14 +133,14 @@
   async function messages(room) {
     var arr = await loadRoomMessages(room), out = [];
     arr.forEach(function (m) {
-      var me = m.from === CODE ? 1 : 0, t = m.ts ? new Date(m.ts).toLocaleTimeString('de-DE', { hour: '2-digit', minute: '2-digit' }) : '';
-      if (m.kind === 'image') return out.push({ me: me, k: 'img', t: t, ts: m.ts });
-      if (m.kind === 'voice') return out.push({ me: me, k: 'vox', x: '🎤', t: t, ts: m.ts });
-      if (m.kind === 'egghint') return out.push({ me: me, k: 't', x: '🥚 Easter-Egg-Hinweis', t: t, ts: m.ts });
+      var me = m.from === CODE ? 1 : 0, t = (m.ts && lsGet('sm_chat_tshow') === '1') ? new Date(m.ts).toLocaleTimeString('de-DE', { hour: '2-digit', minute: '2-digit' }) : '', st = me ? (m.status === 'read' ? 2 : 1) : 0;
+      if (m.kind === 'image') return out.push({ me: me, k: 'img', t: t, st: st, ts: m.ts });
+      if (m.kind === 'voice') return out.push({ me: me, k: 'vox', x: '🎤', t: t, st: st, ts: m.ts });
+      if (m.kind === 'egghint') return out.push({ me: me, k: 't', x: '🥚 Easter-Egg-Hinweis', t: t, st: st, ts: m.ts });
       var qq = null; try { var pq = typeof parseQuote === 'function' && parseQuote(m.text || ''); if (pq) { var au = pq.senderIsAuthor ? m.from : (m.from === CODE ? PARTNER_CODE : CODE); qq = { who: au === CODE ? 'Du' : (PARTNER_NAME || ''), x: pq.excerpt }; } } catch (e) {}
       var raw = typeof stripQuoteText === 'function' ? stripQuoteText(m.text || '') : String(m.text || ''), p = { text: raw, mood: 'speech' };
       try { if (typeof parseMood === 'function') p = parseMood(raw); } catch (e) {}
-      out.push({ me: me, k: p.mood === 'wow' ? 'wow' : p.mood === 'question' ? 'q' : 't', x: p.text || raw, t: t, ts: m.ts, q: qq });
+      out.push({ me: me, k: p.mood === 'wow' ? 'wow' : p.mood === 'question' ? 'q' : 't', x: p.text || raw, t: t, st: st, ts: m.ts, q: qq });
     });
     return out;
   }
