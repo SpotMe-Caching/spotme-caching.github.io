@@ -426,9 +426,48 @@ async function saveRoomMessages(room, msgs) {
     const enc = await encryptLocalData(msgs);
     localStorage.setItem(CHAT_PREFIX + room, enc);
     noteChange();
+    try { coreMerge(room, msgs); } catch (e) {}
   } catch (e) {
     console.error('[Crypto] Verschlüsselung fehlgeschlagen für', room, e);
   }
+}
+
+// ── BEZIEHUNGS-KERN (Basis für Universum, Sternbild, Sternstufen) ──────────────
+// Pro Kontakt nur Zahlen, nie Text: m = von mir gesendet, t = von ihm empfangen, f = erster Austausch, l = letzter Austausch.
+// Zähler wachsen nur (max/min-Merge): Chats löschen oder History neu laden verändert das Universum nicht.
+// Liegt in sm_chat_core und ist damit automatisch in der Sicherung.
+const CORE_KEY = 'sm_chat_core';
+function coreGet() { try { const o = JSON.parse(localStorage.getItem(CORE_KEY) || '{}'); return (o && o.c) ? o.c : {}; } catch (e) { return {}; } }
+function coreMerge(room, msgs) {
+  if (!CODE || !room || !Array.isArray(msgs)) return;
+  const partner = String(room).split('-').filter(x => x !== CODE)[0];
+  if (!partner) return;
+  let m = 0, t = 0, f = 0, l = 0;
+  msgs.forEach(x => {
+    if (!x || x.kind === 'egghint') return;
+    if (x.from === CODE) m++; else t++;
+    if (x.ts && (!f || x.ts < f)) f = x.ts;
+    if (x.ts && x.ts > l) l = x.ts;
+  });
+  if (!m && !t) return;
+  const all = coreGet(), o = all[partner] || { m: 0, t: 0, f: 0, l: 0 };
+  const n = { m: Math.max(o.m || 0, m), t: Math.max(o.t || 0, t), f: (o.f && f) ? Math.min(o.f, f) : (o.f || f), l: Math.max(o.l || 0, l) };
+  if (n.m === o.m && n.t === o.t && n.f === o.f && n.l === o.l) return;
+  all[partner] = n;
+  try { localStorage.setItem(CORE_KEY, JSON.stringify({ v: 1, c: all })); } catch (e) {}
+}
+// Einmal beim Start: bestehende Chats in den Kern übernehmen (auch für Nutzer, die vor dieser Version angefangen haben)
+async function coreBackfill() {
+  if (!CODE) return;
+  try {
+    for (let i = 0; i < localStorage.length; i++) {
+      const k = localStorage.key(i);
+      if (!k || k.indexOf(CHAT_PREFIX) !== 0) continue;
+      const room = k.slice(CHAT_PREFIX.length);
+      if (room.split('-').indexOf(CODE) < 0) continue;
+      coreMerge(room, await loadRoomMessages(room));
+    }
+  } catch (e) {}
 }
 
 // WebRTC / P2P Status
@@ -573,6 +612,7 @@ function startApp() {
   document.getElementById('chatListScreen').style.display = 'block';
   try { initWebRTC(); } catch (e) { console.warn('[P2P]', e); }
   initPolling();
+  setTimeout(coreBackfill, 3000);
   initPushNotifications();
   renderChatList();
   pingVisit();
