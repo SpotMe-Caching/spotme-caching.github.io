@@ -119,7 +119,11 @@
       });
     }
     return Object.keys(by).map(function (c) {
-      var o = by[c], m = meta[c] || {}, hi = Math.max(o.mine, o.theirs), lo = Math.min(o.mine, o.theirs);
+      var o = by[c], m = meta[c] || {};
+      // Beziehungs-Kern (nur Zahlen, wächst nur): Universum bleibt, auch wenn Chats gelöscht wurden
+      var kc = (typeof coreGet === 'function' && coreGet()[c]) || null;
+      if (kc) { o.mine = Math.max(o.mine, kc.m || 0); o.theirs = Math.max(o.theirs, kc.t || 0); if (kc.f && (!o.first || kc.f < o.first)) o.first = kc.f; if ((kc.l || 0) > o.last) o.last = kc.l; o.n = Math.max(o.n, o.mine + o.theirs); }
+      var hi = Math.max(o.mine, o.theirs), lo = Math.min(o.mine, o.theirs);
       return {
         code: c, room: o.room, name: o.name || (typeof fmtId === 'function' ? fmtId(c) : c),
         d: o.first ? day(now - o.first) : 0,
