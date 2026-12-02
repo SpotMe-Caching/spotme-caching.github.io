@@ -450,6 +450,11 @@ async function initDB() {
     await pool.query(`CREATE TABLE IF NOT EXISTS messenger_pubrec (code TEXT PRIMARY KEY, text TEXT NOT NULL DEFAULT '', created_at BIGINT NOT NULL)`);
     // Messenger: grobes "zuletzt online" – nur für Profile, die es selbst eingeschaltet haben (gegenseitig).
     await pool.query(`CREATE TABLE IF NOT EXISTS messenger_seen (code TEXT PRIMARY KEY, last_ms BIGINT NOT NULL)`);
+    // Messenger: Lesesterne ⭐ – nur wenn BEIDE es eingeschaltet haben. Gespeichert wird nur die Zeitmarke der Nachricht, nie der Inhalt.
+    await pool.query(`CREATE TABLE IF NOT EXISTS messenger_rd (code TEXT PRIMARY KEY, created_at BIGINT NOT NULL)`);
+    await pool.query(`CREATE TABLE IF NOT EXISTS messenger_reads (
+      sender TEXT NOT NULL, reader TEXT NOT NULL, ts BIGINT NOT NULL, created_at BIGINT NOT NULL,
+      PRIMARY KEY (sender, reader, ts))`);
     // Messenger: auf welchen Geräten/Apps ist diese ID gerade angemeldet (nur zufällige Geräte-Kennung, keine Gerätedaten)
     await pool.query(`CREATE TABLE IF NOT EXISTS messenger_devices (
       code TEXT NOT NULL, dev TEXT NOT NULL, last_ms BIGINT NOT NULL, replaced BOOLEAN NOT NULL DEFAULT FALSE,
@@ -1659,6 +1664,73 @@ app.post("/api/messenger/device", async (req, res) => {
   }
 });
 
+// Lesesterne ⭐ an/aus (gegenseitig: wer es ausschaltet, sieht und zeigt nichts)
+app.post("/api/messenger/rd", async (req, res) => {
+  const code = normCode(req.body?.code);
+  const token = String(req.body?.token || "");
+  if (!isMsgCode(code) || !token) return res.status(400).json({ error: "code und token erforderlich" });
+  try {
+    if (!(await authCheck(code, token))) return res.status(403).json({ error: "Ungültiger Token" });
+    if (req.body?.on) {
+      await pool.query("INSERT INTO messenger_rd (code, created_at) VALUES ($1,$2) ON CONFLICT (code) DO NOTHING", [code, Date.now()]);
+    } else {
+      await pool.query("DELETE FROM messenger_rd WHERE code=$1", [code]);
+      await pool.query("DELETE FROM messenger_reads WHERE reader=$1", [code]);
+    }
+    res.json({ success: true, rd: !!req.body?.on });
+  } catch (e) {
+    console.error("POST /api/messenger/rd:", e.message);
+    res.status(500).json({ error: "Datenbankfehler" });
+  }
+});
+
+// Leser meldet: diese Nachrichten (Zeitmarken) von <partner> habe ich gelesen. Nur wenn beide Lesesterne an haben.
+app.post("/api/messenger/read", async (req, res) => {
+  const code = normCode(req.body?.code);
+  const partner = normCode(req.body?.partner);
+  const token = String(req.body?.token || "");
+  const ts = Array.isArray(req.body?.ts) ? req.body.ts.map(Number).filter((n) => Number.isFinite(n) && n > 0).slice(0, 100) : [];
+  if (!isMsgCode(code) || !isMsgCode(partner) || !token || code === partner) return res.status(400).json({ error: "ungültig" });
+  try {
+    if (!(await authCheck(code, token))) return res.status(403).json({ error: "Ungültiger Token" });
+    const q = await pool.query(
+      "SELECT (SELECT 1 FROM messenger_rd WHERE code=$1) AS me, (SELECT 1 FROM messenger_rd WHERE code=$2) AS pl", [code, partner]);
+    const r = q.rows[0] || {};
+    if (!r.me || !r.pl) return res.json({ on: false });
+    const now = Date.now();
+    for (const t of ts) {
+      await pool.query("INSERT INTO messenger_reads (sender, reader, ts, created_at) VALUES ($1,$2,$3,$4) ON CONFLICT DO NOTHING", [partner, code, t, now]);
+    }
+    pool.query("DELETE FROM messenger_reads WHERE created_at < $1", [now - 30 * 86400e3]).catch(() => {});
+    res.json({ on: true, n: ts.length });
+  } catch (e) {
+    console.error("POST /api/messenger/read:", e.message);
+    res.status(500).json({ error: "Datenbankfehler" });
+  }
+});
+
+// Absender fragt: welche meiner Nachrichten hat <partner> gelesen? (ab Zeitmarke "since")
+app.get("/api/messenger/reads/:partner", async (req, res) => {
+  const code = normCode(req.query.code);
+  const partner = normCode(req.params.partner);
+  const token = String(req.query.token || req.headers["x-spotme-token"] || "");
+  const since = Math.max(0, Number(req.query.since) || 0);
+  if (!isMsgCode(code) || !isMsgCode(partner) || !token || code === partner) return res.status(400).json({ error: "ungültig" });
+  try {
+    if (!(await authCheck(code, token))) return res.status(403).json({ error: "Ungültiger Token" });
+    const q = await pool.query(
+      "SELECT (SELECT 1 FROM messenger_rd WHERE code=$1) AS me, (SELECT 1 FROM messenger_rd WHERE code=$2) AS pl", [code, partner]);
+    const r = q.rows[0] || {};
+    if (!r.me || !r.pl) return res.json({ on: false, ts: [] });
+    const { rows } = await pool.query(
+      "SELECT ts FROM messenger_reads WHERE sender=$1 AND reader=$2 AND ts>=$3 ORDER BY ts LIMIT 500", [code, partner, since]);
+    res.json({ on: true, ts: rows.map((x) => Number(x.ts)) });
+  } catch (e) {
+    console.error("GET /api/messenger/reads:", e.message);
+    res.status(500).json({ error: "Datenbankfehler" });
+  }
+});
+
 // Grobes "zuletzt online" des Chatpartners: nur wenn BEIDE es eingeschaltet haben und die zwei schon miteinander schreiben.
 // Antwort nur als Stufe (today < 24 h, week < 7 Tage, older) – nie eine Uhrzeit.
 app.get("/api/messenger/seen/:partner", async (req, res) => {
@@ -1694,8 +1766,9 @@ app.get("/api/messenger/verified/:code", async (req, res) => {
     const h = await pool.query("SELECT display FROM messenger_handles WHERE code=$1", [code]);
     const rc = await pool.query("SELECT 1 FROM messenger_rec WHERE code=$1", [code]);
     const sn = await pool.query("SELECT 1 FROM messenger_seen WHERE code=$1", [code]);
+    const rdq = await pool.query("SELECT 1 FROM messenger_rd WHERE code=$1", [code]);
     const pr = await pool.query("SELECT text FROM messenger_pubrec WHERE code=$1", [code]);
-    res.json({ count, min: MSGR_HANDLE_MIN, handle: h.rows[0]?.display || null, rec: rc.rows.length > 0, seen: sn.rows.length > 0, pub: pr.rows.length > 0, pubtext: pr.rows[0]?.text || "" });
+    res.json({ count, min: MSGR_HANDLE_MIN, handle: h.rows[0]?.display || null, rec: rc.rows.length > 0, seen: sn.rows.length > 0, rd: rdq.rows.length > 0, pub: pr.rows.length > 0, pubtext: pr.rows[0]?.text || "" });
   } catch (e) {
     console.error("GET /api/messenger/verified:", e.message);
     res.status(500).json({ error: "Datenbankfehler" });
@@ -2013,6 +2086,8 @@ app.delete("/api/account/:code", async (req, res) => {
       await run("messenger_rec", "DELETE FROM messenger_rec WHERE code=$1", [code]);
       await run("messenger_pubrec", "DELETE FROM messenger_pubrec WHERE code=$1", [code]);
       await run("messenger_seen", "DELETE FROM messenger_seen WHERE code=$1", [code]);
+      await run("messenger_lesesterne", "DELETE FROM messenger_rd WHERE code=$1", [code]);
+      await run("messenger_gelesen", "DELETE FROM messenger_reads WHERE sender=$1 OR reader=$1", [code]);
       await run("messenger_devices", "DELETE FROM messenger_devices WHERE code=$1", [code]);
       await run("live_folgen", "DELETE FROM live_followers WHERE follower_code=$1", [code]);
       await run("kommentare", "DELETE FROM profile_comments WHERE profile_code=$1 OR sender_code=$1", [code]);
