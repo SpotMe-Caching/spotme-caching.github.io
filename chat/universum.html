@@ -143,6 +143,12 @@ details.lst summary{cursor:pointer;font-weight:600}
 #liveBar button.x{border-color:var(--cy);background:#0e2a33}
 .swz{display:flex;gap:.4rem;margin:12px 0 0}.swz a{flex:1;text-align:center;text-decoration:none;font-size:.9rem;font-weight:700;color:var(--text);background:#131d36;border:1px solid var(--bord);border-radius:12px;padding:.55rem .4rem;min-height:44px;display:flex;align-items:center;justify-content:center}.swz a[aria-current=page]{border-color:var(--cy);background:#0e2a33;color:var(--cy)}.live .swz{display:none}#lvPla{display:none}.live.hasplanet #lvPla{display:inline-block}
 .live .empty h3{margin-bottom:.3rem}
+.tns{display:flex;gap:6px;flex-wrap:wrap;margin:.55rem 0 .3rem}
+.tn{width:34px;height:34px;border-radius:50%;border:1px solid rgba(255,255,255,.16);background:transparent;color:#8793ab;font-weight:700;font-size:.85rem;font-family:inherit;cursor:pointer}
+.tn.on{background:rgba(255,212,90,.18);border-color:#ffd45a;color:#ffd45a}
+.tn.cu{box-shadow:0 0 0 2px rgba(255,212,90,.35),0 0 14px rgba(255,212,90,.35)}
+.tn.nw{animation:tnp 1.4s ease-in-out infinite}
+@keyframes tnp{50%{box-shadow:0 0 0 4px rgba(255,212,90,.5),0 0 22px rgba(255,212,90,.6)}}
 </style>
 </head>
 <body>
@@ -236,7 +242,15 @@ details.lst summary{cursor:pointer;font-weight:600}
       {n:'Tom',d:15,r:.4,f:2},{n:'Sam',d:200,r:.85,f:40,v:1},{n:'Pia',d:8,r:.5,f:1}],link:[[0,2],[0,1],[1,2],[3,4],[4,6],[5,7]]},
     anfrage:{name:'Jemand schreibt dich an',c:[
       {n:'Gesa',d:60,r:.9,f:0,v:1},{n:'Wolfgang',d:90,r:.8,f:2,v:1},{n:'??? Unbekannt',d:0,r:0,f:0,req:1}]},
-    verblasst:{name:'Lange still',c:[
+    tief:{name:'Tiefe Freunde',c:[].concat(
+      [['Gesa',420,.95],['Wolfgang',380,.92],['Mara',330,.9]].map(function(x){return {n:x[0],d:x[1],r:x[2],f:0,v:1}}),
+      [['Alex',110,.8],['Jo',100,.75],['Lena',90,.8]].map(function(x){return {n:x[0],d:x[1],r:x[2],f:3,v:1}}),
+      ['Tom','Sam','Pia','Ben','Eva','Leo','Ina','Kai'].map(function(x){return {n:x,d:30,r:.6,f:4}}))},
+    zwoelf:{name:'Der neue Weg (Ton 12)',c:[].concat(
+      ['Gesa','Wolfgang','Mara','Alex','Jo'].map(function(x){return {n:x,d:420,r:.95,f:0,v:1}}),
+      ['Lena','Tom','Sam','Pia','Ben','Eva'].map(function(x){return {n:x,d:120,r:.85,f:3,v:1}}),
+      Array.apply(null,Array(20)).map(function(_,i){return {n:'Kontakt '+(i+1),d:40,r:.6,f:4}}))},
+    verblasst:{t0:4,name:'Lange still',c:[
       {n:'Gesa',d:300,r:.9,f:60,v:1},{n:'Wolfgang',d:280,r:.8,f:90,v:1},{n:'Mara',d:150,r:.7,f:120}]}
   };
   var LIVE=document.documentElement.classList.contains('live'),SM=LIVE?window.parent.SMLive:null;
@@ -285,16 +299,44 @@ details.lst summary{cursor:pointer;font-weight:600}
     applyView();edgesBuild(c,P);listBuild(c);
     info();fuUI();lvl();
   }
-  // Sternstufen – Werte müssen zu LEVELS in sterne.html passen
-  var LV=[{m:0,n:'Noch dunkel',i:'🌑',r:'Dein Sternbild beginnt. Besiegle deinen ersten Kontakt.'},{m:1,n:'Funke',i:'✨',r:'Digitales Abzeichen und Handy-Wallpaper'},{m:3,n:'Sternbild',i:'⭐',r:'Sticker-Set mit Ring-Motiv per Post'},{m:6,n:'Konstellation',i:'🌟',r:'1 Monat Patreon gratis'},{m:10,n:'Galaxie',i:'🌌',r:'Kleines Chainmail-Stück von Hand'},{m:25,n:'Spiralgalaxie',i:'🌀',r:'Kleines Dress / Top aus Scale- oder Chainmail'},{m:50,n:'Galaxienhaufen',i:'🌠',r:'Unikat nach deinem Wunsch'},{m:100,n:'Universum',i:'🪐',r:'Großes Unikat plus dein Name auf der Danke-Wand'}];
+  // Die 12 Töne (Stufen) – Regeln und Namen stehen in nahe.js (EinNahe.TONES / stufe). Live: Zustand lokal gespeichert; Szenarien: nur im Speicher.
+  var TS={},TOFF={},TKEY='sm_chat_toene',AC=null;
+  function tsGet(){
+    if(LIVE){try{return JSON.parse(localStorage.getItem(TKEY)||'null')}catch(e){return null}}
+    return TS[cur]||null}
+  function tsSet(o){if(LIVE){try{localStorage.setItem(TKEY,JSON.stringify(o))}catch(e){}}else TS[cur]=o}
+  function tnow(){return Date.now()+(LIVE?0:(TOFF[cur]||0))}
+  function tone(f,at,len,vol){
+    AC.resume&&AC.resume();var t0=AC.currentTime+at,o=AC.createOscillator(),o2=AC.createOscillator(),g=AC.createGain(),g2=AC.createGain();
+    o.type='sine';o2.type='triangle';o.frequency.value=f;o2.frequency.value=f*2;
+    g.gain.setValueAtTime(0,t0);g.gain.linearRampToValueAtTime(vol,t0+.04);g.gain.exponentialRampToValueAtTime(.0001,t0+len);
+    g2.gain.value=.25;o.connect(g);o2.connect(g2);g2.connect(g);g.connect(AC.destination);o.start(t0);o2.start(t0);o.stop(t0+len+.05);o2.stop(t0+len+.05)}
+  function play(list){ // list = Tonnummern 1..12
+    try{AC=AC||new (window.AudioContext||window.webkitAudioContext)()}catch(e){return}
+    var v=.2/Math.sqrt(Math.max(1,list.length));
+    list.forEach(function(k,i){tone(EinNahe.TONES[k-1].f,i*.32,list.length>1?3.2:1.8,v)})}
   function lvl(){
-    var n=SC[cur].c.filter(function(x){return x.v}).length,k=0;LV.forEach(function(l,i){if(n>=l.m)k=i});
-    var L=LV[k],N=LV[k+1],pct=N?Math.round((n-L.m)/(N.m-L.m)*100):100;
-    $('lvl').innerHTML='<b>'+L.i+' Stufe: '+esc(L.n)+'</b> <span class="fine">· '+n+' EinStern-Freund'+(n===1?'':'e')+'</span>'+
-      '<div class="bar" style="margin:.5rem 0 .2rem"><i style="width:'+pct+'%"></i></div>'+
-      (N?'<div class="fine">Noch '+(N.m-n)+' bis '+N.i+' <b>'+esc(N.n)+'</b> – '+esc(N.r)+'</div>':'<div class="fine">Höchste Stufe erreicht. Danke!</div>')+
-      '<div class="fine" style="margin-top:.3rem">Jetzt: '+esc(L.r)+'</div>'+
-      '<a class="btn" href="sterne.html?'+encodeURIComponent(me)+'&stern='+n+'" style="display:inline-block;margin-top:.5rem;text-decoration:none">⭐ Alle Stufen ansehen</a>'}
+    var c=SC[cur].c,T=EinNahe.TONES,w=EinNahe.wert(c),st=tsGet();
+    if(!st&&!LIVE&&SC[cur].t0)st={t:SC[cur].t0,hi:SC[cur].t0,ds:0,perm:SC[cur].t0>=12?1:0,nw:0};
+    st=EinNahe.stufe(w,st,tnow());tsSet(st);
+    var k=st.t,L=k?T[k-1]:EinNahe.STILLE,N=k<12?T[k]:null,lo=k?T[k-1].t:0,pct=N?Math.max(0,Math.min(100,Math.round((w-lo)/(N.t-lo)*100))):100;
+    var dots='';for(var i=1;i<=12;i++){var on=i<=k,cu=i===k;
+      dots+='<button type="button" class="tn'+(on?' on':'')+(cu?' cu':'')+(i===st.nw?' nw':'')+'" data-t="'+i+'" aria-label="Ton '+i+': '+esc(T[i-1].n)+(on?'':' (noch nicht erreicht)')+'">'+i+'</button>'}
+    var left=st.ds&&k<12?Math.max(0,Math.ceil((EinNahe.DROP_DAYS*864e5-(tnow()-st.ds))/864e5)):0;
+    $('lvl').innerHTML='<b>'+L.i+' '+(k?'Ton '+k+' von 12: ':'')+esc(L.n)+'</b> <span class="fine">· Stufenwert '+w.toFixed(1).replace('.',',')+'</span>'+
+      '<div class="tns">'+dots+'</div><div class="fine" id="tnInfo">'+(st.nw?'✨ Neuer Ton: '+esc(T[st.nw-1].n)+' – tippe ihn an.':'Tippe einen Ton an.')+'</div>'+
+      (N?'<div class="bar" style="margin:.5rem 0 .2rem"><i style="width:'+pct+'%"></i></div><div class="fine">Bis '+N.i+' <b>'+esc(N.n)+'</b> fehlen noch '+Math.max(0,N.t-w).toFixed(1).replace('.',',')+' (Ton '+(k+1)+')</div>'
+        :'<div class="fine" style="margin-top:.4rem">🌅 Du bist <b>den neuen Weg</b> gegangen. Das bleibt dir für immer. Weitere Töne warten.</div>')+
+      (left?'<div class="fine" style="margin-top:.3rem">🌫️ Es ist still geworden. In '+left+' '+(left===1?'Tag':'Tagen')+' verklingt Ton '+k+', wenn es so bleibt.</div>':'')+
+      '<div style="margin-top:.6rem;display:flex;gap:.5rem;flex-wrap:wrap"><button type="button" class="btn" id="tnPlay"'+(k?'':' disabled')+'>▶ Meine Töne hören</button>'+
+      (LIVE?'':'<button type="button" class="btn" id="tnFwd">⏩ 14 Tage vorspulen</button>')+'</div>'}
+  $('lvl').addEventListener('click',function(ev){
+    var b=ev.target.closest('button');if(!b)return;var st=tsGet()||{t:0},T=EinNahe.TONES;
+    if(b.id==='tnPlay'){var l=[];for(var i=1;i<=st.t;i++)l.push(i);play(l);if(st.nw){st.nw=0;tsSet(st);lvl()}return}
+    if(b.id==='tnFwd'){TOFF[cur]=(TOFF[cur]||0)+14*864e5;lvl();return}
+    var t=+b.getAttribute('data-t');if(!t)return;
+    $('tnInfo').textContent='Ton '+t+': '+T[t-1].n+(t<=st.t?'':' (noch nicht erreicht)');
+    if(t<=st.t){play([t]);if(st.nw===t){st.nw=0;tsSet(st);b.classList.remove('nw')}}});
   function info(){
     var c=SC[cur].c,x=c[sel];
     if(!x){$('info').innerHTML='';return}
