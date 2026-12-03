@@ -972,6 +972,10 @@ body { background: var(--bg, #080b10); color: var(--text, #dce8f0); font-family:
 #loginScreen .ls-ghost:hover{background:rgba(255,255,255,.05);box-shadow:none}
 #loginScreen .restore-sep{color:#8793ab;margin:1rem 0 .8rem}
 #loginScreen .error{color:#ff6b8a;min-height:1.1rem;font-size:.85rem;margin:.5rem 0 0}
+.hd-sug{align-self:stretch;text-align:left;font-size:.85rem;color:#8793ab;min-height:1.2rem;margin:.45rem 0 .9rem;line-height:1.7}
+.hd-sug .ok{color:#34d399}.hd-sug .no{color:#ff9aa8}
+#loginScreen .hd-sug button{display:inline-block;width:auto;background:rgba(245,158,11,.1);color:#f59e0b;border:1px solid rgba(245,158,11,.35);border-radius:999px;font-size:.85rem;font-weight:600;padding:.25rem .75rem;margin:0 .35rem .3rem 0}
+#loginScreen .hd-sug button:hover{box-shadow:none;background:rgba(245,158,11,.2)}
 .ls-facts{display:flex;gap:1.6rem;justify-content:center;margin-top:1.8rem;padding-top:1.2rem;border-top:1px solid rgba(255,255,255,.09);width:100%}
 .ls-facts div{font-size:.72rem;color:#8793ab}.ls-facts b{display:block;font-size:1.4rem;color:#e8edf5;font-weight:800}
 .ls-more{margin-top:1.2rem;color:#f59e0b;font-size:.85rem}
