@@ -98,6 +98,66 @@ function showSetup(prefill, msg) {
   } catch (e) {}
 }
 
+// ── @Name gleich bei der Anmeldung (optional): Vorschlag aus dem Namen, nie mit Zahlen – sonst Wörter mit "_" (chris_stern) ──
+const HD_WORDS = ['stern', 'licht', 'mond', 'wind', 'funke', 'nebel', 'komet', 'nacht', 'himmel', 'feder', 'flamme', 'fluss'];
+const HD_NOGO = ['add', 'neu', 'info', 'h', 'ref', 'spotme', 'admin', 'administrator', 'support', 'messenger', 'chat', 'caching', 'help', 'hilfe', 'mod', 'moderator', 'team', 'official', 'offiziell', 'www', 'api', 'landing', 'index', 'root', 'system', 'dragonschain', 'snailstones', 'datenschutz', 'impressum', 'einstern'];
+let hdTok = 0, hdTimer = null, hdProbes = 0, hdTouched = false;
+function hdSlug(n) {
+  let s = String(n || '').toLowerCase().replace(/ä/g, 'ae').replace(/ö/g, 'oe').replace(/ü/g, 'ue').replace(/ß/g, 'ss');
+  s = s.normalize('NFKD').replace(/[̀-ͯ]/g, '').replace(/[^a-z0-9]+/g, '_').replace(/^_+|_+$/g, '').slice(0, 20).replace(/_+$/, '');
+  if (s && s.length < 3) s += '_stern';
+  return /^[a-z0-9][a-z0-9_]{2,19}$/.test(s) ? s : '';
+}
+function hdFit(base, w) { return base.slice(0, 19 - w.length).replace(/_+$/, '') + '_' + w; }
+async function hdIsFree(h) { // true frei · false vergeben/reserviert · null unklar (Netz/Limit)
+  if (HD_NOGO.includes(h.toLowerCase())) return false;
+  try { const r = await tfetch(`${API}/messenger/handle/${encodeURIComponent(h)}`, {}, 8000); return r.status === 404 ? true : (r.status === 429 ? null : false); } catch (e) { return null; }
+}
+function hdShow(html) { const e = document.getElementById('hdSug'); if (e) e.innerHTML = html; }
+async function hdSuggest(fromName) {
+  const tok = ++hdTok, nm = document.getElementById('registerName').value, inp = document.getElementById('registerHandle');
+  if (fromName && hdTouched) return;
+  const base = hdSlug(nm); if (!base) { if (fromName && !hdTouched) inp.value = ''; hdShow(''); return; }
+  const cands = [base].concat(HD_WORDS.map(w => hdFit(base, w))), free = [];
+  for (const c of cands) {
+    if (free.length >= 3 || hdProbes >= 30 || (free.length === 1 && free[0] === base)) break;
+    hdProbes++; const f = await hdIsFree(c); if (tok !== hdTok) return;
+    if (f === null) { hdShow(''); return; }
+    if (f) free.push(c);
+  }
+  if (!free.length) { hdShow('<span class="no">Dieser Name ist leider schon vergeben – schreib dir einen eigenen @Namen.</span>'); return; }
+  if (!hdTouched && !inp.value) inp.value = '@' + free[0];
+  const cur = hdClean(inp.value), more = free.filter(f => f !== cur);
+  hdShow((free.includes(cur) ? '<span class="ok">✅ @' + cur + (cur === base ? ' ist frei – das wird dein Kurzlink.' : ' ist frei.') + '</span> ' : '')
+    + (more.length ? 'Vorschläge: ' + more.map(f => '<button type="button" data-h="' + f + '">@' + f + '</button>').join('') : ''));
+}
+function hdClean(t) { return String(t || '').normalize('NFKC').replace(/[\s​-‍⁠﻿]/g, '').replace(/^@/, ''); }
+async function hdCheckTyped() {
+  const tok = ++hdTok, v = hdClean(document.getElementById('registerHandle').value);
+  if (!v) { hdShow(''); return; }
+  if (!/^[A-Za-z0-9][A-Za-z0-9_]{2,19}$/.test(v)) { hdShow('<span class="no">3–20 Zeichen: Buchstaben, Zahlen und _</span>'); return; }
+  const f = await hdIsFree(v); if (tok !== hdTok) return;
+  hdShow(f === true ? '<span class="ok">✅ @' + v + ' ist frei.</span>' : f === false ? '<span class="no">@' + v + ' ist leider vergeben.</span>' : '');
+}
+(function () {
+  const n = document.getElementById('registerName'), i = document.getElementById('registerHandle'), s = document.getElementById('hdSug');
+  if (!n || !i) return;
+  n.addEventListener('input', () => { clearTimeout(hdTimer); hdTimer = setTimeout(() => hdSuggest(true), 700); });
+  i.addEventListener('input', () => { hdTouched = !!i.value.trim(); clearTimeout(hdTimer); hdTimer = setTimeout(() => hdTouched ? hdCheckTyped() : hdSuggest(true), 600); });
+  s.addEventListener('click', e => { const b = e.target.closest('button[data-h]'); if (!b) return; hdTouched = true; i.value = '@' + b.getAttribute('data-h'); hdCheckTyped(); });
+})();
+async function hdClaimAfterRegister(code, token) { // nie blockierend: Profil steht, Handle darf auch später im Hub gewählt werden
+  const v = hdClean(document.getElementById('registerHandle').value);
+  if (!v || !/^[A-Za-z0-9][A-Za-z0-9_]{2,19}$/.test(v)) return '';
+  try {
+    const r = await tfetch(`${API}/messenger/handle`, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ code, token, handle: v }) }, 15000);
+    const j = await r.json().catch(() => ({}));
+    if (r.ok) return '✅ @' + (j.handle || v) + ' gehört dir – dein Kurzlink ist bereit';
+    if (j.code === 'need_verified') return '@' + v + ' kannst du noch nicht festlegen – wähle ihn später im Hub unter „Ich“.';
+    return '@' + v + ' ging leider nicht (' + (j.error || 'vergeben') + ') – wähle im Hub unter „Ich“ einen anderen.';
+  } catch (e) { return 'Den @Namen konnte ich gerade nicht festlegen – bitte später im Hub unter „Ich“ nachholen.'; }
+}
+
 async function createProfile() {
   const name = document.getElementById('registerName').value.trim();
   const errEl = document.getElementById('registerError');
@@ -120,7 +180,9 @@ async function createProfile() {
     lsSet('sm_chat_code', code);
     lsSet('sm_chat_token', token);
     lsSet('sm_chat_profile', JSON.stringify(PROFILE));
+    const hdMsg = await hdClaimAfterRegister(code, token);
     startApp();
+    if (hdMsg) setTimeout(() => { try { toastMsg(hdMsg); } catch (e) {} }, 600);
   } catch (e) {
     errEl.textContent = (e && e.name === 'AbortError') ? 'Keine Verbindung – bitte erneut versuchen' : (e.message || 'Anlegen fehlgeschlagen');
   } finally { btn.disabled = false; }

@@ -69,10 +69,13 @@
       <div class="logo">🐱</div>
       <h1>Schreiben ohne Nummer.<br><span class="c2">Ohne E-Mail.</span> <span class="a">Ohne Spuren.</span></h1>
       <div id="lsInvite" class="ls-invite hidden"></div>
-      <p class="subtitle">Du brauchst nur einen <b>Namen</b> – echt oder ausgedacht. Du bekommst eine ID wie <b>abc-def</b>, und wer sie kennt, kann dir schreiben.</p>
+      <p class="subtitle">Du brauchst nur einen <b>Namen</b> – echt oder ausgedacht. Dazu wählst du optional deinen <b>@Namen</b> – das ist dein Kurzlink, und wer ihn kennt, kann dir schreiben. Die ID <b>abc-def</b> bekommst du zusätzlich im Hintergrund.</p>
       <div id="registerForm">
         <label class="ls-label" for="registerName">Dein Name</label>
         <input type="text" id="registerName" maxlength="40" placeholder="z. B. Chris oder Fantasie" autocomplete="off">
+        <label class="ls-label" for="registerHandle" style="margin-top:.9rem">Dein @Name (optional)</label>
+        <input type="text" id="registerHandle" maxlength="21" placeholder="@chris" autocomplete="off" autocapitalize="none" autocorrect="off" spellcheck="false">
+        <div id="hdSug" class="hd-sug" aria-live="polite"></div>
         <button id="setupBtn" onclick="createProfile()">💬 Los geht's</button>
         <p id="registerError" class="error"></p>
         <div class="restore-sep">oder</div>
