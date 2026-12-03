@@ -437,14 +437,14 @@ async function initDB() {
       answered BOOLEAN NOT NULL DEFAULT FALSE, init_cnt INTEGER NOT NULL DEFAULT 0,
       created_at BIGINT NOT NULL, PRIMARY KEY (lo, hi))`);
     await pool.query(`CREATE INDEX IF NOT EXISTS idx_msgr_pairs_init ON messenger_pairs(initiator, created_at)`);
-    // Messenger: gegenseitig verifizierte Paare (grüner Haken). Erst "beide bestätigt" zählt.
+    // Messenger: gegenseitig besiegelte Paare (goldenes ✦). Erst "beide bestätigt" zählt.
     await pool.query(`CREATE TABLE IF NOT EXISTS messenger_verified (
       lo TEXT NOT NULL, hi TEXT NOT NULL, lo_ok BOOLEAN NOT NULL DEFAULT FALSE, hi_ok BOOLEAN NOT NULL DEFAULT FALSE,
       created_at BIGINT NOT NULL, PRIMARY KEY (lo, hi))`);
     // Messenger: @Handle als Kurzlink (/chat/?Name). Eindeutig (ohne Groß/Klein), je Profil genau einer.
     await pool.query(`CREATE TABLE IF NOT EXISTS messenger_handles (
       handle TEXT PRIMARY KEY, code TEXT NOT NULL UNIQUE, display TEXT NOT NULL, updated_at BIGINT NOT NULL)`);
-    // Messenger: "darf von meinen Verifizierten empfohlen werden" (nur wer hier steht, kann empfohlen werden)
+    // Messenger: "darf von meinen EinStern-Freunden empfohlen werden" (nur wer hier steht, kann empfohlen werden)
     await pool.query(`CREATE TABLE IF NOT EXISTS messenger_rec (code TEXT PRIMARY KEY, created_at BIGINT NOT NULL)`);
     // Messenger: "öffentlich per Link empfehlbar" + optionaler Empfehlungstext (max. 300 Zeichen)
     await pool.query(`CREATE TABLE IF NOT EXISTS messenger_pubrec (code TEXT PRIMARY KEY, text TEXT NOT NULL DEFAULT '', created_at BIGINT NOT NULL)`);
@@ -1262,9 +1262,9 @@ app.post("/api/messenger/close", async (req, res) => {
   }
 });
 
-// Verifizierung (grüner Haken): jede Seite bestätigt für sich; zählt erst, wenn beide bestätigt haben. on=false hebt auf.
+// Besiegelung (goldenes ✦): jede Seite bestätigt für sich; zählt erst, wenn beide bestätigt haben. on=false hebt auf.
 app.post("/api/messenger/verify", async (req, res) => {
-  // Sammel-Abgleich: das Gerät meldet alle lokal verifizierten Kontakte (selbstheilend, falls eine Einzelmeldung verloren ging)
+  // Sammel-Abgleich: das Gerät meldet alle lokal EinStern-Freunde (selbstheilend, falls eine Einzelmeldung verloren ging)
   if (Array.isArray(req.body?.partners)) {
     const code = normCode(req.body?.code);
     const token = String(req.body?.token || "");
@@ -1316,7 +1316,7 @@ app.post("/api/messenger/verify", async (req, res) => {
 });
 
 // ── @Handle ────────────────────────────────────────────────────────────────
-// Voraussetzung: MSGR_HANDLE_MIN gegenseitig verifizierte Kontakte (Standard 3). Reservierte Namen
+// Voraussetzung: MSGR_HANDLE_MIN gegenseitig EinStern-Freunde (Standard 3). Reservierte Namen
 // gehören niemandem, außer sie stehen in MSGR_HANDLE_OWNERS ("dragonschain=abcdef,spotme=ghjkmn").
 const MSGR_HANDLE_MIN = Math.max(0, parseInt(process.env.MSGR_HANDLE_MIN || "3", 10) || 0);
 const MSGR_HANDLE_RESERVED = new Set(["add", "neu", "info", "h", "ref", "spotme", "admin", "administrator", "support", "messenger",
@@ -1370,7 +1370,7 @@ app.post("/api/messenger/handle", async (req, res) => {
     if (MSGR_HANDLE_RESERVED.has(key) && owner !== code) return res.status(409).json({ code: "reserved", error: "Dieser Name ist reserviert" });
     const count = await msgrVerifiedCount(code);
     if (owner !== code && count < MSGR_HANDLE_MIN) {
-      return res.status(403).json({ code: "need_verified", count, min: MSGR_HANDLE_MIN, error: `Dafür brauchst du ${MSGR_HANDLE_MIN} verifizierte Kontakte` });
+      return res.status(403).json({ code: "need_verified", count, min: MSGR_HANDLE_MIN, error: `Dafür brauchst du ${MSGR_HANDLE_MIN} EinStern-Freunde` });
     }
     const mine = await pool.query("SELECT handle, updated_at FROM messenger_handles WHERE code=$1", [code]);
     if (mine.rows.length && mine.rows[0].handle !== key && Date.now() - Number(mine.rows[0].updated_at) < 3600 * 1000) {
@@ -1426,7 +1426,7 @@ app.post("/api/messenger/pubrec", async (req, res) => {
   }
 });
 
-// Empfehlbar an/aus (Einwilligung: nur dann darf mich ein Verifizierter weiterempfehlen)
+// Empfehlbar an/aus (Einwilligung: nur dann darf mich ein EinStern-Freund weiterempfehlen)
 app.post("/api/messenger/rec", async (req, res) => {
   const code = normCode(req.body?.code);
   const token = String(req.body?.token || "");
@@ -1461,7 +1461,7 @@ app.post("/api/messenger/seen", async (req, res) => {
   }
 });
 
-// ── Bilder über den Server (Ende-zu-Ende verschlüsselt, nur zwischen verifizierten Kontakten) ─────────
+// ── Bilder über den Server (Ende-zu-Ende verschlüsselt, nur zwischen EinStern-Freunden) ─────────
 const MSGR_IMG_MAX = 450000;          // Bytes pro Bild (verschlüsselt)
 const MSGR_IMG_DAY = 40;              // Bilder pro Absender und 24 h
 const MSGR_IMG_PEND_PAIR = 10;        // unabgeholte Bilder von einem Absender an einen Empfänger
@@ -1496,12 +1496,12 @@ app.post("/api/messenger/pubkey", async (req, res) => {
     res.json({ ok: true });
   } catch (e) { console.error("POST pubkey:", e.message); if (!res.headersSent) res.status(500).json({ error: "Datenbankfehler" }); }
 });
-// Öffentlichen Schlüssel eines verifizierten Kontakts holen
+// Öffentlichen Schlüssel eines EinStern-Freunds holen
 app.get("/api/messenger/pubkey/:partner", async (req, res) => {
   try {
     const code = await msgrAuthHdr(req, res); if (!code) return;
     const partner = normCode(req.params.partner);
-    if (!isMsgCode(partner) || !(await msgrBothVerified(code, partner))) return res.status(403).json({ error: "Nur mit verifizierten Kontakten" });
+    if (!isMsgCode(partner) || !(await msgrBothVerified(code, partner))) return res.status(403).json({ error: "Nur mit EinStern-Freunden" });
     const r = await pool.query("SELECT pub FROM messenger_pubkeys WHERE code=$1", [partner]);
     if (!r.rows.length) return res.status(404).json({ error: "Kontakt hat noch keinen Schlüssel" });
     res.json({ pub: r.rows[0].pub });
@@ -1561,7 +1561,7 @@ app.post("/api/messenger/image/:recipient", express.raw({ type: "application/oct
     if (!isMsgCode(rcpt) || rcpt === code) return res.status(400).json({ error: "Empfänger ungültig" });
     if (!Buffer.isBuffer(buf) || buf.length < 29) return res.status(400).json({ error: "Kein Bild" });
     if (buf.length > MSGR_IMG_MAX) return res.status(413).json({ error: "Bild zu groß", code: "size" });
-    if (!(await msgrBothVerified(code, rcpt))) return res.status(403).json({ error: "Bilder gehen nur an verifizierte Kontakte", code: "unverified" });
+    if (!(await msgrBothVerified(code, rcpt))) return res.status(403).json({ error: "Bilder gehen nur an EinStern-Freunde", code: "unverified" });
     const exists = await pool.query("SELECT 1 FROM profiles WHERE code=$1 AND spot='messenger'", [rcpt]);
     if (!exists.rows.length) return res.status(404).json({ error: "Empfänger nicht gefunden", code: "gone" });
     const now = Date.now();
@@ -1755,7 +1755,7 @@ app.get("/api/messenger/seen/:partner", async (req, res) => {
   }
 });
 
-// Anzahl gegenseitig verifizierter Kontakte + eigener Handle (für das Profil)
+// Anzahl gegenseitig EinStern-Freunde + eigener Handle (für das Profil)
 app.get("/api/messenger/verified/:code", async (req, res) => {
   const code = normCode(req.params.code);
   const token = String(req.query.token || req.headers["x-spotme-token"] || "");
@@ -2081,7 +2081,7 @@ app.delete("/api/account/:code", async (req, res) => {
       await run("nachrichten", "DELETE FROM offline_messages WHERE recipient=$1 OR sender_code=$1", [code]);
       await run("messenger_stillgelegt", "DELETE FROM messenger_closed WHERE owner=$1 OR other=$1", [code]);
       await run("messenger_paare", "DELETE FROM messenger_pairs WHERE lo=$1 OR hi=$1", [code]);
-      await run("messenger_verifiziert", "DELETE FROM messenger_verified WHERE lo=$1 OR hi=$1", [code]);
+      await run("messenger_besiegelt", "DELETE FROM messenger_verified WHERE lo=$1 OR hi=$1", [code]);
       await run("messenger_handle", "DELETE FROM messenger_handles WHERE code=$1", [code]);
       await run("messenger_rec", "DELETE FROM messenger_rec WHERE code=$1", [code]);
       await run("messenger_pubrec", "DELETE FROM messenger_pubrec WHERE code=$1", [code]);
@@ -2473,7 +2473,7 @@ app.post("/api/message", async (req, res) => {
           recipient,
           "💬 Neue Nachricht",
           clean.startsWith("🔏")
-            ? `${String(sender_name || sender_code).slice(0, 50)}: 🔏 Verifizierung`
+            ? `${String(sender_name || sender_code).slice(0, 50)}: 🔏 Besiegelung`
             : clean.startsWith(MSGR_IMG_MARK)
               ? `${String(sender_name || sender_code).slice(0, 50)}: 📷 Bild`
               : clean.startsWith("🥚|")
@@ -2596,7 +2596,7 @@ app.get("/api/messenger/wait/:code", async (req, res) => {
       let nm = r.sender_code;
       try { nm = decrypt(r.sender_name); } catch {}
       return { id: r.id, from: r.sender_code, name: nm,
-        text: txt.startsWith("🔏") ? "🔏 Verifizierung" : txt.startsWith(MSGR_IMG_MARK) ? "📷 Bild" : txt.startsWith("🎤VOX|") ? "🎤 Sprachnachricht" : txt.startsWith("🥚|") ? "🥚 Dein Easter Egg Helfer" : stripQuote(txt).slice(0, 80), ctrl: txt.startsWith("🔏") };
+        text: txt.startsWith("🔏") ? "🔏 Besiegelung" : txt.startsWith(MSGR_IMG_MARK) ? "📷 Bild" : txt.startsWith("🎤VOX|") ? "🎤 Sprachnachricht" : txt.startsWith("🥚|") ? "🥚 Dein Easter Egg Helfer" : stripQuote(txt).slice(0, 80), ctrl: txt.startsWith("🔏") };
     });
   };
   try {

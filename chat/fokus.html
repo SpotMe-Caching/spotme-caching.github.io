@@ -116,7 +116,7 @@ input[type=range]{width:100%;accent-color:var(--cy)}
 <div class="phone">
   <div class="hd">
     <button class="hb" id="hBack" type="button" aria-label="Zurück zur Kontaktliste">‹</button>
-    <button class="hid" id="hId" type="button" aria-label="Kontaktkarte öffnen"><span class="av" id="hAv">G</span><span><b><span id="hName">Gesa</span> <span style="color:var(--ok)">✔</span></b><small>P2P Aktiv</small></span></button>
+    <button class="hid" id="hId" type="button" aria-label="Kontaktkarte öffnen"><span class="av" id="hAv">G</span><span><b><span id="hName">Gesa</span> <span style="color:#f5c542">✦</span></b><small>P2P Aktiv</small></span></button>
     <span class="sp"></span>
     <button class="hi star" id="hStar" type="button" aria-label="Zum Sternbild">✦</button>
     <button class="hi" id="hMenu" type="button" aria-label="Menü" aria-haspopup="menu" aria-expanded="false">⋮</button>
@@ -124,7 +124,7 @@ input[type=range]{width:100%;accent-color:var(--cy)}
   <div class="scrim" id="scrim"></div>
   <div class="menu" id="menu" role="menu" aria-label="Chat-Menü">
     <h6>Dieser Chat</h6>
-    <button type="button" role="menuitem" data-act="ver"><i>🔏</i>Verifizierung</button>
+    <button type="button" role="menuitem" data-act="ver"><i>🔏</i>Besiegelung</button>
     <button type="button" role="menuitem" data-act="key"><i>🔑</i>Schlüssel abgleichen</button>
     <button type="button" role="menuitem" data-act="foc"><i>🎬</i>Fokus-Ansicht<em id="focS">an</em></button>
     <h6>Mein Universum</h6>
@@ -138,7 +138,7 @@ input[type=range]{width:100%;accent-color:var(--cy)}
     <button type="button" role="menuitem" data-act="intro"><i>🎞</i>Intro ansehen</button>
   </div>
   <div class="sheet" id="sheet" role="dialog" aria-label="Kontaktkarte" aria-hidden="true">
-    <div class="top"><span class="av" id="sAv">G</span><div><b id="sName" style="font-size:1.1rem">Gesa</b><div class="fine">✔ verifiziert · P2P aktiv</div></div></div>
+    <div class="top"><span class="av" id="sAv">G</span><div><b id="sName" style="font-size:1.1rem">Gesa</b><div class="fine">✦ EinStern-Freund · P2P aktiv</div></div></div>
     <div class="fine">Nähe 95 %</div><div class="bar"><i style="width:95%"></i></div>
     <code>Sicherheitsnummer (Beispiel): 48271 90356 11742 83019</code>
     <div class="row2"><button class="p" type="button" id="sStar">✦ Im Sternbild zeigen</button><button type="button" id="sClose">Schließen</button></div>
@@ -280,7 +280,7 @@ input[type=range]{width:100%;accent-color:var(--cy)}
   document.addEventListener('keydown',function(e){if(e.key==='Escape'){closeAll();$('hMenu').focus({preventScroll:true})}});
   menu.addEventListener('keydown',function(e){var b=[].slice.call(menu.querySelectorAll('button')),i=b.indexOf(document.activeElement);if(e.key==='ArrowDown'){e.preventDefault();b[(i+1)%b.length].focus()}else if(e.key==='ArrowUp'){e.preventDefault();b[(i-1+b.length)%b.length].focus()}});
   menu.addEventListener('click',function(e){var b=e.target.closest('[data-act]');if(!b)return;var a=b.dataset.act;
-    if(a==='ver'){closeAll();if(LIVE){SM.showReal();return}toast('Test: öffnet die Verifizierung')}
+    if(a==='ver'){closeAll();if(LIVE){SM.showReal();return}toast('Test: öffnet die Besiegelung')}
     else if(a==='key'){closeAll();if(LIVE){SM.showReal();return}toast('Test: gleicht die Schlüssel ab')}
     else if(a==='foc'){lock=!lock;$('focS').textContent=lock?'aus':'an';closeAll();
       stage.classList.toggle('lock',lock);
@@ -352,9 +352,9 @@ input[type=range]{width:100%;accent-color:var(--cy)}
     $('hId').querySelector('small').textContent='Live';
     SM.contacts().then(function(L){var c=L.filter(function(x){return x.code===HC})[0]||{};
       $('hId').querySelector('b span[style]').style.display=c.v?'':'none';
-      $('sheet').querySelector('.top .fine').textContent=(c.v?'✔ verifiziert · ':'')+'Kontakt seit '+(c.d||0)+' Tagen';
+      $('sheet').querySelector('.top .fine').textContent=(c.v?'✦ EinStern-Freund · ':'')+'Kontakt seit '+(c.d||0)+' Tagen';
       $('sheet').querySelector('.fine + .bar,.bar').style.display='none';var nf=$('sheet').querySelectorAll('.fine');if(nf[1])nf[1].style.display='none';
-      var cd=$('sheet').querySelector('code');if(cd){var b=document.createElement('button');b.type='button';b.textContent='🔏 Im Chat verifizieren';b.onclick=function(){SM.showReal()};cd.parentNode.replaceChild(b,cd)}});
+      var cd=$('sheet').querySelector('code');if(cd){var b=document.createElement('button');b.type='button';b.textContent='🔏 Im Chat besiegeln';b.onclick=function(){SM.showReal()};cd.parentNode.replaceChild(b,cd)}});
     liveSync(true);setInterval(liveSync,1000)}
   if(LIVE)try{if(!SM||!SM.messages)stat('Live · Fehler: keine Verbindung zur App')}catch(e){}
   // ---- Hilfe-Wizard (Prototyp): Basis bleibt WhatsApp-Stil, Hinweise nur beim ersten Mal ----
@@ -363,7 +363,7 @@ input[type=range]{width:100%;accent-color:var(--cy)}
     Wiz.run('f',[
       {title:'Dein Gespräch',text:'So schreibst du wie überall: Text, ➤, fertig. Die neueste Nachricht steht groß im Fokus.',note:'Beispiel-Gespräch – nichts wird gesendet.',sel:'.comp',pad:6},
       {title:'Zurück zum Sternbild',text:'✦ bringt dich jederzeit in dein Universum.',sel:'#hStar',pad:8},
-      {title:'Das Menü',text:'Öffne das Menü ⋮. Dort liegen Verifizierung, Schlüssel und Hilfe.',sel:'#hMenu',pad:8,wait:function(){return menu.classList.contains('on')},hint:'Tippe auf ⋮.'},
+      {title:'Das Menü',text:'Öffne das Menü ⋮. Dort liegen Besiegelung, Schlüssel und Hilfe.',sel:'#hMenu',pad:8,wait:function(){return menu.classList.contains('on')},hint:'Tippe auf ⋮.'},
       {title:'Wie gewohnt, wenn du willst',text:'Die Fokus-Ansicht lässt sich ausschalten – dann ist alles eine normale Liste.',sel:'#menu [data-act="foc"]',pad:4,pre:function(){if(!menu.classList.contains('on'))openMenu()}},
       {title:'Fertig',text:'Du findest den Rundgang jederzeit unter ⋮ → Rundgang.',sel:null,pre:function(){closeAll()}}
     ])}
@@ -371,7 +371,7 @@ input[type=range]{width:100%;accent-color:var(--cy)}
   else{
     setTimeout(function(){Wiz.tip('f-star','#hStar','✦ bringt dich zurück ins Sternbild.')},1200);
     $('hMenu').addEventListener('click',function(){setTimeout(function(){if(menu.classList.contains('on'))Wiz.tip('f-foc','#menu [data-act="foc"]','Die Fokus-Ansicht kannst du jederzeit ausschalten – dann ist alles wie gewohnt.')},250)});
-    $('send').addEventListener('click',function(){setTimeout(function(){Wiz.tip('f-id','#hId','Tippe auf den Namen: Kontaktkarte mit Nähe und Verifizierung.')},900)});
+    $('send').addEventListener('click',function(){setTimeout(function(){Wiz.tip('f-id','#hId','Tippe auf den Namen: Kontaktkarte mit Nähe und Besiegelung.')},900)});
   }
 })();
 </script>

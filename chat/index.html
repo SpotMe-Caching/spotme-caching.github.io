@@ -60,6 +60,7 @@
 
 <script src="webrtc.js"></script>
 <script src="eggs.js"></script>
+<script src="nahe.js"></script>
 
   <!-- Erster Aufruf: nur Name eingeben, Profil wird automatisch angelegt -->
   <div id="loginScreen" class="hidden">
@@ -152,7 +153,7 @@
           <p class="hub-sub">Alles an einem Ort – dein Profil, dein Look, deine Sicherheit.</p>
           <div class="hub-tiles">
             <div class="hub-tile"><b id="tChats">0</b><span>💬 Chats</span></div>
-            <div class="hub-tile"><b id="tVer">0</b><span>✔ Verifizierte</span></div>
+            <div class="hub-tile"><b id="tVer">0</b><span>✦ EinStern-Freunde</span></div>
             <div class="hub-tile"><b id="tHd">–</b><span>@ Handle</span></div>
             <div class="hub-tile"><b id="tBk">–</b><span>💾 Sicherung</span></div>
           </div>
@@ -169,10 +170,10 @@
           <button class="link-btn hub-full" id="hdShare" style="display:none;" onclick="shareHandle()">🔗 Kurzlink teilen</button>
           <button class="link-btn hub-full" id="hdFree" style="display:none;" onclick="releaseHandle()">Handle freigeben</button>
           <div class="hub-h">Empfehlungen</div>
-          <label class="comic-row"><input type="checkbox" id="recToggle" onchange="setRec(this.checked)"> 🤝 Meine Verifizierten dürfen mich weiterempfehlen</label>
-          <p class="hub-note">Nur Kontakte mit grünem Haken, und nur an deren eigene Verifizierte. Wer eine Empfehlung bekommt, schickt dir nur eine normale Anfrage – du entscheidest. Jederzeit abschaltbar.</p>
+          <label class="comic-row"><input type="checkbox" id="recToggle" onchange="setRec(this.checked)"> 🤝 Meine EinStern-Freunde dürfen mich weiterempfehlen</label>
+          <p class="hub-note">Nur Kontakte mit goldenem ✦, und nur an deren eigene EinStern-Freunde. Wer eine Empfehlung bekommt, schickt dir nur eine normale Anfrage – du entscheidest. Jederzeit abschaltbar.</p>
           <label class="comic-row"><input type="checkbox" id="pubToggle" onchange="setPub(this.checked)"> 🔗 Öffentlich per Link empfehlbar</label>
-          <p class="hub-note" id="pubNote">Meine Verifizierten dürfen mich dann <b>öffentlich</b> empfehlen, z. B. auf Bluesky. In der Link-Vorschau stehen dein @Handle, dein Name und dein Empfehlungstext – für jeden sichtbar, der den Link sieht. Es bleibt immer nur eine Anfrage: Du entscheidest. Jederzeit abschaltbar, dann sind alle bisherigen Links wirkungslos. Braucht einen @Handle.</p>
+          <p class="hub-note" id="pubNote">Meine EinStern-Freunde dürfen mich dann <b>öffentlich</b> empfehlen, z. B. auf Bluesky. In der Link-Vorschau stehen dein @Handle, dein Name und dein Empfehlungstext – für jeden sichtbar, der den Link sieht. Es bleibt immer nur eine Anfrage: Du entscheidest. Jederzeit abschaltbar, dann sind alle bisherigen Links wirkungslos. Braucht einen @Handle.</p>
           <div id="pubBox" style="display:none">
             <textarea id="pubText" maxlength="300" rows="3" placeholder="Empfehlungstext (optional, max. 300 Zeichen) – z. B. „Fotograf für Shootings an der Costa Brava“" style="width:100%;box-sizing:border-box" oninput="document.getElementById('pubCnt').textContent=this.value.length+' / 300'"></textarea>
             <p class="hub-note"><span id="pubCnt">0 / 300</span> · Mit Text: wird beim Teilen als fertiger Post vorgeschlagen. Ohne Text: der Empfehlende schreibt seinen eigenen Text dazu.</p>
@@ -279,7 +280,7 @@
       </div>
     </div>
     <button id="eggBtn" class="ver-btn egg-btn hidden" onclick="openEggHelp()" aria-label="Easter Egg Hinweis senden" title="Easter Egg Hinweis senden">🥚</button>
-    <button id="verBtn" class="ver-btn" onclick="toggleVerCard()" aria-label="Verifizieren" title="Verifizieren">✓</button>
+    <button id="verBtn" class="ver-btn" onclick="toggleVerCard()" aria-label="Freundschaft besiegeln" title="Freundschaft besiegeln">✦</button>
     <button class="back-btn" onclick="goBackToList()" aria-label="Zurück" title="Zurück">✕</button>
   </div>
   
@@ -289,7 +290,8 @@
   <div id="verCard" class="ver-card hidden"></div>
   <div id="recCard" class="ver-card rec-card hidden"></div>
   <div id="chatNote" class="hidden"></div>
-  <div id="imgHint" class="img-hint off">📷 Bilder gehen nach der Verifizierung</div>
+  <div id="sealHint" class="seal-hint hidden" role="status"><span id="sealTxt"></span><span class="sh-btns"><button type="button" onclick="sealHintYes()">✦ Besiegeln</button><button type="button" class="sh-no" onclick="sealHintNo()">Nicht jetzt</button></span></div>
+  <div id="imgHint" class="img-hint off">📷 Bilder gehen nach der Besiegelung</div>
   <div id="moodTray" class="mood-tray hidden">
     <button data-mood="" onclick="pickMood('')">💬<span>Sagen</span></button>
     <button data-mood="🗯️" onclick="pickMood('🗯️')">🗯️<span>Denken</span></button>
@@ -314,7 +316,7 @@
     <div class="ib-pill">
       <button id="moodBtn" class="img-btn ib-mood" onclick="toggleMoodTray()" aria-label="Stimmung" title="Stimmung der Sprechblase">💬</button>
       <textarea id="msgInput" placeholder="Nachricht..." rows="1"></textarea>
-      <button id="attBtn" class="img-btn ib-att" onclick="toggleAttMenu(event)" aria-label="Mehr" title="Mehr: Verifizierung, Hinweise …"><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21.4 11.1l-9.2 9.2a5.5 5.5 0 0 1-7.8-7.8l9.2-9.2a3.7 3.7 0 0 1 5.2 5.2l-9.2 9.2a1.8 1.8 0 0 1-2.6-2.6l8.5-8.5"/></svg></button>
+      <button id="attBtn" class="img-btn ib-att" onclick="toggleAttMenu(event)" aria-label="Mehr" title="Mehr: Besiegelung, Hinweise …"><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21.4 11.1l-9.2 9.2a5.5 5.5 0 0 1-7.8-7.8l9.2-9.2a3.7 3.7 0 0 1 5.2 5.2l-9.2 9.2a1.8 1.8 0 0 1-2.6-2.6l8.5-8.5"/></svg></button>
       <button id="imgBtn" class="img-btn ib-cam" onclick="pickImage()" aria-label="Bild senden" title="Bild senden"><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="4" width="18" height="16" rx="3"/><circle cx="9" cy="10" r="1.8"/><path d="M21 16l-5-5-8 8"/></svg></button>
     </div>
     <input type="file" id="imgFile" accept="image/*" class="hidden" onchange="onImagePicked(this)">
@@ -433,7 +435,7 @@ async function saveRoomMessages(room, msgs) {
 }
 
 // ── BEZIEHUNGS-KERN (Basis für Universum, Sternbild, Sternstufen) ──────────────
-// Pro Kontakt nur Zahlen, nie Text: m = von mir gesendet, t = von ihm empfangen, f = erster Austausch, l = letzter Austausch.
+// Pro Kontakt nur Zahlen, nie Text: m = von mir gesendet, t = von ihm empfangen, f = erster Austausch, l = letzter Austausch, a = Tage mit Austausch (ld = letzter gezählter Tag).
 // Zähler wachsen nur (max/min-Merge): Chats löschen oder History neu laden verändert das Universum nicht.
 // Liegt in sm_chat_core und ist damit automatisch in der Sicherung.
 const CORE_KEY = 'sm_chat_core';
@@ -443,16 +445,22 @@ function coreMerge(room, msgs) {
   const partner = String(room).split('-').filter(x => x !== CODE)[0];
   if (!partner) return;
   let m = 0, t = 0, f = 0, l = 0;
+  const days = new Set();
   msgs.forEach(x => {
     if (!x || x.kind === 'egghint') return;
     if (x.from === CODE) m++; else t++;
     if (x.ts && (!f || x.ts < f)) f = x.ts;
     if (x.ts && x.ts > l) l = x.ts;
+    if (x.ts) days.add(Math.floor(x.ts / 864e5));
   });
   if (!m && !t) return;
-  const all = coreGet(), o = all[partner] || { m: 0, t: 0, f: 0, l: 0 };
-  const n = { m: Math.max(o.m || 0, m), t: Math.max(o.t || 0, t), f: (o.f && f) ? Math.min(o.f, f) : (o.f || f), l: Math.max(o.l || 0, l) };
-  if (n.m === o.m && n.t === o.t && n.f === o.f && n.l === o.l) return;
+  const all = coreGet(), o = all[partner] || { m: 0, t: 0, f: 0, l: 0, a: 0, ld: 0 };
+  // a = Tage mit Austausch (wächst nur): Tage neuer als ld zählen dazu; sonst ggf. aus vollem Verlauf
+  const maxDay = days.size ? Math.max(...days) : 0;
+  let newDays = 0; days.forEach(d => { if (d > (o.ld || 0)) newDays++; });
+  const n = { m: Math.max(o.m || 0, m), t: Math.max(o.t || 0, t), f: (o.f && f) ? Math.min(o.f, f) : (o.f || f), l: Math.max(o.l || 0, l),
+    a: Math.max(days.size, (o.a || 0) + newDays), ld: Math.max(o.ld || 0, maxDay) };
+  if (n.m === o.m && n.t === o.t && n.f === o.f && n.l === o.l && n.a === (o.a || 0) && n.ld === (o.ld || 0)) return;
   all[partner] = n;
   try { localStorage.setItem(CORE_KEY, JSON.stringify({ v: 1, c: all })); } catch (e) {}
 }
@@ -704,7 +712,7 @@ function wipeLocal() {
   clearLocalCryptoKey();
 }
 
-// ── BILDER (über den Server, Ende-zu-Ende verschlüsselt, nur an verifizierte Kontakte) ──
+// ── BILDER (über den Server, Ende-zu-Ende verschlüsselt, nur an EinStern-Freunde) ──
 const IMG_DB = 'SpotChatImg';
 function imgDb() {
   return new Promise((res, rej) => {
@@ -742,7 +750,7 @@ async function imgDeleteRoom(room) {
 }
 function imgDeleteAll() { try { indexedDB.deleteDatabase(IMG_DB); } catch (e) {} }
 
-// Bilder gehen über den Server, Ende-zu-Ende verschlüsselt – nur an verifizierte Kontakte, auch wenn diese offline sind
+// Bilder gehen über den Server, Ende-zu-Ende verschlüsselt – nur an EinStern-Freunde, auch wenn diese offline sind
 function canSendImage() {
   const m = metaOf(PARTNER_CODE);
   return !!(PARTNER_CODE && !isDead(m) && !m.req && m.heard && m.ver);
@@ -755,11 +763,11 @@ function refreshImageState() {
   btn.classList.toggle('on', on);
   const mic = document.getElementById('micBtn'); if (mic) mic.classList.toggle('on', on);
   hint.className = 'img-hint ' + (on ? 'on' : 'off');
-  if (on) { hint.textContent = '📷 Bilder an deinen verifizierten Kontakt – verschlüsselt, auch wenn er offline ist'; return; }
+  if (on) { hint.textContent = '📷 Bilder an deinen EinStern-Freund – verschlüsselt, auch wenn er offline ist'; return; }
   hint.textContent = mm.gone ? '📷 Konto gelöscht'
     : mm.paused ? '📷 Chat pausiert'
     : (mm.req || !mm.heard) ? '📷 Bilder gehen erst, nachdem dein Kontakt geantwortet hat'
-    : '📷 Bilder gehen nach der Verifizierung (🔏 oben im Chat) – dann auch an Offline-Kontakte';
+    : '📷 Bilder gehen nach der Besiegelung (🔏 oben im Chat) – dann auch an Offline-Kontakte';
 }
 let CHAT_OPENED_AT = 0;
 setInterval(refreshImageState, 1500);
@@ -795,7 +803,7 @@ async function sharedKeyWith(partner, refetch) {
   let pub = refetch ? null : PARTNER_KEYS.get(partner);
   if (!pub) {
     let r = await tfetch(`${API}/messenger/pubkey/${partner}`, { headers: imgHdr() });
-    if (r.status === 403) { await syncVerified(true); r = await tfetch(`${API}/messenger/pubkey/${partner}`, { headers: imgHdr() }); } // Server kennt die Verifizierung evtl. noch nicht (ältere Profile) → melden, nochmal versuchen
+    if (r.status === 403) { await syncVerified(true); r = await tfetch(`${API}/messenger/pubkey/${partner}`, { headers: imgHdr() }); } // Server kennt die Besiegelung evtl. noch nicht (ältere Profile) → melden, nochmal versuchen
     if (r.status === 404) throw new Error('nokey');
     if (r.status === 403) throw new Error('unverified');
     if (!r.ok) throw new Error('net');
@@ -901,7 +909,7 @@ function closeImgPreview() { PICKED_IMG = null; document.getElementById('imgPrev
 
 const IMG_ERR = {
   nokey: 'Dein Kontakt muss den Messenger einmal öffnen (neue Version), dann geht es.',
-  unverified: 'Bilder gehen nur an verifizierte Kontakte.',
+  unverified: 'Bilder gehen nur an EinStern-Freunde.',
   size: 'Das Bild ist zu groß.',
   daily: 'Heute hast du schon viele Bilder gesendet – bitte später wieder.',
   pending: 'Dein Kontakt hat noch zu viele ungeöffnete Bilder. Bitte später erneut.',
@@ -943,7 +951,7 @@ async function sendPickedImage() {
   }
 }
 
-// ── SPRACHNACHRICHTEN (🎤): Aufnahme per Tipp, ≤60 s, über dieselbe verschlüsselte Server-Route wie Bilder, nur an Verifizierte ──
+// ── SPRACHNACHRICHTEN (🎤): Aufnahme per Tipp, ≤60 s, über dieselbe verschlüsselte Server-Route wie Bilder, nur an EinStern-Freunde ──
 const VOX_MARK = '🎤VOX|', VOX_MAX_S = 60;
 const VOX_TYPES = [['audio/mp4;codecs=mp4a.40.2', 1], ['audio/mp4', 1], ['audio/webm;codecs=opus', 2], ['audio/webm', 2], ['audio/ogg;codecs=opus', 3]];
 const VOX_MIME = { 1: 'audio/mp4', 2: 'audio/webm', 3: 'audio/ogg' };
@@ -957,7 +965,7 @@ const voxFmt = (sec) => { sec = Math.max(0, Math.round(sec || 0)); return Math.f
 function voxPick() { if (!window.MediaRecorder) return null; for (const [m, t] of VOX_TYPES) { try { if (MediaRecorder.isTypeSupported(m)) return { mime: m, type: t }; } catch (e) {} } return null; }
 async function voxStart() {
   if (VOX.rec || VOX.busy) return;
-  if (!canSendImage()) { toastMsg('🎤 Sprachnachrichten gehen nur an verifizierte Kontakte (🔏 oben im Chat)'); return; }
+  if (!canSendImage()) { toastMsg('🎤 Sprachnachrichten gehen nur an EinStern-Freunde (🔏 oben im Chat)'); return; }
   const pick = voxPick(); if (!pick || !navigator.mediaDevices) { toastMsg('🎤 Dieses Gerät kann keine Sprachnachrichten aufnehmen'); return; }
   VOX.busy = true;
   try {
@@ -1022,7 +1030,7 @@ async function voxFinish() {
     renderChatList();
   } catch (e) { toastMsg('🎤 ' + (IMG_ERR[e.message] || IMG_ERR.net).replace('Bild nicht gesendet', 'Nachricht nicht gesendet').replace(/Bilder|Bild/g, 'Sprachnachricht')); }
 }
-const MEDIA_WHY = { local: 'lokal nicht gespeichert', '404': 'war auf dem Server nicht mehr da', key: 'Schlüssel passt nicht – beide Chat neu öffnen/verifizieren', nokey: 'Schlüssel des Absenders fehlt', unverified: 'nicht verifiziert', net: 'Netzfehler beim Abholen' };
+const MEDIA_WHY = { local: 'lokal nicht gespeichert', '404': 'war auf dem Server nicht mehr da', key: 'Schlüssel passt nicht – beide Chat neu öffnen/besiegeln', nokey: 'Schlüssel des Absenders fehlt', unverified: 'nicht besiegelt', net: 'Netzfehler beim Abholen' };
 const whyText = (e) => e ? ' (' + (MEDIA_WHY[e] || (String(e).startsWith('net:') ? 'Netzfehler ' + String(e).slice(4) : String(e).startsWith('http') ? 'Serverfehler ' + String(e).slice(4) : e)) + ')' : '';
 function voxHtml(m) {
   return `<div class="vox" data-err="${escapeHtml(m.err || '')}" data-iid="${escapeHtml(m.iid)}" data-dur="${+m.dur || 0}"><button class="vox-play" type="button" aria-label="Abspielen">▶</button><div class="vox-track"><i></i></div><span class="vox-t">${voxFmt(m.dur)}</span></div>`;
@@ -1273,10 +1281,10 @@ function renderHandleInfo() {
     row.style.display = ''; share.style.display = ''; free.style.display = '';
     inp.value = '@' + HD.handle;
   } else if ((HD.count || 0) >= (HD.min || 3)) {
-    info.textContent = `Du hast ${HD.count} verifizierte Kontakte ✔ – such dir einen @Handle aus. Er ersetzt deine ID nicht, du hast dann einen kurzen Link.`;
+    info.textContent = `Du hast ${HD.count} EinStern-Freunde ✦ – such dir einen @Handle aus. Er ersetzt deine ID nicht, du hast dann einen kurzen Link.`;
     row.style.display = ''; share.style.display = 'none'; free.style.display = 'none';
   } else {
-    info.textContent = `Ab ${HD.min || 3} verifizierten Kontakten (grüner Haken ✔) kannst du dir einen @Handle aussuchen. Aktuell: ${HD.count || 0} – zählt, sobald beide Seiten online waren und den Haken haben.`;
+    info.textContent = `Ab ${HD.min || 3} EinStern-Freunden (goldenes ✦) kannst du dir einen @Handle aussuchen. Aktuell: ${HD.count || 0} – zählt, sobald beide Seiten online waren und das ✦ haben.`;
     row.style.display = 'none'; share.style.display = 'none'; free.style.display = 'none';
   }
 }
@@ -1749,7 +1757,7 @@ async function renderChatList() {
     <div class="chat-item" data-room="${escapeHtml(c.room)}" data-code="${escapeHtml(c.partnerCode)}" data-name="${escapeHtml(c.partnerName)}">
       <div class="avatar${(metaAll[c.partnerCode] || {}).gone ? ' gone' : ''}"${avStyle(c.partnerCode)}>${avInner(c.partnerCode, c.partnerName)}${eggRankKind((metaAll[c.partnerCode] || {}).e || 0) ? `<span class="egg-badge ek-${eggRankKind(metaAll[c.partnerCode].e)}">${EGG_IC[eggRankKind(metaAll[c.partnerCode].e)]}</span>` : ''}</div>
       <div class="chat-info">
-        <div class="chat-name">${escapeHtml(c.partnerName)}${(metaAll[c.partnerCode] || {}).ver ? ' <span class="ver-tick" title="Verifiziert">✔</span>' : ''}</div>
+        <div class="chat-name">${escapeHtml(c.partnerName)}${(metaAll[c.partnerCode] || {}).ver ? ' <span class="ver-tick" title="Besiegelt">✦</span>' : ''}</div>
         <div class="chat-preview">${((metaAll[c.partnerCode] || {}).vp && ['ask-in', 'judge'].includes(metaAll[c.partnerCode].vp.st)) ? '<span class="chat-tag ver">🔏 Frage wartet</span> ' : ''}${((metaAll[c.partnerCode] || {}).rc || []).length ? '<span class="chat-tag ver">🤝 Empfehlung</span> ' : ''}${(metaAll[c.partnerCode] || {}).gone ? '<span class="chat-tag gone">🗑 Konto gelöscht</span> ' : (metaAll[c.partnerCode] || {}).paused ? '<span class="chat-tag">⏸ pausiert</span> ' : (metaAll[c.partnerCode] || {}).req ? '<span class="chat-tag req">📨 Anfrage</span> ' : ''}${escapeHtml(c.lastText)}</div>
       </div>
       <div class="chat-meta"><div class="chat-time">${c.timeStr}</div>${c.unread ? `<div class="unread-badge">${c.unread}</div>` : ''}</div>
@@ -1854,6 +1862,33 @@ document.addEventListener('click', (e) => {
 });
 
 // ── OPEN CHAT & P2P CONNECTION ────────────────────────────────────────────
+// ── GEBURTSHELFER: leiser Hinweis „Freundschaft besiegeln?“ (nur lokal, nur Zahlen, nie Server) ──
+// Erscheint, wenn der Kontakt zu deinen engen/guten Freunden zählt (Rang aus nahe.js), noch kein ✦ da ist und genug Substanz da ist.
+// Höchstens alle 21 Tage je Kontakt; „Nicht jetzt“ bleibt still (der andere erfährt nichts).
+function einNaheList() {
+  const core = coreGet(), meta = (typeof getMeta === 'function') ? getMeta() : {}, now = Date.now(), dd = x => Math.floor(x / 864e5);
+  return Object.keys(core).filter(c => !(meta[c] || {}).gone).map(c => {
+    const k = core[c], hi = Math.max(k.m || 0, k.t || 0), lo = Math.min(k.m || 0, k.t || 0), m = meta[c] || {};
+    return { code: c, d: k.f ? dd(now - k.f) : 0, f: k.l ? dd(now - k.l) : 60, r: hi ? lo / hi : 0, n: (k.m || 0) + (k.t || 0), a: k.a || 0, v: m.ver ? 1 : 0, req: m.req ? 1 : 0 };
+  });
+}
+function sealHintCand(code) {
+  if (typeof EinNahe === 'undefined' || !code) return false;
+  const l = EinNahe.rate(einNaheList()), c = l.find(x => x.code === code);
+  if (!c || c.v || c.req || c._ring > 1) return false;
+  if (c.n < 25 || c.a < 10 || c.r < .4) return false;            // genug Substanz: Gegenseitigkeit, Tiefe, aktive Tage
+  let h = {}; try { h = JSON.parse(lsGet('sm_chat_sealhint') || '{}') || {}; } catch (e) {}
+  return !h[code] || Date.now() - h[code] > 21 * 864e5;
+}
+function sealHintCheck() {
+  const el = document.getElementById('sealHint'); if (!el) return;
+  if (!sealHintCand(PARTNER_CODE) || VC_OPEN || vpOf(PARTNER_CODE)) { el.classList.add('hidden'); return; }
+  document.getElementById('sealTxt').textContent = `✦ Ihr schreibt schon lange und viel. Freundschaft mit ${PARTNER_NAME || 'diesem Kontakt'} besiegeln?`;
+  el.classList.remove('hidden');
+}
+function sealHintMark() { let h = {}; try { h = JSON.parse(lsGet('sm_chat_sealhint') || '{}') || {}; } catch (e) {} h[PARTNER_CODE] = Date.now(); lsSet('sm_chat_sealhint', JSON.stringify(h)); }
+function sealHintYes() { sealHintMark(); document.getElementById('sealHint').classList.add('hidden'); toggleVerCard(); }
+function sealHintNo() { sealHintMark(); document.getElementById('sealHint').classList.add('hidden'); }
 async function openChat(room, partnerCode, partnerName) {
   CHAT_OPENED_AT = Date.now();
   CURRENT_ROOM = room;
@@ -1878,6 +1913,7 @@ async function openChat(room, partnerCode, partnerName) {
   renderVerCard(); REC_PICK = false; renderRecCard();
 
   await renderMessages();
+  try { sealHintCheck(); } catch (e) {}
   blowStart(); shakeStart();
 
   // Versuch P2P Verbindung herzustellen
@@ -2175,7 +2211,7 @@ function toggleAttMenu(ev) {
   if (ev) ev.stopPropagation();
   const m = document.getElementById('attMenu'); if (!m) return;
   if (!m.classList.contains('hidden')) { m.classList.add('hidden'); return; }
-  const it = [['✔', 'Verifizierung', 'toggleVerCard()']];
+  const it = [['✦', 'Besiegelung', 'toggleVerCard()']];
   try { if (document.getElementById('eggBtn') && !document.getElementById('eggBtn').classList.contains('hidden')) it.push(['🥚', 'Easter Egg Hinweis senden', 'openEggHelp()']); } catch (e) {}
   it.push(['🌟', 'Sternkarte', 'starMap()']);
   it.push(['🥚', 'Eiersuche', "location.href='eier.html'"]);
@@ -2269,8 +2305,8 @@ function playMood(mood, dir, force) {
 function playIncoming(text) { playMood(parseMood(stripQuoteText(text)).mood, 'in'); }
 
 
-// ── VERIFIZIERUNG (grüner Haken) – immer zwischen genau 2 Chatpartnern ─────
-// Ablauf: A stellt eine Frage → B antwortet → A bestätigt ("Stimmt") → beide bekommen ✔.
+// ── VERIFIZIERUNG (goldenes ✦) – immer zwischen genau 2 Chatpartnern ─────
+// Ablauf: A stellt eine Frage → B antwortet → A bestätigt ("Stimmt") → beide bekommen ✦.
 // Die Schritte laufen als unsichtbare Steuer-Nachrichten (🔏…) über das normale Postfach.
 const VCTRL = '🔏';
 const VCTRL_RE = /^🔏(Q|A|OK|NO|X|UN|R)\|([a-z0-9]{4,12})(?:\|([\s\S]*))?$/u;
@@ -2292,7 +2328,7 @@ function verifyServer(partner, on) {
     body: JSON.stringify({ code: CODE, token: TOKEN, partner, on })
   }, 15000).catch(() => {});
 }
-// Alle lokal verifizierten Kontakte beim Server nachmelden (idempotent) – heilt verlorene Einzelmeldungen
+// Alle lokal EinStern-Freunde beim Server nachmelden (idempotent) – heilt verlorene Einzelmeldungen
 async function syncVerified(force) {
   try {
     const last = Number(lsGet('sm_chat_vsync') || 0);
@@ -2311,7 +2347,7 @@ function verifiedFx(code) {
   playMood('verify', 'in');
   try {
     const nm = getContacts()[code] || PARTNER_NAME || '';
-    document.getElementById('seeName').textContent = nm ? nm + ' ✔' : '';
+    document.getElementById('seeName').textContent = nm ? nm + ' ✦' : '';
     const el = document.getElementById('seeFx'); el.classList.remove('hidden'); el.classList.remove('go'); void el.offsetWidth; el.classList.add('go');
     clearTimeout(window._seeT); window._seeT = setTimeout(hideSee, 2600);
   } catch (e) {}
@@ -2325,7 +2361,7 @@ function handleControl(from, text) {
   if (!getContacts()[from] || mt.req) return true; // nur von bekannten Kontakten
   const vp = mt.vp || null;
   if (t === 'R') {
-    // Empfehlung: nur von Verifizierten, nie sich selbst / schon bekannte Kontakte
+    // Empfehlung: nur von EinStern-Freunde, nie sich selbst / schon bekannte Kontakte
     const rm = body.match(/^([a-z]{6})\|([\s\S]*)$/);
     if (rm && mt.ver && rm[1] !== CODE && rm[1] !== from && !getContacts()[rm[1]] && !getClosedByMe()[rm[1]]) {
       const list = (mt.rc || []).filter(x => x.code !== rm[1]);
@@ -2520,8 +2556,8 @@ function dragonFire(noLogo) {
     if (n >= 7) { n = 0; dragonFire(); }
   });
 })();
-// ── Easter Egg 🌟 Sternbild: Doppeltipp auf die Kachel „✔ Verifizierte“ im Hub → jeder verifizierte Kontakt ist ein Stern ──
-const STAR_LEVELS = [[0, '🌑 Noch dunkel', 'Verifiziere Kontakte (grüner Haken ✔) – jeder wird ein Stern.'], [1, '✨ Funke', ''], [3, '⭐ Sternbild', ''], [6, '🌟 Konstellation', ''], [10, '🌌 Galaxie', ''], [25, '🌀 Spiralgalaxie', ''], [50, '✨ Galaxienhaufen', ''], [100, '🪐 Universum', '']];
+// ── Easter Egg 🌟 Sternbild: Doppeltipp auf die Kachel „✦ EinStern-Freunde“ im Hub → jeder besiegelte Kontakt ist ein Stern ──
+const STAR_LEVELS = [[0, '🌑 Noch dunkel', 'Besiegle Kontakte (goldenes ✦) – jeder wird ein Stern.'], [1, '✨ Funke', ''], [3, '⭐ Sternbild', ''], [6, '🌟 Konstellation', ''], [10, '🌌 Galaxie', ''], [25, '🌀 Spiralgalaxie', ''], [50, '✨ Galaxienhaufen', ''], [100, '🪐 Universum', '']];
 function starLevel(n) { let l = STAR_LEVELS[0]; STAR_LEVELS.forEach(x => { if (n >= x[0]) l = x; }); return l; }
 function starPos(code) { let h = 2166136261; for (const ch of code) { h ^= ch.charCodeAt(0); h = Math.imul(h, 16777619) >>> 0; } return [12 + (h % 77), 18 + (((h >>> 8) % 61))]; }
 function starMap() {
@@ -2533,14 +2569,14 @@ function starMap() {
   for (let i = 1; i < pts.length; i++) svg += `<line x1="${pts[i-1][0]}" y1="${pts[i-1][1]}" x2="${pts[i][0]}" y2="${pts[i][1]}" class="sg-line"/>`;
   const stars = codes.map((c, i) => `<div class="sg-star" style="left:${pts[i][0]}%;top:${pts[i][1]}%;--i:${i}">⭐<span>${escapeHtml(String(ct[c]))}</span></div>`).join('');
   const el = document.createElement('div'); el.className = 'sg-ov'; el.id = 'starOv';
-  el.innerHTML = `<svg viewBox="0 0 100 100" preserveAspectRatio="none" aria-hidden="true">${svg}</svg>${stars}<div class="sg-title"><b>${lv[1]}</b><div>${codes.length} verifizierte${codes.length === 1 ? 'r Kontakt' : ' Kontakte'}</div>${lv[2] ? `<small>${lv[2]}</small>` : ''}<button class="sg-share" id="sgShare">🔗 Sternbild teilen</button><small>Tippen zum Schließen</small></div>`;
+  el.innerHTML = `<svg viewBox="0 0 100 100" preserveAspectRatio="none" aria-hidden="true">${svg}</svg>${stars}<div class="sg-title"><b>${lv[1]}</b><div>${codes.length} EinStern-Freund${codes.length === 1 ? '' : 'e'}</div>${lv[2] ? `<small>${lv[2]}</small>` : ''}<button class="sg-share" id="sgShare">🔗 Sternbild teilen</button><small>Tippen zum Schließen</small></div>`;
   el.addEventListener('click', () => el.remove());
   el.querySelector('#sgShare').addEventListener('click', (ev) => { ev.stopPropagation(); shareStars(codes.length); });
   document.body.appendChild(el);
 }
 async function shareStars(n) {
   await ensureHD();
-  if (!HD || !HD.handle) { toastMsg('Zum Teilen brauchst du einen @Handle (Hub → Ich, ab ' + ((HD && HD.min) || 3) + ' Verifizierten).'); return; }
+  if (!HD || !HD.handle) { toastMsg('Zum Teilen brauchst du einen @Handle (Hub → Ich, ab ' + ((HD && HD.min) || 3) + ' EinStern-Freunde).'); return; }
   const url = `${API.replace(/\/api\/?$/, '')}/s/${HD.handle}?stern=${n}`;
   const text = n ? `Mein Sternbild im Spot-Chat: ${n} ${n === 1 ? 'Stern' : 'Sterne'} ⭐ – schreib mir: @${HD.handle}` : `Mein Sternbild im Spot-Chat beginnt gerade – schreib mir: @${HD.handle}`;
   await shareOut({ title: 'Mein Sternbild', text, url });
@@ -2771,14 +2807,14 @@ async function refreshPartnerHandle(code) {
 function updateHeaderVer() {
   const b = document.getElementById('verBtn');
   const ver = !!(PARTNER_CODE && metaOf(PARTNER_CODE).ver);
-  if (b) { b.classList.toggle('on', ver); b.title = ver ? 'Verifiziert' : 'Verifizieren'; }
+  if (b) { b.classList.toggle('on', ver); b.title = ver ? 'Besiegelt' : 'Freundschaft besiegeln'; }
   const n = document.getElementById('headerName');
-  if (n && PARTNER_NAME) n.innerHTML = escapeHtml(PARTNER_NAME) + (ver ? ' <span class="ver-tick">✔</span>' : '');
+  if (n && PARTNER_NAME) n.innerHTML = escapeHtml(PARTNER_NAME) + (ver ? ' <span class="ver-tick">✦</span>' : '');
 }
 function toggleVerCard() {
   if (!PARTNER_CODE) return;
   const vp = vpOf(PARTNER_CODE);
-  if (vp) { VC_OPEN = true; renderVerCard(); return; } // laufende Verifizierung bleibt sichtbar
+  if (vp) { VC_OPEN = true; renderVerCard(); return; } // laufende Besiegelung bleibt sichtbar
   VC_OPEN = !VC_OPEN;
   setMeta(PARTNER_CODE, { vnote: '' });
   renderVerCard();
@@ -2786,31 +2822,32 @@ function toggleVerCard() {
 function renderVerCard() {
   const el = document.getElementById('verCard');
   if (!el) return;
+  try { const sh = document.getElementById('sealHint'); if (sh && (VC_OPEN || vpOf(PARTNER_CODE))) sh.classList.add('hidden'); } catch (e) {}
   if (!PARTNER_CODE) { el.className = 'ver-card hidden'; return; }
   const m = metaOf(PARTNER_CODE), vp = m.vp, nm = escapeHtml(PARTNER_NAME || fmtId(PARTNER_CODE));
   let html = '';
   if (vp) {
-    if (vp.st === 'asked') html = `<b>🔏 Verifizierung läuft</b><p>Deine Frage an ${nm}:<br><i>„${escapeHtml(vp.q)}“</i></p><p class="vc-wait">Warte auf die Antwort …</p><div class="vc-btns"><button class="vc-ghost" onclick="verCancel()">Abbrechen</button></div>`;
-    else if (vp.st === 'ask-in') html = `<b>🔏 ${nm} möchte dich verifizieren</b><p>Die Frage lautet:<br><i>„${escapeHtml(vp.q)}“</i></p><input id="vcInput" maxlength="120" placeholder="Deine Antwort" autocomplete="off"><div class="vc-btns"><button onclick="verAnswer()">Antworten</button><button class="vc-ghost" onclick="verCancel()">Ablehnen</button></div>`;
+    if (vp.st === 'asked') html = `<b>🔏 Besiegelung läuft</b><p>Deine Frage an ${nm}:<br><i>„${escapeHtml(vp.q)}“</i></p><p class="vc-wait">Warte auf die Antwort …</p><div class="vc-btns"><button class="vc-ghost" onclick="verCancel()">Abbrechen</button></div>`;
+    else if (vp.st === 'ask-in') html = `<b>🔏 ${nm} möchte deine Freundschaft besiegeln</b><p>Die Frage lautet:<br><i>„${escapeHtml(vp.q)}“</i></p><input id="vcInput" maxlength="120" placeholder="Deine Antwort" autocomplete="off"><div class="vc-btns"><button onclick="verAnswer()">Antworten</button><button class="vc-ghost" onclick="verCancel()">Ablehnen</button></div>`;
     else if (vp.st === 'answered') html = `<b>🔏 Antwort gesendet</b><p>Du hast geantwortet: <i>„${escapeHtml(vp.a || '')}“</i></p><p class="vc-wait">Warte, bis ${nm} bestätigt …</p><div class="vc-btns"><button class="vc-ghost" onclick="verCancel()">Abbrechen</button></div>`;
-    else if (vp.st === 'judge') html = `<b>🔏 ${nm} antwortet</b><p>Deine Frage: <i>„${escapeHtml(vp.q)}“</i><br>Antwort: <i>„${escapeHtml(vp.a || '')}“</i></p><p>Ist das die richtige Antwort?</p><div class="vc-btns"><button onclick="verJudge(true)">✔ Stimmt</button><button class="vc-no" onclick="verJudge(false)">✖ Stimmt nicht</button><button class="vc-ghost" onclick="verCancel()">Abbrechen</button></div>`;
+    else if (vp.st === 'judge') html = `<b>🔏 ${nm} antwortet</b><p>Deine Frage: <i>„${escapeHtml(vp.q)}“</i><br>Antwort: <i>„${escapeHtml(vp.a || '')}“</i></p><p>Ist das die richtige Antwort?</p><div class="vc-btns"><button onclick="verJudge(true)">✦ Stimmt</button><button class="vc-no" onclick="verJudge(false)">✖ Stimmt nicht</button><button class="vc-ghost" onclick="verCancel()">Abbrechen</button></div>`;
   } else if (m.ver) {
     if (!VC_OPEN) { el.className = 'ver-card hidden'; return; }
-    html = `<b>✔ Verifiziert</b><p>Du und ${nm} habt euch gegenseitig bestätigt. Der grüne Haken bleibt am Namen.</p><p id="vcSafe" class="vc-wait">🔐 …</p><div class="vc-btns"><button onclick="recPick()">🤝 Kontakt empfehlen</button>${m.h ? `<button onclick="recLink()">🔗 Per Link empfehlen</button>` : ''}<button class="vc-ghost" onclick="keyResync()">🔑 Schlüssel abgleichen</button><button class="vc-ghost" onclick="verUnverify()">Verifizierung aufheben</button><button class="vc-ghost" onclick="toggleVerCard()">Schließen</button></div>`;
+    html = `<b>✦ EinStern-Freund</b><p>Du und ${nm} habt euch gegenseitig bestätigt. Das goldene ✦ bleibt am Namen.</p><p id="vcSafe" class="vc-wait">🔐 …</p><div class="vc-btns"><button onclick="recPick()">🤝 Kontakt empfehlen</button>${m.h ? `<button onclick="recLink()">🔗 Per Link empfehlen</button>` : ''}<button class="vc-ghost" onclick="keyResync()">🔑 Schlüssel abgleichen</button><button class="vc-ghost" onclick="verUnverify()">Besiegelung aufheben</button><button class="vc-ghost" onclick="toggleVerCard()">Schließen</button></div>`;
   } else {
-    const note = { no: 'Die Antwort wurde nicht bestätigt – keine Verifizierung.', x: 'Die Verifizierung wurde abgebrochen.', un: 'Die Verifizierung wurde aufgehoben.' }[m.vnote || ''];
+    const note = { no: 'Die Antwort wurde nicht bestätigt – keine Besiegelung.', x: 'Die Besiegelung wurde abgebrochen.', un: 'Die Besiegelung wurde aufgehoben.' }[m.vnote || ''];
     if (!VC_OPEN && !note) { el.className = 'ver-card hidden'; return; }
     const can = m.heard && m.talk && !m.req && !isDead(m);
     html = `${note ? `<p class="vc-note">${note}</p>` : ''}` + (VC_OPEN ? (can
-      ? `<b>🔏 ${nm} verifizieren</b><p>Stelle eine Frage, die nur dein echter Kontakt beantworten kann (z. B. „Wo haben wir uns zuerst gesehen?“). Bestätigst du die Antwort, bekommt ihr beide einen grünen Haken.</p><input id="vcInput" maxlength="120" placeholder="Deine Frage" autocomplete="off"><div class="vc-btns"><button onclick="verSend()">Frage senden</button><button class="vc-ghost" onclick="toggleVerCard()">Abbrechen</button></div>`
-      : `<b>🔏 Verifizieren</b><p>Das geht, sobald ihr euch gegenseitig geschrieben habt.</p><div class="vc-btns"><button class="vc-ghost" onclick="toggleVerCard()">Schließen</button></div>`) : `<div class="vc-btns"><button class="vc-ghost" onclick="verNoteClose()">OK</button></div>`);
+      ? `<b>🔏 Freundschaft mit ${nm} besiegeln</b><p>Stelle eine Frage, die nur dein echter Kontakt beantworten kann (z. B. „Wo haben wir uns zuerst gesehen?“). Bestätigst du die Antwort, bekommt ihr beide ein goldenes ✦.</p><input id="vcInput" maxlength="120" placeholder="Deine Frage" autocomplete="off"><div class="vc-btns"><button onclick="verSend()">Frage senden</button><button class="vc-ghost" onclick="toggleVerCard()">Abbrechen</button></div>`
+      : `<b>🔏 Freundschaft besiegeln</b><p>Das geht, sobald ihr euch gegenseitig geschrieben habt.</p><div class="vc-btns"><button class="vc-ghost" onclick="toggleVerCard()">Schließen</button></div>`) : `<div class="vc-btns"><button class="vc-ghost" onclick="verNoteClose()">OK</button></div>`);
   }
   el.className = 'ver-card';
   el.innerHTML = html;
   if (m.ver && !vp) fillSafety();
 }
 // ── EMPFEHLEN ──────────────────────────────────────────────────────────────
-// A (verifiziert mit C) empfiehlt B an C. B muss "darf empfohlen werden" aktiviert haben (Server-Flag).
+// A (besiegelt mit C) empfiehlt B an C. B muss "darf empfohlen werden" aktiviert haben (Server-Flag).
 // C bekommt eine Karte und kann B eine ganz normale Anfrage schicken – B entscheidet dann selbst.
 const REC_KEY = 'sm_chat_rec';
 let REC_PICK = false, REC_CACHE = {};
@@ -2838,14 +2875,14 @@ async function recPick() {
   el.innerHTML = '<b>🤝 Wen empfiehlst du?</b><p class="vc-wait">Prüfe, wer Empfehlungen erlaubt …</p>';
   const m = getMeta(), cs = getContacts();
   const cands = Object.keys(m).filter(k => m[k] && m[k].ver && cs[k] && k !== PARTNER_CODE);
-  if (!cands.length) { el.innerHTML = '<b>🤝 Empfehlen</b><p>Du hast keinen weiteren verifizierten Kontakt (grüner Haken), den du empfehlen könntest.</p><div class="vc-btns"><button class="vc-ghost" onclick="recClose()">Schließen</button></div>'; return; }
+  if (!cands.length) { el.innerHTML = '<b>🤝 Empfehlen</b><p>Du hast keinen weiteren EinStern-Freund (goldenes ✦), den du empfehlen könntest.</p><div class="vc-btns"><button class="vc-ghost" onclick="recClose()">Schließen</button></div>'; return; }
   const fl = await Promise.all(cands.map(k => recFlag(k)));
   if (!REC_PICK) return;
   el.innerHTML = '<b>🤝 Wen empfiehlst du ' + escapeHtml(PARTNER_NAME || '') + '?</b><p>Nur Kontakte, die Empfehlungen erlaubt haben, können gewählt werden.</p>' +
     cands.map((k, i) => `<div class="rec-row"><span>${escapeHtml(cs[k])} <small>${fmtId(k)}</small></span>${fl[i].rec ? `<button onclick="recSend('${k}')">Empfehlen</button>` : '<em>erlaubt es nicht</em>'}</div>`).join('') +
     '<div class="vc-btns"><button class="vc-ghost" onclick="recClose()">Schließen</button></div>';
 }
-// Empfehlung per Link: /s/<Handle des Empfohlenen>?von=<mein Handle> – Vorschau zeigt "empfohlen von @ich" (Server prüft Verifizierung + Erlaubnis)
+// Empfehlung per Link: /s/<Handle des Empfohlenen>?von=<mein Handle> – Vorschau zeigt "empfohlen von @ich" (Server prüft Besiegelung + Erlaubnis)
 async function recLink() {
   const m = metaOf(PARTNER_CODE); if (!m.ver || !m.h) return;
   toastMsg('⏳ Bereite den Link vor …');
@@ -2931,7 +2968,7 @@ async function verCancel() {
   VC_OPEN = false; renderVerCard(); renderChatList();
 }
 async function verUnverify() {
-  if (!confirm('Verifizierung mit ' + (PARTNER_NAME || 'diesem Kontakt') + ' aufheben? Der Haken verschwindet bei euch beiden.')) return;
+  if (!confirm('Besiegelung mit ' + (PARTNER_NAME || 'diesem Kontakt') + ' aufheben? Das ✦ verschwindet bei euch beiden.')) return;
   sendCtrl(PARTNER_CODE, `${VCTRL}UN|${verRid()}`);
   setMeta(PARTNER_CODE, { ver: false, vp: null, vnote: '' });
   verifyServer(PARTNER_CODE, false);
@@ -3123,7 +3160,7 @@ async function pollOnce() {
             }
             // Von mir beendete Kontakte: nichts annehmen
             if (getClosedByMe()[m.sender_code]) continue;
-            // Bild über den Server (nur von verifizierten Kontakten)
+            // Bild über den Server (nur von EinStern-Freunden)
             if (String(m.message).startsWith(IMG_MARK) || String(m.message).startsWith(VOX_MARK)) {
               if (!metaOf(m.sender_code).ver) { continue; }
               setMeta(m.sender_code, { heard: true, paused: false, out: 0 });
@@ -3141,7 +3178,7 @@ async function pollOnce() {
               }
               continue;
             }
-            // Verifizierungs-Schritte: nie als Chat-Nachricht anzeigen
+            // Besiegelungs-Schritte: nie als Chat-Nachricht anzeigen
             if (String(m.message).startsWith(VCTRL)) { if (handleControl(m.sender_code, m.message)) listNeedsUpdate = true; continue; }
             const knownBefore = !!getContacts()[m.sender_code];
             if (!knownBefore) setMeta(m.sender_code, { req: true, heard: true });
