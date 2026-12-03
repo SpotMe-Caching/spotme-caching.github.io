@@ -902,8 +902,8 @@ body { background: var(--bg, #080b10); color: var(--text, #dce8f0); font-family:
 
 /* ── Verifizierung (grüner Haken) ──────────────────────────────────────── */
 .ver-btn{width:38px;height:38px;border-radius:50%;border:1px solid rgba(255,255,255,.14);background:#111820;color:#7d8a96;font-size:1.1rem;font-weight:900;margin-right:.45rem;flex:0 0 auto}
-.ver-btn.on{color:#0b1f12;background:#2ecc71;border-color:#2ecc71}
-.ver-tick{color:#2ecc71;font-weight:900;font-size:.85em}
+.ver-btn.on{color:#2a1c00;background:#f5c542;border-color:#f5c542}
+.ver-tick{color:#f5c542;font-weight:900;font-size:.85em}
 .chat-tag.ver{background:#12301f;color:#6be39a;border-color:#2ecc7155}
 .ver-card{margin:.4rem .6rem;padding:.7rem .8rem;border:2px solid #2ecc71;border-radius:14px;background:#0e2619;color:#d8f5e3;font-size:.88rem;box-shadow:3px 3px 0 #1c7a45}
 .ver-card.hidden{display:none}
@@ -1219,3 +1219,10 @@ body { background: var(--bg, #080b10); color: var(--text, #dce8f0); font-family:
 .day-sep { text-align: center; margin: 0.7rem 0 0.3rem; font-size: 0.68rem; color: var(--muted, #7a8290); letter-spacing: 0.08em; }
 .day-sep span { padding: 0.12rem 0.7rem; border-radius: 999px; background: rgba(255, 255, 255, 0.05); }
 .mm-time { padding: 0.45rem 1rem 0.3rem; font-size: 0.72rem; color: #9fb0c8; border-bottom: 1px solid #2a3550; font-family: 'Space Mono', monospace; }
+
+/* Geburtshelfer: leiser Hinweis „Freundschaft besiegeln?“ */
+.seal-hint { display: flex; align-items: center; justify-content: space-between; gap: .6rem; flex-wrap: wrap; margin: .4rem .8rem; padding: .5rem .75rem; border-radius: 12px; background: rgba(245, 197, 66, .09); border: 1px solid rgba(245, 197, 66, .3); color: #f1deaa; font-size: .8rem; }
+.seal-hint.hidden { display: none; }
+.seal-hint .sh-btns { display: flex; gap: .4rem; }
+.seal-hint button { border: 1px solid rgba(245, 197, 66, .5); background: rgba(245, 197, 66, .18); color: #f5c542; border-radius: 999px; padding: .25rem .7rem; font: inherit; font-weight: 700; }
+.seal-hint button.sh-no { background: transparent; border-color: rgba(255, 255, 255, .15); color: #9fb0c8; font-weight: 500; }

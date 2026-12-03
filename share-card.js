@@ -19,7 +19,7 @@ module.exports = function (app, { pool, decrypt, handleRe }) {
     let nm = ""; try { nm = decrypt(r.rows[0].name) || ""; } catch (e) {}
     return { code: r.rows[0].code, handle: r.rows[0].display, name: nm };
   }
-  // "X empfiehlt dir Y": nur wenn Y Empfehlungen erlaubt hat UND X und Y gegenseitig verifiziert sind (sonst keine Behauptung in der Vorschau)
+  // "X empfiehlt dir Y": nur wenn Y Empfehlungen erlaubt hat UND X und Y gegenseitig besiegelt sind (sonst keine Behauptung in der Vorschau)
   async function recommender(von, y, why) {
     const no = (r) => { if (why) why.reason = r; return null; };
     try {
@@ -30,7 +30,7 @@ module.exports = function (app, { pool, decrypt, handleRe }) {
       const rc = await pool.query("SELECT text FROM messenger_pubrec WHERE code=$1", [y.code]); if (!rc.rows.length) return no("@" + y.handle + " hat „Öffentlich per Link empfehlbar“ NICHT eingeschaltet");
       const lo = v.code < y.code ? v.code : y.code, hi = v.code < y.code ? y.code : v.code;
       const ok = await pool.query("SELECT 1 FROM messenger_verified WHERE lo=$1 AND hi=$2 AND lo_ok AND hi_ok", [lo, hi]);
-      if (!ok.rows.length) return no("Server kennt die Verifizierung von @" + v.handle + " und @" + y.handle + " noch nicht beidseitig (beide einmal den Hub öffnen/online sein)");
+      if (!ok.rows.length) return no("Server kennt die Besiegelung von @" + v.handle + " und @" + y.handle + " noch nicht beidseitig (beide einmal den Hub öffnen/online sein)");
       return { handle: v.handle, text: rc.rows[0].text || "" };
     } catch (e) { return no("Fehler: " + e.message); }
   }
