@@ -100,7 +100,7 @@
   async function contacts() {
     if (!ready()) return [];
     var cs = getContacts(), meta = getMeta(), seen = typeof getSeen === 'function' ? getSeen() : {}, now = Date.now(), by = {}, k;
-    Object.keys(cs).forEach(function (c) { by[c] = { code: c, name: cs[c], room: roomOf(c), n: 0, mine: 0, theirs: 0, first: 0, last: 0, unread: 0 }; });
+    Object.keys(cs).forEach(function (c) { by[c] = { code: c, name: cs[c], room: roomOf(c), n: 0, mine: 0, theirs: 0, first: 0, last: 0, unread: 0, act: 0 }; });
     for (var i = 0; i < localStorage.length; i++) {
       k = localStorage.key(i);
       if (!k || k.indexOf(CHAT_PREFIX) !== 0) continue;
@@ -110,26 +110,28 @@
       if (!pc) continue;
       var raw = localStorage.getItem(k) || '', ch = RC[room], msgs;
       if (ch && ch.raw === raw) msgs = ch.msgs; else { msgs = await loadRoomMessages(room); RC[room] = { raw: raw, msgs: msgs }; }
-      if (!by[pc]) by[pc] = { code: pc, name: '', room: room, n: 0, mine: 0, theirs: 0, first: 0, last: 0, unread: 0 };
-      var o = by[pc]; o.room = room; o.n = msgs.length;
+      if (!by[pc]) by[pc] = { code: pc, name: '', room: room, n: 0, mine: 0, theirs: 0, first: 0, last: 0, unread: 0, act: 0 };
+      var o = by[pc]; o.room = room; o.n = msgs.length; var dset = {};
       msgs.forEach(function (m) {
         if (m.from === CODE) o.mine++; else { o.theirs++; if ((m.ts || 0) > (seen[room] || 0)) o.unread++; if (!o.name && m.fromName) o.name = m.fromName; }
         if (m.ts && (!o.first || m.ts < o.first)) o.first = m.ts;
         if (m.ts && m.ts > o.last) o.last = m.ts;
+        if (m.ts) dset[Math.floor(m.ts / 864e5)] = 1;
       });
+      o.act = Object.keys(dset).length;
     }
     return Object.keys(by).map(function (c) {
       var o = by[c], m = meta[c] || {};
       // Beziehungs-Kern (nur Zahlen, wächst nur): Universum bleibt, auch wenn Chats gelöscht wurden
       var kc = (typeof coreGet === 'function' && coreGet()[c]) || null;
-      if (kc) { o.mine = Math.max(o.mine, kc.m || 0); o.theirs = Math.max(o.theirs, kc.t || 0); if (kc.f && (!o.first || kc.f < o.first)) o.first = kc.f; if ((kc.l || 0) > o.last) o.last = kc.l; o.n = Math.max(o.n, o.mine + o.theirs); }
+      if (kc) { o.mine = Math.max(o.mine, kc.m || 0); o.theirs = Math.max(o.theirs, kc.t || 0); if (kc.f && (!o.first || kc.f < o.first)) o.first = kc.f; if ((kc.l || 0) > o.last) o.last = kc.l; o.n = Math.max(o.n, o.mine + o.theirs); o.act = Math.max(o.act, kc.a || 0); }
       var hi = Math.max(o.mine, o.theirs), lo = Math.min(o.mine, o.theirs);
       return {
         code: c, room: o.room, name: o.name || (typeof fmtId === 'function' ? fmtId(c) : c),
         d: o.first ? day(now - o.first) : 0,
         f: o.last ? day(now - o.last) : 60,
         r: hi ? lo / hi : 0,
-        v: m.ver ? 1 : 0, req: m.req ? 1 : 0, gone: m.gone ? 1 : 0, unread: o.unread, n: o.n
+        v: m.ver ? 1 : 0, req: m.req ? 1 : 0, gone: m.gone ? 1 : 0, unread: o.unread, n: o.n, a: o.act
       };
     }).filter(function (c) { return !c.gone; });
   }
