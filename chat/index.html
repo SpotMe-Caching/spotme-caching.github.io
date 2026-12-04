@@ -92,11 +92,14 @@
   <div id="chatListScreen">
     <div class="chat-list-header">
       <h2>💬 Chats</h2>
+      <button class="cl-me" id="clMe" onclick="openMyMood()" title="Meine Stimmung" aria-label="Meine Stimmung"></button>
       <button class="new-chat-btn" onclick="showNewChatLayer()" title="Neuer Chat">+</button>
       <button class="logout-btn" onclick="showSettings()" style="background:none;border:none;color:#ff4f7b;cursor:pointer;font-size:0.85rem;flex-shrink:0;">⚙︎ Hub</button>
     </div>
     <div id="backupBar" class="backup-bar hidden"></div>
     <div id="comicHint" class="backup-bar hidden"></div>
+    <div id="clInvite" class="hidden"></div>
+    <div id="clTabs" class="cl-tabs hidden"></div>
     <div id="chatList" class="chat-list"></div>
     <div id="closedList"></div>
   </div>
@@ -111,6 +114,12 @@
       <button class="primary-btn" onclick="startNewChat()">Chat starten</button>
       <button type="button" class="ghost-btn" onclick="hideNewChatLayer()">Abbrechen</button>
     </div>
+  </div>
+
+  <!-- Neue Kontakte einladen (Karte bei wenigen Kontakten) -->
+  <div id="inviteShareLayer" class="hidden overlay" onclick="if(event.target===this)hideInviteShare()">
+    <div class="overlay-card inv-card"><div id="inviteShareBody"></div>
+      <button type="button" class="ghost-btn" onclick="hideInviteShare()">Schließen</button></div>
   </div>
 
   <!-- Einladung (Link ?Name / ?add=…): als Einladung gezeigt, nicht änderbar – Annehmen startet den Chat -->

@@ -95,6 +95,78 @@ async function acceptInvite() {
   await openChat(room, code, name);
 }
 
+// ── KONTAKT-ÜBERSICHT: Ring-Tabs (aus nahe.js), Einladen-Seite, Einladen-Karte ──────────────
+const CL_TAB_KEY = 'sm_chat_cltab', CL_CARD_KEY = 'sm_chat_invcard', CL_TABS_MIN = 12;
+const CL_RINGS = [['Enge Freunde', 0], ['Gute Freunde', 1], ['Bekannte', 2], ['Kontakte', 3]];
+let CL_ALL = [], CL_MAP = {};
+function getAllChatsCount() { return Object.keys(getContacts()).length; }
+function clTab() { return lsGet(CL_TAB_KEY) || 'all'; }
+function clSetTab(t) { lsSet(CL_TAB_KEY, t); renderChatList(); }
+function clRingMap() { // code → {ring, neu}
+  const out = {};
+  try {
+    const l = EinNahe.rate(einNaheList());
+    l.forEach(x => { out[x.code] = { ring: x._ring, neu: x.req || x.d < 14 }; });
+  } catch (e) {}
+  return out;
+}
+function clMeUpdate() {
+  const b = document.getElementById('clMe'); if (!b) return;
+  let m = null; try { m = ownMood(); } catch (e) {}
+  b.innerHTML = m ? `<span class="mood-in">${m.em}</span>` : escapeHtml((((PROFILE && PROFILE.name) || '?')[0] || '?').toUpperCase());
+  b.style.background = m && typeof moodGrad === 'function' ? moodGrad(m.col) : '';
+  b.classList.toggle('mood', !!m);
+}
+function openMyMood() { showSettings(); hubTab('ich'); setTimeout(() => { const g = document.getElementById('moodGrid'); if (g && g.scrollIntoView) g.scrollIntoView({ block: 'center' }); }, 120); }
+function invitePanelHtml(full) {
+  const hd = (typeof HD !== 'undefined' && HD && HD.handle) || '';
+  const link = hd ? handleLink(hd).replace(/^https?:\/\//, '') : '';
+  return `<div class="inv-ico">${full ? '🌌' : '💌'}</div>
+    <h2>${full ? 'Noch Stille im Universum' : 'Neue Kontakte einladen'}</h2>
+    <p>${full ? 'Lade die ersten Menschen ein – wer deinen Link öffnet, kann dir direkt schreiben. Ohne Nummer, ohne E-Mail.' : 'Wer deinen Link öffnet, kann dir direkt schreiben.'}</p>
+    ${hd ? `<div class="inv-link" onclick="copyHandleLink()" title="Antippen zum Kopieren">${escapeHtml(link)}</div>
+      <button class="primary-btn" onclick="shareHandle()">💌 Link teilen</button>`
+    : `<label for="invHdIn">Dein @Name – dein Kurzlink</label>
+      <input type="text" id="invHdIn" maxlength="21" placeholder="@${escapeHtml(hdSlug((PROFILE && PROFILE.name) || '') || 'dein_name')}" autocomplete="off" autocapitalize="none" spellcheck="false" class="inv-in">
+      <button class="primary-btn" onclick="invClaim()">✨ Kurzlink sichern</button>`}
+    <button type="button" class="ghost-btn" onclick="shareId()">Stattdessen mit ID teilen</button>
+    ${full ? '<button type="button" class="ghost-btn" onclick="showNewChatLayer()">Ich habe eine ID – Chat starten</button>' : ''}`;
+}
+async function invClaim() {
+  const v = cleanHandleInput(document.getElementById('invHdIn').value) || hdSlug((PROFILE && PROFILE.name) || '');
+  const i = document.getElementById('hdInput'); if (i) i.value = '@' + v;
+  await claimHandle();
+  renderChatList(); renderInviteShareBody();
+}
+function renderInviteShareBody() { const b = document.getElementById('inviteShareBody'); if (b && !document.getElementById('inviteShareLayer').classList.contains('hidden')) b.innerHTML = invitePanelHtml(false); }
+async function showInviteShare() {
+  document.getElementById('inviteShareBody').innerHTML = invitePanelHtml(false);
+  document.getElementById('inviteShareLayer').classList.remove('hidden');
+  await ensureHD(); renderInviteShareBody();
+}
+function hideInviteShare() { document.getElementById('inviteShareLayer').classList.add('hidden'); }
+function clCardHide() { lsSet(CL_CARD_KEY, String(Date.now() + 7 * 864e5)); renderChatList(); }
+function renderClCard(n) {
+  const el = document.getElementById('clInvite'); if (!el) return;
+  const hold = (document.getElementById('backupBar') && !document.getElementById('backupBar').classList.contains('hidden')) || (document.getElementById('comicHint') && !document.getElementById('comicHint').classList.contains('hidden'));
+  const snooze = parseInt(lsGet(CL_CARD_KEY) || '0', 10) || 0;
+  if (n === 0 || n >= CL_TABS_MIN || hold || Date.now() < snooze) { el.className = 'hidden'; el.innerHTML = ''; return; }
+  el.className = 'cl-card';
+  el.innerHTML = `<button type="button" class="cl-card-main" onclick="showInviteShare()">➕ Neue Kontakte einladen</button><button type="button" class="cl-card-x" onclick="clCardHide()" aria-label="Für eine Woche ausblenden" title="Eine Woche ausblenden">×</button>`;
+}
+function renderClTabs(chats) {
+  const el = document.getElementById('clTabs'); if (!el) return;
+  if (chats.length < CL_TABS_MIN) { el.className = 'cl-tabs hidden'; el.innerHTML = ''; return false; }
+  const inTab = (k, c) => k === 'all' ? true : k === 'new' ? c._neu : c._ring === k;
+  const cnt = k => chats.filter(c => inTab(k, c)).length, un = k => chats.filter(c => inTab(k, c)).reduce((s, c) => s + (c.unread || 0), 0);
+  const tabs = [['all', 'Alle', chats.length, un('all')], ['new', 'Neu', cnt('new'), un('new')]].concat(CL_RINGS.map(([t, k]) => [String(k), t, cnt(k), un(k)])).concat([['inv', '➕ Einladen', 0, 0]]).filter(t => t[0] === 'all' || t[0] === 'inv' || t[2] > 0);
+  let cur = clTab(); if (!tabs.some(t => t[0] === cur)) cur = 'all';
+  el.className = 'cl-tabs';
+  el.innerHTML = tabs.map(t => `<button type="button" class="${t[0] === cur ? 'on' : ''}" data-cltab="${t[0]}">${t[1]}${t[2] && t[0] !== 'all' ? ' <small>' + t[2] + '</small>' : ''}${t[3] ? '<i class="cl-dot">' + (t[3] > 9 ? '9+' : t[3]) + '</i>' : ''}</button>`).join('');
+  return cur;
+}
+document.addEventListener('click', e => { const b = e.target.closest && e.target.closest('[data-cltab]'); if (b) clSetTab(b.dataset.cltab); });
+
 // ── CHAT LIST ─────────────────────────────────────────────────────────────
 async function renderChatList() {
   renderClosedList();
@@ -142,7 +214,14 @@ async function renderChatList() {
     for (const [room, c] of Object.entries(byRoom)) { sn[room] = Math.max(now, c.lastTs || 0); c.unread = 0; }
     lsSet('sm_chat_seen', JSON.stringify(sn));
   }
-  const chats = Object.entries(byRoom).map(([room, c]) => Object.assign({ room }, c)).sort((a, b) => b.lastTs - a.lastTs);
+  const rmap = clRingMap();
+  const allChats = Object.entries(byRoom).map(([room, c]) => Object.assign({ room }, c, { _ring: (rmap[c.partnerCode] || { ring: 3 }).ring, _neu: (rmap[c.partnerCode] || { neu: true }).neu })).sort((a, b) => b.lastTs - a.lastTs);
+  clMeUpdate();
+  renderClCard(allChats.length);
+  const curTab = renderClTabs(allChats) || 'all';
+  if (curTab === 'inv') { container.innerHTML = `<div class="inv-card cl-panel">${invitePanelHtml(false)}</div>`; ensureHD().then(() => { if (clTab() === 'inv') { const p = container.querySelector('.cl-panel'); if (p) p.innerHTML = invitePanelHtml(false); } }); return; }
+  if (!allChats.length) { container.innerHTML = `<div class="inv-card cl-panel">${invitePanelHtml(true)}<p class="inv-id">Deine ID: <b>${fmtId(CODE)}</b></p></div>`; ensureHD().then(() => { if (!getAllChatsCount()) { const p = container.querySelector('.cl-panel'); if (p && !document.activeElement.closest('.cl-panel')) p.innerHTML = invitePanelHtml(true) + `<p class="inv-id">Deine ID: <b>${fmtId(CODE)}</b></p>`; } }); return; }
+  const chats = curTab === 'all' ? allChats : allChats.filter(c => curTab === 'new' ? c._neu : String(c._ring) === curTab);
   container.innerHTML = chats.map(c => `
     <div class="chat-item" data-room="${escapeHtml(c.room)}" data-code="${escapeHtml(c.partnerCode)}" data-name="${escapeHtml(c.partnerName)}">
       <div class="avatar${(metaAll[c.partnerCode] || {}).gone ? ' gone' : ''}"${avStyle(c.partnerCode)}>${avInner(c.partnerCode, c.partnerName)}${eggRankKind((metaAll[c.partnerCode] || {}).e || 0) ? `<span class="egg-badge ek-${eggRankKind(metaAll[c.partnerCode].e)}">${EGG_IC[eggRankKind(metaAll[c.partnerCode].e)]}</span>` : ''}</div>
@@ -152,7 +231,7 @@ async function renderChatList() {
       </div>
       <div class="chat-meta"><div class="chat-time">${c.timeStr}</div>${c.unread ? `<div class="unread-badge">${c.unread}</div>` : ''}</div>
       <button class="chat-del" data-del="${escapeHtml(c.room)}" aria-label="Kontakt beenden" title="Kontakt beenden">🗑</button>
-    </div>`).join('') || `<p class="text-center" style="padding:2rem;color:var(--muted2);">Noch keine Chats.<br>Tippe auf + und gib eine ID ein.<br><br>Deine ID: <b>${fmtId(CODE)}</b></p>`;
+    </div>`).join('') || `<p class="text-center" style="padding:2rem;color:var(--muted2);">Hier ist gerade niemand.</p>`;
   refreshMoods().catch(() => {});
 }
 document.addEventListener('click', (e) => {
