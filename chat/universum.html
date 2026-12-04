@@ -143,6 +143,40 @@ details.lst summary{cursor:pointer;font-weight:600}
 #liveBar button.x{border-color:var(--cy);background:#0e2a33}
 .swz{display:flex;gap:.4rem;margin:12px 0 0}.swz a{flex:1;text-align:center;text-decoration:none;font-size:.9rem;font-weight:700;color:var(--text);background:#131d36;border:1px solid var(--bord);border-radius:12px;padding:.55rem .4rem;min-height:44px;display:flex;align-items:center;justify-content:center}.swz a[aria-current=page]{border-color:var(--cy);background:#0e2a33;color:var(--cy)}.live .swz{display:none}#lvPla{display:none}.live.hasplanet #lvPla{display:inline-block}
 .live .empty h3{margin-bottom:.3rem}
+
+/* ── Vollbild-Universum (nur App-Ansicht): Himmel füllt den Screen, Menüs als schwebende Knöpfe + Bottom Sheets ── */
+.live,.live body{height:100%;overflow:hidden}
+.live .wrap{max-width:none;padding:0 0 0;height:100vh;height:100dvh;display:flex;flex-direction:column}
+.live #liveBar{margin:0;padding:calc(8px + env(safe-area-inset-top)) 12px 8px;gap:.4rem;flex:0 0 auto;background:rgba(4,6,15,.55)}
+.live #liveBar button{min-height:40px;padding:.3rem .7rem}
+.live #skyw{flex:1 1 auto;min-height:0;position:relative}
+.live .sky{height:100%;aspect-ratio:auto;border-radius:0;border:0}
+.live .intro,.live .cmsvg{border-radius:0}
+.live .ctl{bottom:calc(14px + env(safe-area-inset-bottom));right:12px}
+.live .ctl button{position:relative;width:46px;height:46px;font-size:1.25rem}
+.live .ctl .home{height:44px;font-size:.88rem}
+.live .ctl button b{position:absolute;top:-5px;right:-5px;min-width:18px;height:18px;border-radius:9px;background:var(--gold);color:#1a1200;font-size:.68rem;font-weight:800;display:flex;align-items:center;justify-content:center;padding:0 4px}
+.live .ctl button.u b{background:#ff5a5a;color:#fff}
+.live .wz-offer{position:fixed;left:10px;right:10px;top:calc(env(safe-area-inset-top,0px) + 62px);z-index:30;margin:0;padding:.55rem .8rem;font-size:.88rem;box-shadow:0 10px 30px rgba(0,0,0,.6)}.live .wz-offer p{margin:0 0 .4rem}
+.live .hint{position:fixed;left:0;right:70px;bottom:calc(22px + env(safe-area-inset-bottom));margin:0 !important;text-align:left !important;padding-left:16px;pointer-events:none;transition:opacity .8s;z-index:3;text-shadow:0 1px 6px #000}
+.live .hint.gone,.live[data-sheet]:not([data-sheet=""]) .hint{opacity:0}
+#shBack,#shBox{display:none}
+.live[data-sheet]:not([data-sheet=""]) #shBox{display:flex}
+.live[data-sheet]:not([data-sheet=""]):not([data-sheet="info"]) #shBack{display:block}
+#shBack{position:fixed;inset:0;background:rgba(0,0,0,.4);z-index:30}
+#shBox{position:fixed;left:0;right:0;bottom:0;z-index:31;flex-direction:column;max-height:64vh;max-height:64dvh;background:#0b1226;border:1px solid var(--bord);border-bottom:0;border-radius:22px 22px 0 0;box-shadow:0 -12px 40px rgba(0,0,0,.55);animation:shUp .28s cubic-bezier(.2,.8,.2,1) both}
+@keyframes shUp{from{transform:translateY(40px);opacity:0}to{transform:none;opacity:1}}
+@media (prefers-reduced-motion:reduce){#shBox{animation:none}}
+#shHead{display:flex;align-items:center;gap:.5rem;padding:.7rem 1rem .3rem;flex:0 0 auto}
+#shHead:before{content:"";position:absolute;left:50%;top:7px;width:38px;height:4px;margin-left:-19px;border-radius:2px;background:rgba(255,255,255,.22)}
+#shT{flex:1;font-weight:700;font-size:1.02rem;padding-top:.3rem}
+#shX{width:38px;height:38px;border-radius:50%;background:#131d36;border:1px solid var(--bord);color:var(--text);font:inherit;font-size:1.3rem;line-height:1;padding:0}
+#shBody{overflow:auto;padding:0 1rem calc(1rem + env(safe-area-inset-bottom));-webkit-overflow-scrolling:touch}
+#shBody>*{display:none}
+#shBody .card,#shBody details.card{margin:.4rem 0;background:transparent;border:0;padding:.2rem 0}
+.live[data-sheet="info"] #shBody>#info,.live[data-sheet="lvl"] #shBody>#lvl,.live[data-sheet="lst"] #shBody>#lst,.live[data-sheet="lst"] #shBody>#lvInv{display:block}
+#shBody #lst summary{display:none}
+#shBody #info>.card{padding:0}
 .tns{display:flex;gap:6px;flex-wrap:wrap;margin:.55rem 0 .3rem}
 .tn{width:34px;height:34px;border-radius:50%;border:1px solid rgba(255,255,255,.16);background:transparent;color:#8793ab;font-weight:700;font-size:.85rem;font-family:inherit;cursor:pointer}
 .tn.on{background:rgba(255,212,90,.18);border-color:#ffd45a;color:#ffd45a}
@@ -152,6 +186,7 @@ details.lst summary{cursor:pointer;font-weight:600}
 </style>
 </head>
 <body>
+<div id="shBack"></div><div id="shBox" role="dialog" aria-modal="false"><div id="shHead"><span id="shT"></span><button type="button" id="shX" aria-label="Schließen">×</button></div><div id="shBody"></div></div>
 <div class="wrap">
 <div id="liveBar"><button type="button" class="x" id="lvClose" aria-label="Zurück zu den Chats">‹ Chats</button><h1>🌌 Universum</h1><button type="button" id="lvPla" aria-label="Zum Planetensystem">🪐</button><button type="button" id="lvNew" aria-label="Neuer Chat – jemanden einladen">＋</button><button type="button" id="lvTour" aria-label="Rundgang starten">🧭</button><button type="button" id="lvFb" aria-label="Feedback geben">💬</button></div>
 <nav class="swz" aria-label="Bereich wählen"><a href="universum.html" aria-current="page">🌌 Universum</a><a href="planet.html">🪐 Planeten</a></nav>
@@ -319,7 +354,8 @@ details.lst summary{cursor:pointer;font-weight:600}
     var c=SC[cur].c,T=EinNahe.TONES,w=EinNahe.wert(c),st=tsGet();
     if(!st&&!LIVE&&SC[cur].t0)st={t:SC[cur].t0,hi:SC[cur].t0,ds:0,perm:SC[cur].t0>=12?1:0,nw:0};
     st=EinNahe.stufe(w,st,tnow());tsSet(st);
-    var k=st.t,L=k?T[k-1]:EinNahe.STILLE,N=k<12?T[k]:null,lo=k?T[k-1].t:0,pct=N?Math.max(0,Math.min(100,Math.round((w-lo)/(N.t-lo)*100))):100;
+    var k=st.t,bt=$('bTon');if(bt)bt.innerHTML='🎵'+(k?'<b>'+k+'</b>':'');
+    var L=k?T[k-1]:EinNahe.STILLE,N=k<12?T[k]:null,lo=k?T[k-1].t:0,pct=N?Math.max(0,Math.min(100,Math.round((w-lo)/(N.t-lo)*100))):100;
     var dots='';for(var i=1;i<=12;i++){var on=i<=k,cu=i===k;
       dots+='<button type="button" class="tn'+(on?' on':'')+(cu?' cu':'')+(i===st.nw?' nw':'')+'" data-t="'+i+'" aria-label="Ton '+i+': '+esc(T[i-1].n)+(on?'':' (noch nicht erreicht)')+'">'+i+'</button>'}
     var left=st.ds&&k<12?Math.max(0,Math.ceil((EinNahe.DROP_DAYS*864e5-(tnow()-st.ds))/864e5)):0;
@@ -339,7 +375,7 @@ details.lst summary{cursor:pointer;font-weight:600}
     if(t<=st.t){play([t]);if(st.nw===t){st.nw=0;tsSet(st);b.classList.remove('nw')}}});
   function info(){
     var c=SC[cur].c,x=c[sel];
-    if(!x){$('info').innerHTML='';return}
+    if(!x){$('info').innerHTML='';if(LIVE&&document.documentElement.getAttribute('data-sheet')==='info'&&typeof sheet==='function')sheet('');return}
     var cl=closeness(x),pct=Math.round(cl*100);
     var tags=(x.u?'<span class="tag n">'+x.u+' neu</span>':'')+(x.req?'<span class="tag n">Anfrage</span>':'')+(x.v?'<span class="tag v">✦ EinStern-Freund</span>':'')+(surprise(x)?'<span class="tag s">✉️ Überraschung</span>':'');
     $('info').innerHTML='<div class="card"><h4>'+esc(x.n)+'</h4><div style="margin:.2rem 0">'+tags+'</div>'+
@@ -388,8 +424,8 @@ details.lst summary{cursor:pointer;font-weight:600}
     inert=0;
     if(rmo()||!ms){V={x:tx,y:ty,z:tz};fly=null;applyView();return}
     fly={f:{x:V.x,y:V.y,z:V.z},t:{x:tx,y:ty,z:tz},t0:performance.now(),ms:ms};loop()}
-  function flyToStar(i){var p=LP[i];if(!p)return;flyToView({x:p.x-.5*W/V.z,y:p.y-.46*H/V.z,z:V.z},1300)}
-  function selectStar(i){sel=i;draw();flyToStar(i)}
+  function flyToStar(i){var p=LP[i];if(!p)return;flyToView({x:p.x-.5*W/V.z,y:p.y-(LIVE?.3:.46)*H/V.z,z:V.z},1300)}
+  function selectStar(i){sel=i;draw();flyToStar(i);if(LIVE)sheet('info')}
   var vel={x:0,y:0},looping=false,lt=0;
   function loop(){if(looping)return;looping=true;lt=performance.now();requestAnimationFrame(tick)}
   function tick(now){
@@ -453,7 +489,7 @@ details.lst summary{cursor:pointer;font-weight:600}
       if(sx>.05&&sx<.95&&sy>.05&&sy<.95){el.classList.remove('on');continue}
       var dx=sx-.5,dy=sy-.5,m=.5-.075,kx=Math.abs(dx)>1e-6?m/Math.abs(dx):1e9,ky=Math.abs(dy)>1e-6?m/Math.abs(dy):1e9,f=Math.min(kx,ky);
       el.style.left=((.5+dx*f)*100).toFixed(1)+'%';el.style.top=((.5+dy*f)*100).toFixed(1)+'%';el.classList.add('on');
-      var ic=el.firstChild;if(SC[cur].c[i].req)ic.style.transform='rotate('+(Math.atan2(dy*1.12,dx)*180/Math.PI).toFixed(0)+'deg)'}}
+      var ic=el.firstChild;if(SC[cur].c[i].req)ic.style.transform='rotate('+(Math.atan2(dy*(H/W),dx)*180/Math.PI).toFixed(0)+'deg)'}}
   $('edges').addEventListener('click',function(e){var b=e.target.closest('[data-e]');if(b)selectStar(+b.getAttribute('data-e'))});
   function listBuild(c){
     $('lstBody').innerHTML=c.length?c.map(function(x,i){return '<button type="button" data-l="'+i+'"><span>'+esc(x.n)+'</span><span class="fine">'+(x.u?'<b style="color:#ff8a8a">'+x.u+' neu</b> ':'')+(x.req?'Anfrage':x.v?'✦ EinStern-Freund':'')+(surprise(x)?' ✉️':'')+'</span></button>'}).join(''):'<p class="fine">Noch keine Sterne.</p>'}
@@ -576,11 +612,27 @@ details.lst summary{cursor:pointer;font-weight:600}
     if(!$('cK').checked)return msg('Bitte die Kennzeichnung als Partner bestätigen.','err');
     msg('✅ Bewerbung eingegangen. Das Universum prüft sie. (Test: nichts wurde gesendet)','ok')};
   chips();wait();env();inv();slots();draw();cmTog();
+  var DE=document.documentElement,SHT={info:'Stern',lvl:'Deine Töne',lst:'Alle Sterne'};
+  function sheet(n){DE.setAttribute('data-sheet',n||'');var t=$('shT');if(t)t.textContent=SHT[n]||'';if(n==='lst')$('lst').open=true;if(n&&n!=='info'){var b=$('shBody');if(b)b.scrollTop=0}}
+  function fitH(){ // Himmel füllt den Screen: Höhe im Weltmaß passend zum Seitenverhältnis
+    var r=sk.getBoundingClientRect();if(r.width<50||r.height<50)return false;
+    var nh=Math.round(W*r.height/r.width);if(Math.abs(nh-H)<2)return false;H=nh;WH=Math.max(980,Math.ceil(H*1.7));return true}
   function liveInit(){
+    fitH();V=homeV();draw();
+    (function(){var b=$('shBody'),f=function(id){var e=$(id);if(e)b.appendChild(e)};
+      var ctl=document.querySelector('.ctl'),z=$('zin');
+      var t=document.createElement('button');t.type='button';t.id='bTon';t.setAttribute('aria-label','Deine Töne');t.innerHTML='🎵';t.onclick=function(){sheet(DE.getAttribute('data-sheet')==='lvl'?'':'lvl')};
+      var l=document.createElement('button');l.type='button';l.id='bLst';l.setAttribute('aria-label','Alle Sterne als Liste');l.innerHTML='☰';l.onclick=function(){sheet(DE.getAttribute('data-sheet')==='lst'?'':'lst')};
+      ctl.insertBefore(l,z);ctl.insertBefore(t,l);
+      $('shX').onclick=function(){if(DE.getAttribute('data-sheet')==='info'){sel=-1;draw()}sheet('')};$('shBack').onclick=function(){sheet('')};
+      f('info');f('lvl');f('lst');
+      window._shMove=f})();
+    var rz=0;var go=function(){if(fitH()){var h=homeV();if(!panned){V=h}clampV();draw()}};if(window.ResizeObserver)new ResizeObserver(function(){clearTimeout(rz);rz=setTimeout(go,60)}).observe(sk);setTimeout(go,50);window.addEventListener('resize',function(){clearTimeout(rz);rz=setTimeout(function(){if(fitH()){clampV();draw()}},120)});
+    sk.addEventListener('pointerdown',function(){var h=document.querySelector('.hint');if(h)h.classList.add('gone')},{once:true});
     $('lvClose').onclick=function(){SM.list()};$('lvNew').onclick=function(){SM.newChat()};if(SM.flags&&SM.flags().planet)document.documentElement.classList.add('hasplanet');$('lvPla').onclick=function(){SM.planets()};$('lvTour').onclick=function(){tourU()};$('lvFb').onclick=function(){Wiz.feedback({where:'Universum'})};
     (function(){var d=document.createElement('div');d.id='lvInv';d.className='card';d.style.marginTop='.8rem';
       d.innerHTML='<b>✨ Sterne einladen</b><p class="fine" id="lvInvT" style="margin:.3rem 0 .6rem"></p><button class="btn p" type="button" id="lvInvB">＋ Jemanden einladen</button>';
-      var l=$('lst');l.parentNode.insertBefore(d,l.nextSibling);$('lvInvB').onclick=function(){SM.newChat()}})();
+      var l=$('lst');l.parentNode.insertBefore(d,l.nextSibling);$('lvInvB').onclick=function(){SM.newChat()};if(window._shMove)window._shMove('lvInv')})();
     var sig0='',first=true;
     var pbusy=false;
     function pull(){if(pbusy)return Promise.resolve();pbusy=true;return SM.contacts().then(function(L){
