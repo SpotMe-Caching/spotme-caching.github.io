@@ -109,7 +109,21 @@
       <input type="text" id="newChatCode" maxlength="21" placeholder="abc-def oder @Name" autocapitalize="off" autocomplete="off" style="width:100%;padding:0.6rem 0.75rem;border:1px solid #333;border-radius:8px;background:#1a1f26;color:#fff;font-size:1rem;text-align:center;margin-bottom:0.75rem;">
       <p id="newChatError" class="error"></p>
       <button class="primary-btn" onclick="startNewChat()">Chat starten</button>
-      <button type="button" class="link-btn" onclick="hideNewChatLayer()" style="width:100%;text-align:center;">Abbrechen</button>
+      <button type="button" class="ghost-btn" onclick="hideNewChatLayer()">Abbrechen</button>
+    </div>
+  </div>
+
+  <!-- Einladung (Link ?Name / ?add=…): als Einladung gezeigt, nicht änderbar – Annehmen startet den Chat -->
+  <div id="inviteLayer" class="hidden overlay">
+    <div class="overlay-card inv-card">
+      <div class="inv-ico">💌</div>
+      <h2 id="invTitle">Einladung</h2>
+      <div class="inv-who hidden" id="invWho"><span class="inv-av" id="invAv"></span><span><b id="invName"></b><small id="invHd"></small></span></div>
+      <p id="invText">Einladung wird geladen …</p>
+      <p id="invVon" class="inv-von hidden"></p>
+      <p id="invErr" class="error"></p>
+      <button class="primary-btn" id="invYes" onclick="acceptInvite()" disabled>✨ Annehmen</button>
+      <button type="button" class="ghost-btn" onclick="hideInvite()">Nicht jetzt</button>
     </div>
   </div>
 
