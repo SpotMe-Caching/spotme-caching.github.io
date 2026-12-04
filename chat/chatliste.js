@@ -53,6 +53,48 @@ async function startNewChat() {
   }
 }
 
+// ── EINLADUNG (Link ?Name oder ?add=…): zeigt, wer einlädt; Annehmen = Kontakt bestätigen und Chat öffnen ──
+let INV = null;
+function hideInvite() { document.getElementById('inviteLayer').classList.add('hidden'); INV = null; }
+async function showInvite(kind, val, von) {
+  const $ = id => document.getElementById(id);
+  INV = null;
+  $('invTitle').textContent = 'Einladung'; $('invWho').classList.add('hidden'); $('invErr').textContent = '';
+  $('invText').textContent = 'Einladung wird geladen …'; $('invYes').disabled = true; $('invYes').textContent = '✨ Annehmen';
+  const vn = $('invVon'); if (von) { vn.textContent = '🤝 Empfohlen von @' + von; vn.classList.remove('hidden'); } else vn.classList.add('hidden');
+  $('inviteLayer').classList.remove('hidden');
+  try {
+    let code = '', name = '', handle = '';
+    if (kind === 'h') {
+      const r = await tfetch(`${API}/messenger/handle/${encodeURIComponent(val)}`);
+      if (!r.ok) { $('invTitle').textContent = 'Einladung nicht gefunden'; $('invText').textContent = r.status === 404 ? `Zu @${val} gibt es keinen Kurzlink (mehr). Frag, ob der Link noch stimmt.` : 'Server gerade nicht erreichbar – bitte gleich nochmal versuchen.'; return; }
+      const j = await r.json(); code = j.code; name = j.name || j.handle; handle = j.handle;
+    } else {
+      code = normId(val);
+      const r = await tfetch(`${API}/profile/${code}?spot=messenger`);
+      if (!r.ok) { $('invTitle').textContent = 'Einladung nicht gefunden'; $('invText').textContent = r.status === 404 ? 'Zu dieser ID gibt es kein Profil (mehr).' : 'Server gerade nicht erreichbar – bitte gleich nochmal versuchen.'; return; }
+      const j = await r.json(); name = j.name || code;
+    }
+    if (code === CODE) { $('invTitle').textContent = 'Das ist dein eigener Link'; $('invText').textContent = 'Schick ihn an Freunde – wer ihn öffnet, kann dir schreiben.'; return; }
+    INV = { code, name, handle };
+    const known = !!getContacts()[code];
+    $('invWho').classList.remove('hidden'); $('invAv').textContent = (name || '?').trim().charAt(0).toUpperCase();
+    $('invName').textContent = name; $('invHd').textContent = handle ? '@' + handle : fmtId(code);
+    $('invTitle').textContent = known ? 'Ihr seid schon verbunden' : name + ' lädt dich ein';
+    $('invText').textContent = known ? 'Du hast schon einen Chat mit diesem Kontakt.' : 'Wenn du annimmst, öffnet sich der Chat mit ' + name + '. Ohne Nummer, ohne E-Mail – und du entscheidest, was du schreibst.';
+    $('invYes').textContent = known ? '💬 Chat öffnen' : '✨ Annehmen'; $('invYes').disabled = false;
+  } catch (e) { $('invTitle').textContent = 'Keine Verbindung'; $('invText').textContent = 'Die Einladung konnte nicht geprüft werden – bitte gleich nochmal versuchen.'; }
+}
+async function acceptInvite() {
+  if (!INV) return;
+  const { code, name, handle } = INV;
+  document.getElementById('inviteLayer').classList.add('hidden'); INV = null;
+  addContact(code, name);
+  if (handle) setMeta(code, { h: handle });
+  const room = [CODE, code].sort().join('-');
+  await openChat(room, code, name);
+}
+
 // ── CHAT LIST ─────────────────────────────────────────────────────────────
 async function renderChatList() {
   renderClosedList();

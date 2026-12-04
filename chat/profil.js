@@ -212,15 +212,12 @@ function startApp() {
   if (!HANDLE_RE.test(vonQ)) vonQ = '';
   if (hq) {
     try { history.replaceState(null, '', location.pathname); } catch (e) {}
-    showNewChatLayer();
-    document.getElementById('newChatCode').value = '@' + hq;
-    if (vonQ) { const e = document.getElementById('newChatError'); e.textContent = '🤝 Empfohlen von @' + vonQ; e.style.color = '#7fe3d6'; }
+    showInvite('h', hq, vonQ);
   }
   const add = new URLSearchParams(location.search).get('add');
   if (add) {
     try { history.replaceState(null, '', location.pathname); } catch (e) {}
-    showNewChatLayer();
-    document.getElementById('newChatCode').value = fmtId(normId(add));
+    showInvite('id', add, '');
   }
 }
 
