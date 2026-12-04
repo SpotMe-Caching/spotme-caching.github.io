@@ -217,7 +217,7 @@
     realChat: async function (code, name) { hide(); if (code && ready()) await openChat(roomOf(code), code, name || code); },
     showReal: function () { hide(); },
     list: function () { hide(); try { if (typeof CURRENT_ROOM !== 'undefined' && CURRENT_ROOM) goBackToList(); } catch (e) {} },
-    newChat: function () { hide(); try { showNewChatLayer(); } catch (e) {} },
+    newChat: function () { hide(); try { showInviteShare(); } catch (e) { try { showNewChatLayer(); } catch (e2) {} } },
     // Senden läuft über die normale App-Funktion (Verschlüsselung, P2P/Server, Limits wie gewohnt)
     send: async function (code, name, text) {
       if (!ready() || !text) return false;
