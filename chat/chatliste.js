@@ -96,7 +96,7 @@ async function acceptInvite() {
 }
 
 // ── KONTAKT-ÜBERSICHT: Ring-Tabs (aus nahe.js), Einladen-Seite, Einladen-Karte ──────────────
-const CL_TAB_KEY = 'sm_chat_cltab', CL_CARD_KEY = 'sm_chat_invcard', CL_TABS_MIN = 12;
+const CL_TAB_KEY = 'sm_chat_cltab', CL_CARD_KEY = 'sm_chat_invcard', CL_TABS_MIN = 5;
 const CL_RINGS = [['Enge Freunde', 0], ['Gute Freunde', 1], ['Bekannte', 2], ['Kontakte', 3]];
 let CL_ALL = [], CL_MAP = {};
 function getAllChatsCount() { return Object.keys(getContacts()).length; }
