@@ -176,6 +176,8 @@ details.lst summary{cursor:pointer;font-weight:600}
 #shBody{overflow:auto;padding:0 1rem calc(1rem + env(safe-area-inset-bottom));-webkit-overflow-scrolling:touch}
 #shBody>*{display:none}
 #shBody .card,#shBody details.card{margin:.4rem 0;background:transparent;border:0;padding:.2rem 0}
+.live[data-sheet="song"] #shBody>#song{display:block}
+#song .gp-frame{display:block;width:100%;height:380px;border:0;border-radius:14px;background:#000;margin-top:.6rem}
 .live[data-sheet="info"] #shBody>#info,.live[data-sheet="lvl"] #shBody>#lvl,.live[data-sheet="lst"] #shBody>#lst,.live[data-sheet="lst"] #shBody>#lvInv{display:block}
 #shBody #lst summary{display:none}
 #shBody #info>.card{padding:0}
@@ -199,6 +201,7 @@ details.lst summary{cursor:pointer;font-weight:600}
 <div class="chips" id="scen"></div>
 <div class="skywrap" id="skyw" tabindex="0" role="group" aria-label="Dein Universum. Pfeiltasten bewegen den Himmel, Plus und Minus zoomen, Pos1 führt zu dir."><div class="sky" id="sky"></div><svg class="cmsvg" id="cmsvg" viewBox="0 0 400 448" preserveAspectRatio="xMidYMid slice" aria-hidden="true"></svg><div class="edges" id="edges"></div><div class="ctl"><button type="button" id="zin" aria-label="Näher heran">＋</button><button type="button" id="zout" aria-label="Weiter weg">－</button><button type="button" id="zhome" class="home" aria-label="Zurück zu mir">⌖ Zu mir</button></div><div class="intro" id="intro" aria-hidden="true"><img src="wesee/mark.png" alt=""></div></div>
 <div id="info"></div>
+<div id="song"></div>
 <p class="fine hint" style="text-align:center;margin-top:.4rem">Zieh den Himmel · zwei Finger zoomen · tippe einen Stern an</p>
 <div class="card" id="lvl" style="margin:.6rem 0"></div>
 <details class="card lst" id="lst"><summary>☰ Alle Sterne als Liste</summary><div id="lstBody"></div></details>
@@ -322,6 +325,9 @@ details.lst summary{cursor:pointer;font-weight:600}
     h+=fuSvg(P);
     // Ich
     h+='<circle cx="'+cx+'" cy="'+cy+'" r="22" fill="#0b1630" stroke="#f59e0b" stroke-width="2" class="mering"/>'+star(cx,cy,13,'#f59e0b',1)+'<text x="'+cx+'" y="'+(cy+40)+'" text-anchor="middle" fill="#e8edf5" font-size="12" font-weight="700">@'+esc(me)+'</text>';
+    var SG=LIVE?songs():[];
+    SG.forEach(function(g,k){var m=SG.length,two=m>8,rr=two?(k%2?64:46):52,a=Math.PI*(1+(k+.5)/m),x=cx+rr*Math.cos(a),y=cy+rr*Math.sin(a);
+      h+='<g data-song="'+g.n+'" style="cursor:pointer"><circle cx="'+x+'" cy="'+y+'" r="11" fill="transparent"/>'+(g.open?'<circle cx="'+x+'" cy="'+y+'" r="7.5" fill="none" stroke="#c4a7ff" stroke-opacity=".5" stroke-width="1"/><text x="'+x+'" y="'+(y+4)+'" text-anchor="middle" font-size="11" fill="#c4a7ff">♪</text>':'<circle cx="'+x+'" cy="'+y+'" r="2.4" fill="#c4a7ff" opacity=".35"/>')+'</g>'});
     P.forEach(function(p,i){var x=c[i],r=5+p.cl*9,col=x.req?'#ff8a5b':x.v?'#ffd45a':'#9fd8ff',op=.35+p.cl*.65;
       if(x.req)h+='<circle class="pl" cx="'+p.x+'" cy="'+p.y+'" r="14" fill="none" stroke="#ff8a5b" stroke-width="2"/>';
       else if(x.u)h+='<circle class="pl" cx="'+p.x+'" cy="'+p.y+'" r="'+(r+7)+'" fill="none" stroke="#ff6b6b" stroke-width="2"/>';
@@ -376,6 +382,15 @@ details.lst summary{cursor:pointer;font-weight:600}
     var t=+b.getAttribute('data-t');if(!t)return;
     $('tnInfo').textContent='Ton '+t+': '+T[t-1].n+(t<=st.t?'':' (noch nicht erreicht)');
     if(t<=st.t){play([t]);if(st.nw===t){st.nw=0;tsSet(st);b.classList.remove('nw')}}});
+  function tonLevel(){try{var o=JSON.parse(localStorage.getItem('sm_chat_toene')||'null');return o&&o.t?+o.t:0}catch(e){return 0}}
+  function songs(){var out=[];try{var o=JSON.parse(localStorage.getItem('sm_chat_meinalbum')||'null')||{},ids=o.ids||{},t=tonLevel(),re=/[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}/i;
+    Object.keys(ids).forEach(function(k){var m=String(ids[k]||'').match(re),n=+k;if(m&&n>0)out.push({n:n,id:m[0].toLowerCase(),title:(o.t||'Mein Album')+' – Teil '+n,open:n<=t})});out.sort(function(a,b){return a.n-b.n})}catch(e){}return out}
+  var SONGN=0;
+  function songCard(n){var g=songs().filter(function(x){return x.n===n})[0];if(!g)return;SONGN=n;
+    $('song').innerHTML='<div class="card"><h4>♪ '+esc(g.title)+'</h4>'+(g.open?'<p class="fine" style="margin:.4rem 0">Ein Stern aus deinem Album. Erst wenn du ▶ tippst, wird <b>suno.com</b> geladen – dabei sieht der Dienst deine IP-Adresse.</p><button class="btn p" id="songGo" type="button">▶ Song laden</button>':'<p class="fine" style="margin:.4rem 0">🔒 Dieser Song öffnet sich mit Ton '+n+(EinNahe.TONES[n-1]?' – „'+esc(EinNahe.TONES[n-1].n)+'“':'')+'.</p>')+'</div>';
+    sheet('song')}
+  document.addEventListener('click',function(e){var b=e.target.closest&&e.target.closest('#songGo');if(!b)return;var g=songs().filter(function(x){return x.n===SONGN})[0];if(!g||!g.open)return;
+    b.insertAdjacentHTML('afterend','<iframe class="gp-frame" title="'+esc(g.title)+'" src="https://suno.com/embed/'+g.id+'" allow="autoplay; encrypted-media" referrerpolicy="no-referrer"></iframe>');b.remove()});
   function info(){
     var c=SC[cur].c,x=c[sel];
     if(!x){$('info').innerHTML='';if(LIVE&&document.documentElement.getAttribute('data-sheet')==='info'&&typeof sheet==='function')sheet('');return}
@@ -389,7 +404,7 @@ details.lst summary{cursor:pointer;font-weight:600}
       (x.req?'':'<div class="sendrow"><input id="sendT" type="text" maxlength="60" placeholder="Kurze Nachricht …" aria-label="Nachricht an '+esc(x.n)+'" autocomplete="off"><button class="btn p" id="sendB" type="button">✉️ Senden</button></div><div id="sendS" role="status"></div>')+
       '<div style="margin-top:.7rem"><button class="btn p" id="openChat" type="button">💬 Chat öffnen'+(LIVE?'':' (Test)')+'</button></div></div>';
   }
-  $('sky').addEventListener('click',function(ev){if(dragMoved){dragMoved=false;return}if(ev.target.closest&&ev.target.closest('[data-comet]')){cmCard();return}var g=ev.target.closest&&ev.target.closest('[data-i]');if(!g){if(sel>=0&&!ev.target.closest('.empty')){sel=-1;draw()}return}selectStar(+g.getAttribute('data-i'))});
+  $('sky').addEventListener('click',function(ev){if(dragMoved){dragMoved=false;return}if(ev.target.closest&&ev.target.closest('[data-comet]')){cmCard();return}var sg=ev.target.closest&&ev.target.closest('[data-song]');if(sg){songCard(+sg.getAttribute('data-song'));return}var g=ev.target.closest&&ev.target.closest('[data-i]');if(!g){if(sel>=0&&!ev.target.closest('.empty')){sel=-1;draw()}return}selectStar(+g.getAttribute('data-i'))});
   $('cmsvg').addEventListener('click',function(ev){if(ev.target.closest('[data-comet]'))cmCard()});
   function chips(){$('scen').innerHTML=Object.keys(SC).map(function(k){return '<button type="button" data-k="'+k+'" class="'+(k===cur?'on':'')+'">'+esc(SC[k].name)+'</button>'}).join('')}
   $('scen').addEventListener('click',function(ev){var b=ev.target.closest('[data-k]');if(!b)return;cur=b.getAttribute('data-k');sel=-1;fu={step:0,f:-1,n:8,inv:{},msg:''};V=homeV();fly=null;inert=0;chips();draw();inv()});
@@ -615,7 +630,7 @@ details.lst summary{cursor:pointer;font-weight:600}
     if(!$('cK').checked)return msg('Bitte die Kennzeichnung als Partner bestätigen.','err');
     msg('✅ Bewerbung eingegangen. Das Universum prüft sie. (Test: nichts wurde gesendet)','ok')};
   chips();wait();env();inv();slots();draw();cmTog();
-  var DE=document.documentElement,SHT={info:'Stern',lvl:'Deine Töne',lst:'Alle Sterne'};
+  var DE=document.documentElement,SHT={info:'Stern',lvl:'Deine Töne',lst:'Alle Sterne',song:'Dein Song'};
   function sheet(n){DE.setAttribute('data-sheet',n||'');var t=$('shT');if(t)t.textContent=SHT[n]||'';if(n==='lst')$('lst').open=true;if(n&&n!=='info'){var b=$('shBody');if(b)b.scrollTop=0}}
   function fitH(){ // Himmel füllt den Screen: Höhe im Weltmaß passend zum Seitenverhältnis
     var r=sk.getBoundingClientRect();if(r.width<50||r.height<50)return false;
@@ -628,7 +643,7 @@ details.lst summary{cursor:pointer;font-weight:600}
       var l=document.createElement('button');l.type='button';l.id='bLst';l.setAttribute('aria-label','Alle Sterne als Liste');l.innerHTML='☰';l.onclick=function(){sheet(DE.getAttribute('data-sheet')==='lst'?'':'lst')};
       ctl.insertBefore(l,z);ctl.insertBefore(t,l);
       $('shX').onclick=function(){if(DE.getAttribute('data-sheet')==='info'){sel=-1;draw()}sheet('')};$('shBack').onclick=function(){sheet('')};
-      f('info');f('lvl');f('lst');
+      f('info');f('lvl');f('lst');f('song');
       window._shMove=f})();
     var rz=0;var go=function(){if(fitH()){var h=homeV();if(!panned){V=h}clampV();draw()}};if(window.ResizeObserver)new ResizeObserver(function(){clearTimeout(rz);rz=setTimeout(go,60)}).observe(sk);setTimeout(go,50);window.addEventListener('resize',function(){clearTimeout(rz);rz=setTimeout(function(){if(fitH()){clampV();draw()}},120)});
     sk.addEventListener('pointerdown',function(){var h=document.querySelector('.hint');if(h)h.classList.add('gone')},{once:true});
