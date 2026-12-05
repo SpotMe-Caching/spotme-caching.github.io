@@ -1,0 +1,12 @@
+# EinStern-Album – eine Zeile pro Song, in Reihenfolge (Song 1 = Kapitel 1+2, Song 2 = Kapitel 3+4, ...)
+# Eine Zeile:   Song-Link oder ID | Titel
+# Zeilen mit # davor werden ignoriert. Mehr als 12 Zeilen zählen nicht.
+# Optional ans Zeilenende:  | ab=5   (Song öffnet erst ab Ton 5; sonst Song n ab Ton 2n-1)
+# Wichtig: den LANGEN Link nehmen (suno.com/song/...), nicht den Kurzlink (suno.com/s/...)
+Titel: Das Album
+Suno: https://suno.com/@dragonschain
+
+https://suno.com/song/e2429234-b631-4902-87e1-41de414d168d | Die Akte Glasblasen – Die Enthüllung Band 1 – Kapitel 1 und 2
+https://suno.com/song/3d0e1be4-2159-49c5-a237-7020c30c40a4 | Die Akte Glasblasen – Die Enthüllung Band 1 – Kapitel 3 und 4
+https://suno.com/song/cc001ca2-1687-4c2a-b183-c8a16bc00de7 | Die Akte Glasblasen – Die Enthüllung Band 1 – Kapitel 5 und 6
+https://suno.com/song/81ea8434-4edd-4a31-8c81-c1e8f4745dec | Die Akte Glasblasen – Die Enthüllung Band 1 – Kapitel 7 und 8
