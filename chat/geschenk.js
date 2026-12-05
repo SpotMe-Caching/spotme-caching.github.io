@@ -20,9 +20,11 @@ function gfOpenSend() {
 function gfClose() { document.getElementById('giftLayer').classList.add('hidden'); }
 function gfPick(el) { document.getElementById('gfLink').value = el.dataset.gf; document.getElementById('gfTitle').value = el.dataset.t || ''; }
 async function gfSend() {
-  const err = document.getElementById('gfErr'), id = (document.getElementById('gfLink').value.match(GF_UUID) || [''])[0];
+  const err = document.getElementById('gfErr'), raw = document.getElementById('gfLink').value;
+  err.textContent = SunoId.short(raw) && !SunoId.find(raw) ? 'Link wird geprüft …' : '';
+  const id = await SunoId.resolve(raw);
   const title = document.getElementById('gfTitle').value.replace(/[\r\n|]/g, ' ').trim().slice(0, 60);
-  if (!id) { err.textContent = 'Keine Song-ID gefunden. Nimm den langen Link …/song/<ID> (nicht den Kurzlink /s/).'; return; }
+  if (!id) { err.textContent = 'Keine Song-ID gefunden. Kopiere in Suno „Teilen → Link kopieren“ und füge den Link hier ein.'; return; }
   if (!metaOf(PARTNER_CODE).ver) { err.textContent = 'Nur für EinStern-Freunde (✦).'; return; }
   err.textContent = '';
   const ok = await sendCtrl(PARTNER_CODE, `${VCTRL}G|${verRid()}|${id.toLowerCase()}|${title || 'Ein Song für dich'}`);
