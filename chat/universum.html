@@ -366,10 +366,11 @@ details.lst summary{cursor:pointer;font-weight:600}
         :'<div class="fine" style="margin-top:.4rem">🌅 Du bist <b>den neuen Weg</b> gegangen. Das bleibt dir für immer. Weitere Töne warten.</div>')+
       (left?'<div class="fine" style="margin-top:.3rem">🌫️ Es ist still geworden. In '+left+' '+(left===1?'Tag':'Tagen')+' verklingt Ton '+k+', wenn es so bleibt.</div>':'')+
       '<div style="margin-top:.6rem;display:flex;gap:.5rem;flex-wrap:wrap"><button type="button" class="btn" id="tnPlay"'+(k?'':' disabled')+'>▶ Meine Töne hören</button>'+
-      (LIVE?'':'<button type="button" class="btn" id="tnFwd">⏩ 14 Tage vorspulen</button>')+'</div>'}
+      (LIVE?(SM.flags&&SM.flags().album?'<button type="button" class="btn" id="tnAlb">💿 Album</button>':''):'<button type="button" class="btn" id="tnFwd">⏩ 14 Tage vorspulen</button>')+'</div>'}
   $('lvl').addEventListener('click',function(ev){
     var b=ev.target.closest('button');if(!b)return;var st=tsGet()||{t:0},T=EinNahe.TONES;
     if(b.id==='tnPlay'){var l=[];for(var i=1;i<=st.t;i++)l.push(i);play(l);if(st.nw){st.nw=0;tsSet(st);lvl()}return}
+    if(b.id==='tnAlb'){SM.album();return}
     if(b.id==='tnFwd'){TOFF[cur]=(TOFF[cur]||0)+14*864e5;lvl();return}
     var t=+b.getAttribute('data-t');if(!t)return;
     $('tnInfo').textContent='Ton '+t+': '+T[t-1].n+(t<=st.t?'':' (noch nicht erreicht)');
