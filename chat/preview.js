@@ -187,7 +187,7 @@
   }
   function show(what, opt) {
     mount(); opt = opt || {};
-    var url = what === 'planet' ? 'planet.html?live=1' : what === 'fokus'
+    var url = what === 'planet' ? 'planet.html?live=1' : what === 'album' ? 'album.html?live=1' : what === 'fokus'
       ? 'fokus.html?live=1&room=' + encodeURIComponent(opt.room) + '&c=' + encodeURIComponent(opt.name || '') + '&h=' + encodeURIComponent(opt.code || '')
       : 'universum.html?live=1' + (opt.star ? '&star=' + encodeURIComponent(opt.star) : '');
     // gleiche Seite schon offen → nicht neu laden (kein Flackern, kein Zustandsverlust)
@@ -207,6 +207,7 @@
     messages: messages,
     roomOf: roomOf,
     planets: function () { show('planet'); },
+    album: function () { show('album'); },
     universe: function (star) { show('universum', { star: star }); },
     chat: async function (code, name) {
       if (!ready()) return;
