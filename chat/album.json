@@ -1,5 +1,5 @@
 {
- "_hilfe": "Pro Song: id = Suno-Song-ID (aus suno.com/song/<ID>), titel = Songtitel (leer = 'Kapitel x + y'), ab = ab welchem Ton (1-24) der Song freigeschaltet ist, ext = optionaler Suno-Kurzlink als Fallback. Leere id = 'kommt bald'.",
+ "_hilfe": "Pro Song: id = Suno-Song-ID ODER der ganze Song-Link (suno.com/song/<ID>) – die ID wird automatisch herausgezogen, titel = Songtitel (leer = 'Kapitel x + y'), ab = ab welchem Ton (1-24) der Song freigeschaltet ist, ext = optionaler Suno-Kurzlink als Fallback. Leere id = 'kommt bald'.",
  "titel": "Das Album",
  "kuenstler": "Dragons Chain",
  "suno": "https://suno.com/@dragonschain",
