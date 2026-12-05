@@ -16,15 +16,15 @@
    "ext": ""
   },
   {
-   "https://suno.com/s/WDWzauyxhQurk9vl": 2,
-   "Die Akte Glasblasen – Die Enthüllung Band 1 - Kapitel 3 und 4": [
+   "nr": 2,
+   "kapitel": [
     3,
     4
    ],
    "ab": 3,
-   "titel": "",
-   "id": "",
-   "ext": ""
+   "titel": "Die Akte Glasblasen – Die Enthüllung, Band 1",
+   "id": "3d0e1be4-2159-49c5-a237-7020c30c40a4",
+   "ext": "https://suno.com/s/WDWzauyxhQurk9vl"
   },
   {
    "nr": 3,
