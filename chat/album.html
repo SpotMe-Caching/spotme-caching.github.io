@@ -43,7 +43,7 @@ iframe{display:block;width:100%;height:400px;border:0;border-radius:14px;backgro
 <div class="sandbox" id="sbx">🧪 <b>Labor:</b> hier sind alle Songs offen. Zum Ausprobieren kannst du die Stufe wählen, die ein Nutzer hätte.
   <select id="tst" aria-label="Test-Stufe"></select></div>
 <div id="list" role="list"></div>
-<p style="margin-top:1rem"><a class="b" id="mine" href="meinalbum.html">✍️ Mein eigenes Album</a></p>
+<p style="margin-top:1rem"><a class="b" id="mine" href="meinalbum.html?from=album">✍️ Mein eigenes Album</a></p>
 <p class="fine" style="margin-top:1rem">🎵 Songs von <a id="art" target="_blank" rel="noopener noreferrer" href="https://suno.com/@mr_drag">Dragons Chain</a> · erstellt mit <a href="https://suno.com" target="_blank" rel="noopener noreferrer">Suno</a>. Erst nach deinem Tipp auf ▶ wird <b>suno.com</b> geladen – dabei sieht Suno deine IP-Adresse und setzt eventuell Cookies.</p>
 </div>
 <script src="nahe.js"></script>
@@ -76,7 +76,7 @@ iframe{display:block;width:100%;height:400px;border:0;border-radius:14px;backgro
     $('ttl').textContent=DATA.titel||'Das Album';
     if(DATA.suno&&/^https:\/\/suno\.com\//.test(DATA.suno))$('art').href=DATA.suno;
     if(LIVE){
-      $('mine').href='meinalbum.html?live=1';$('sbx').style.display='none';$('backT').textContent='Zurück';
+      $('mine').href='meinalbum.html?live=1&from=album';$('sbx').style.display='none';$('backT').textContent='Zurück';
       $('back').addEventListener('click',function(e){e.preventDefault();try{parent.SMLive.universe()}catch(x){history.back()}});
       var n=0;DATA.songs.forEach(function(s){if(s.ab<=mine())n++});
       $('sub').textContent=mine()?n+' von '+DATA.songs.length+' Songs sind für dich offen – jeder Ton, den du dir erwirbst, öffnet ein Stück der Geschichte.':'Noch ist es still. Der erste Ton öffnet den ersten Song.'

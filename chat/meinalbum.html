@@ -41,7 +41,7 @@ iframe{display:block;width:100%;height:400px;border:0;border-radius:14px;backgro
 </head>
 <body>
 <div class="wrap">
-<div class="top"><a class="b" id="back" href="album.html">‹ Zurück</a></div>
+<div class="top"><a class="b" id="back" href="labor.html">‹ <span id="backT">Labor</span></a></div>
 <h1>✍️ Mein Album</h1>
 <p class="fine">Deine Geschichte, deine Songs. Alles bleibt auf deinem Gerät.</p>
 <div class="sandbox" id="sbx">🧪 <b>Labor:</b> alle Songs sind offen. In der App öffnet Song 1 mit Ton 1, Song 2 mit Ton 2 usw.</div>
@@ -113,7 +113,7 @@ iframe{display:block;width:100%;height:400px;border:0;border-radius:14px;backgro
   $('songs').addEventListener('change',function(e){var i=e.target.getAttribute&&e.target.getAttribute('data-id');if(!i)return;S.ids[i]=e.target.value.trim();save();OPEN=0;renderSongs();fix()});
   function fix(){Object.keys(S.ids).forEach(function(k){var v=S.ids[k];if(v&&!SunoId.find(v)&&SunoId.short(v))SunoId.resolve(v).then(function(id){if(id&&S.ids[k]===v){S.ids[k]=id;save();renderSongs()}})})}
   function init(){load();$('ttl').value=S.t;$('story').value=S.s;$('sty').value=S.sty;$('sty2').value=S.st;refresh();fix();
-    if(LIVE){$('sbx').style.display='none';$('back').onclick=function(e){e.preventDefault();try{parent.SMLive.album()}catch(x){location.href='album.html?live=1'}}}else{$('back').onclick=function(e){e.preventDefault();if(history.length>1)history.back();else location.href='album.html'}}}
+    if(LIVE){$('sbx').style.display='none';$('back').onclick=function(e){e.preventDefault();try{parent.SMLive.album()}catch(x){location.href='album.html?live=1'}}}else{var fa=/[?&]from=album/.test(location.search),tg=fa?'album.html':'labor.html';$('backT').textContent=fa?'Album':'Labor';$('back').setAttribute('href',tg);$('back').onclick=function(e){e.preventDefault();Array.prototype.forEach.call(document.querySelectorAll('iframe'),function(f){f.src='about:blank';f.remove()});location.href=tg}}}
   init();
 })();
 </script>
