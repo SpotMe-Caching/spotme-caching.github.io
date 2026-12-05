@@ -11,7 +11,7 @@
 //   • Externe Ressourcen      → Stale-While-Revalidate
 // ══════════════════════════════════════════════════════════════════════════════
 
-const CACHE_VERSION = "chat-v1.0.94";
+const CACHE_VERSION = "chat-v1.0.95";
 const CACHE_STATIC = `spot-static-${CACHE_VERSION}`;
 const CACHE_API = `spot-api-${CACHE_VERSION}`;
 const CACHE_RUNTIME = `spot-runtime-${CACHE_VERSION}`;
@@ -36,6 +36,7 @@ const STATIC_ASSETS = [
   "/chat/chat.js",
   "/chat/eier-ui.js",
   "/chat/teilen.js",
+  "/chat/geschenk.js",
   "/chat/system.js",
   "/chat/init.js",
   "/chat/peerjs.min.js",

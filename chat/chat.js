@@ -47,7 +47,7 @@ async function openChat(room, partnerCode, partnerName) {
   updateP2PUI(canSendImage(), canSendImage() ? 'P2P Aktiv' : 'Server-Modus');
   applyChatState();
   updateHeaderVer();
-  renderVerCard(); REC_PICK = false; renderRecCard();
+  renderVerCard(); REC_PICK = false; renderRecCard(); if (typeof renderGiftCard === 'function') renderGiftCard();
 
   await renderMessages();
   try { sealHintCheck(); } catch (e) {}
@@ -350,6 +350,7 @@ function toggleAttMenu(ev) {
   if (!m.classList.contains('hidden')) { m.classList.add('hidden'); return; }
   const it = [['✦', 'Besiegelung', 'toggleVerCard()']];
   try { if (document.getElementById('eggBtn') && !document.getElementById('eggBtn').classList.contains('hidden')) it.push(['🥚', 'Easter Egg Hinweis senden', 'openEggHelp()']); } catch (e) {}
+  try { if (metaOf(PARTNER_CODE).ver) it.push(['🎁', 'Song schenken', 'gfOpenSend()']); } catch (e) {}
   it.push(['🌟', 'Sternkarte', 'starMap()']);
   it.push(['🥚', 'Eiersuche', "location.href='eier.html'"]);
   m.innerHTML = it.map(x => `<button type="button" onclick="document.getElementById('attMenu').classList.add('hidden');${x[2]}"><span>${x[0]}</span>${x[1]}</button>`).join('');
@@ -446,7 +447,7 @@ function playIncoming(text) { playMood(parseMood(stripQuoteText(text)).mood, 'in
 // Ablauf: A stellt eine Frage → B antwortet → A bestätigt ("Stimmt") → beide bekommen ✦.
 // Die Schritte laufen als unsichtbare Steuer-Nachrichten (🔏…) über das normale Postfach.
 const VCTRL = '🔏';
-const VCTRL_RE = /^🔏(Q|A|OK|NO|X|UN|R)\|([a-z0-9]{4,12})(?:\|([\s\S]*))?$/u;
+const VCTRL_RE = /^🔏(Q|A|OK|NO|X|UN|R|G)\|([a-z0-9]{4,12})(?:\|([\s\S]*))?$/u;
 let VC_OPEN = false;
 function vpOf(code) { return metaOf(code).vp || null; }
 function verRid() { return Math.random().toString(36).slice(2, 8).padEnd(6, 'x'); }
@@ -506,6 +507,8 @@ function handleControl(from, text) {
       setMeta(from, { rc: list.slice(-5) });
       playMood('question', 'in');
     }
+  } else if (t === 'G') {
+    if (typeof gfReceive === 'function') gfReceive(from, id, m[3] || '');
   } else if (t === 'Q') {
     if (!mt.ver) { setMeta(from, { vp: { id, role: 'answerer', q: body, st: 'ask-in' }, vnote: '' }); playMood('question', 'in'); }
   } else if (t === 'A') {
@@ -523,7 +526,7 @@ function handleControl(from, text) {
   return true;
 }
 function refreshVerUI(from) {
-  if (CURRENT_ROOM && from === PARTNER_CODE) { updateHeaderVer(); renderVerCard(); renderRecCard(); }
+  if (CURRENT_ROOM && from === PARTNER_CODE) { updateHeaderVer(); renderVerCard(); renderRecCard(); if (typeof renderGiftCard === 'function') renderGiftCard(); }
   renderChatList();
 }
 function updateHeaderCode() {
