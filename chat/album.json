@@ -5,14 +5,14 @@
  "suno": "https://suno.com/@dragonschain",
  "songs": [
   {
-   "e2429234-b631-4902-87e1-41de414d168d": 1,
-   "Die Akte Glasblasen – Die Enthüllung Band 1 - Kapitel 1 und 2": [
+   "nr": 1,
+   "kapitel": [
     1,
     2
    ],
    "ab": 1,
-   "titel": "",
-   "id": "",
+   "titel": "Die Akte Glasblasen – Die Enthüllung, Band 1",
+   "id": "e2429234-b631-4902-87e1-41de414d168d",
    "ext": ""
   },
   {
