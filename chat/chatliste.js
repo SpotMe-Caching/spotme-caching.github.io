@@ -130,7 +130,7 @@ function invitePanelHtml(full) {
       <input type="text" id="invHdIn" maxlength="21" placeholder="@${escapeHtml(hdSlug((PROFILE && PROFILE.name) || '') || 'dein_name')}" autocomplete="off" autocapitalize="none" spellcheck="false" class="inv-in">
       <button class="primary-btn" onclick="invClaim()">✨ Kurzlink sichern</button>`}
     <button type="button" class="ghost-btn" onclick="shareId()">Stattdessen mit ID teilen</button>
-    ${full ? '<button type="button" class="ghost-btn" onclick="showNewChatLayer()">Ich habe eine ID – Chat starten</button>' : ''}`;
+    <button type="button" class="ghost-btn" onclick="hideInviteShare();showNewChatLayer()">Ich habe eine ID oder @Name</button>`;
 }
 async function invClaim() {
   const v = cleanHandleInput(document.getElementById('invHdIn').value) || hdSlug((PROFILE && PROFILE.name) || '');
