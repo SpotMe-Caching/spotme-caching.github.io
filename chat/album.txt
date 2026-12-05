@@ -2,7 +2,7 @@
 # Eine Zeile:   Song-Link oder ID | Titel
 # Zeilen mit # davor werden ignoriert. Mehr als 12 Zeilen zählen nicht.
 # Optional ans Zeilenende:  | ab=5   (Song öffnet erst ab Ton 5; sonst Song n ab Ton 2n-1)
-# Wichtig: den LANGEN Link nehmen (suno.com/song/...), nicht den Kurzlink (suno.com/s/...)
+# Link: einfach den Link aus Suno (Teilen → Link kopieren) einfügen – Kurzlink (suno.com/s/...) oder langer Link (suno.com/song/...) gehen beide
 Titel: Das Album
 Suno: https://suno.com/@dragonschain
 

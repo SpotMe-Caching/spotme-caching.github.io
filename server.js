@@ -1356,6 +1356,37 @@ app.get("/api/messenger/handle/:name", async (req, res) => {
   }
 });
 
+// Suno-Kurzlink (suno.com/s/<code>) → Song-ID. Nur diese eine feste Adresse wird abgerufen (kein freies Weiterleiten),
+// Ergebnis steht danach im Speicher. So müssen Nutzer nie den langen /song/-Link suchen.
+const SUNO_CODE_RE = /^[A-Za-z0-9]{6,32}$/;
+const SUNO_UUID_RE = /[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}/i;
+const sunoCache = new Map(), sunoHits = new Map();
+setInterval(() => sunoHits.clear(), 60000).unref();
+app.get("/api/messenger/suno/:code", async (req, res) => {
+  const ip = clientIpFor(req);
+  const n = (sunoHits.get(ip) || 0) + 1;
+  sunoHits.set(ip, n);
+  if (n > 30) return res.status(429).json({ error: "Zu viele Anfragen" });
+  const code = String(req.params.code || "");
+  if (!SUNO_CODE_RE.test(code)) return res.status(400).json({ error: "ungültiger Kurzlink" });
+  if (sunoCache.has(code)) return res.json({ id: sunoCache.get(code) });
+  try {
+    const r = await fetch("https://suno.com/s/" + code, { redirect: "follow", signal: AbortSignal.timeout(7000), headers: { "User-Agent": "Mozilla/5.0 (compatible; EinStern-LinkCheck)", Accept: "text/html" } });
+    let m = String(r.url || "").match(/suno\.com\/song\/([0-9a-f-]{36})/i);
+    if (!m) {
+      const html = (await r.text()).slice(0, 200000);
+      m = html.match(/suno\.com\/song\/([0-9a-f-]{36})/i) || html.match(SUNO_UUID_RE);
+    }
+    const id = m && (m[1] || m[0]) && SUNO_UUID_RE.test(m[1] || m[0]) ? String(m[1] || m[0]).toLowerCase() : "";
+    if (!id) return res.status(404).json({ error: "Keine Song-ID gefunden" });
+    if (sunoCache.size > 500) sunoCache.clear();
+    sunoCache.set(code, id);
+    res.json({ id });
+  } catch (e) {
+    res.status(502).json({ error: "Suno nicht erreichbar" });
+  }
+});
+
 // Handle beanspruchen / ändern
 app.post("/api/messenger/handle", async (req, res) => {
   const code = normCode(req.body?.code);
