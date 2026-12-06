@@ -1,0 +1,13 @@
+name: Server wachhalten
+# Der kostenlose Render-Tarif schläft nach ~15 Min ohne Anfrage ein. Ein leerer Aufruf alle 10 Min hält ihn wach.
+# Reine GET-Anfrage auf die Startseite, keine Daten. Bei Tarifwechsel (Render Starter) kann diese Datei gelöscht werden.
+on:
+  schedule:
+    - cron: '*/10 * * * *'
+  workflow_dispatch:
+jobs:
+  ping:
+    runs-on: ubuntu-latest
+    timeout-minutes: 2
+    steps:
+      - run: curl -fsS --max-time 60 https://spotme-chat-obom.onrender.com/ || true

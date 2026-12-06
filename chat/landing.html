@@ -297,8 +297,8 @@ footer{border-top:1px solid var(--bord);padding:2.4rem 1.25rem;max-width:1100px;
     <div class="center"><div class="label c">Vorteile</div>
     <h2 class="title">Privat. Direkt. Unter deiner Kontrolle.</h2></div>
     <div class="grid">
-      <div class="card cy"><div class="ico">🔐</div><h3>Dein Verlauf bleibt bei dir</h3><p>Deine Chats liegen <b>nur auf deinem Handy</b> und sind dort verschlüsselt. Auf dem Server gibt es keinen Chatverlauf.</p></div>
-      <div class="card cy"><div class="ico">🤝</div><h3>Direkt von Handy zu Handy</h3><p>Seid ihr beide im Chat, läuft alles <b>direkt (P2P)</b> – ohne Umweg über den Server. Ist jemand offline, wartet die Nachricht verschlüsselt auf dem Server, <b>höchstens 7 Tage</b>.</p></div>
+      <div class="card cy"><div class="ico">🔐</div><h3>Dein Verlauf bleibt bei dir</h3><p>Deine Chats liegen <b>nur auf deinem Handy</b> und sind dort verschlüsselt. Auf dem Server gibt es keinen Chatverlauf – nur eine Zwischenablage: Zugestellte Nachrichten werden dort nach spätestens 1 Stunde gelöscht.</p></div>
+      <div class="card cy"><div class="ico">🤝</div><h3>Direkt von Handy zu Handy</h3><p>Seid ihr beide im Chat, läuft alles <b>direkt (P2P)</b> – ohne Umweg über den Server. Ist jemand offline, wartet die Nachricht verschlüsselt auf dem Server, <b>höchstens 7 Tage</b> – ist sie zugestellt, wird sie dort nach spätestens 1 Stunde gelöscht.</p></div>
       <div class="card cy"><div class="ico">📷</div><h3>Bilder nur direkt und nur zu zweit</h3><p>Fotos gehen nur, wenn <b>ihr beide online</b> seid – das siehst du klar am grünen Hinweis. Sie laufen <b>nie über den Server</b>, Ortsdaten im Foto werden entfernt, und empfangene Bilder sind erst unscharf.</p></div>
       <div class="card cy"><div class="ico">🕊️</div><h3>Kontakt beenden – freundlich</h3><p>Passt dir jemand nicht, beendest du den Kontakt. Dein Verlauf wird gelöscht, die andere Person sieht einen <b>freundlichen Hinweis</b> und kann nicht mehr schreiben. <b>Nur du</b> kannst den Chat wieder öffnen – einfach, indem du schreibst.</p></div>
       <div class="card cy"><div class="ico">🛡️</div><h3>Spam hat es schwer</h3><p>Neue Kontakte dürfen dir <b>nur 3 Nachrichten</b> schreiben, bis du antwortest. Unbekannte erscheinen als <b>Anfrage</b>, die du annehmen oder ablehnen kannst. Bilder gibt es erst nach deiner Antwort.</p></div>
@@ -308,7 +308,7 @@ footer{border-top:1px solid var(--bord);padding:2.4rem 1.25rem;max-width:1100px;
       <h3>Ehrlich gesagt</h3>
       <ul>
         <li><b>Wir lesen nicht mit – und prüfen nichts.</b> Dein Datenschutz ist uns wichtiger als Kontrolle. Darum gibt es kein „Melden“, sondern dein Recht, jeden Kontakt jederzeit zu beenden.</li>
-        <li><b>Direkte Verbindungen</b> sind verschlüsselt und gehen nicht über unseren Server. <b>Zwischengespeicherte Nachrichten</b> (wenn jemand offline ist) liegen verschlüsselt auf dem Server und werden nach spätestens 7 Tagen gelöscht – das ist keine Ende-zu-Ende-Verschlüsselung.</li>
+        <li><b>Direkte Verbindungen</b> sind verschlüsselt und gehen nicht über unseren Server. <b>Zwischengespeicherte Nachrichten</b> (wenn jemand offline ist) liegen verschlüsselt auf dem Server (der Server hält den Schlüssel – das ist <b>keine Ende-zu-Ende-Verschlüsselung</b>) und werden nach der Zustellung nach spätestens 1 Stunde gelöscht, nicht abgeholte nach 7 Tagen. <b>Bilder und Sprachnachrichten</b> sind dagegen Ende-zu-Ende verschlüsselt.</li>
         <li><b>Verlierst du dein Handy</b> oder löschst die Browserdaten, sind Profil und Chats weg – es sei denn, du hast die Sicherung gemacht.</li>
       </ul>
     </div>
@@ -323,7 +323,7 @@ footer{border-top:1px solid var(--bord);padding:2.4rem 1.25rem;max-width:1100px;
     <div class="pgrid">
       <div class="pitem"><div class="pi">🙈</div><h3>Nur ein Name</h3><p>Keine E-Mail, keine Telefonnummer, kein Adressbuch, kein echter Name nötig.</p></div>
       <div class="pitem"><div class="pi">📍</div><h3>Kein Standort</h3><p>Der Messenger fragt nie nach deinem Standort. Es gibt keinen GPS-Zugriff und keinen Standort-Verlauf.</p></div>
-      <div class="pitem"><div class="pi">💬</div><h3>Chats nur bei dir</h3><p>Verlauf und Bilder liegen nur auf deinem Gerät. Wartende Nachrichten: verschlüsselt, höchstens 7 Tage.</p></div>
+      <div class="pitem"><div class="pi">💬</div><h3>Chats nur bei dir</h3><p>Verlauf und Bilder liegen nur auf deinem Gerät. Auf dem Server nur kurz: nach Zustellung höchstens 1 Stunde, ungelesen 7 Tage.</p></div>
       <div class="pitem"><div class="pi">🚫</div><h3>Keine Werbung, keine Tracker</h3><p>Keine Analyse-Dienste, keine Werbe-Kennungen. Sogar die Schriften liegen bei uns.</p></div>
       <div class="pitem"><div class="pi">🗑️</div><h3>Alles löschbar</h3><p>Im Profil löschst du alles auf deinem Gerät. Wer 30 Tage nicht vorbeischaut, wird auch auf dem Server aufgeräumt.</p></div>
       <div class="pitem"><div class="pi">🔓</div><h3>Open Source</h3><p>Der Code ist offen. Jeder kann nachsehen, was der Messenger tut – und was nicht.</p></div>
@@ -413,6 +413,8 @@ footer{border-top:1px solid var(--bord);padding:2.4rem 1.25rem;max-width:1100px;
 </footer>
 
 <script>
+/* Server wecken, solange die Seite gelesen wird (kostenloser Tarif schläft) – es werden keine Daten gesendet */
+try{fetch('https://spotme-chat-obom.onrender.com/',{mode:'no-cors',cache:'no-store',referrerPolicy:'no-referrer'}).catch(function(){})}catch(e){}
 (function(){
   var ua = navigator.userAgent || '';
   var isIOS = /iPhone|iPad|iPod/i.test(ua) || (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1);
