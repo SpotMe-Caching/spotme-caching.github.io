@@ -177,6 +177,8 @@ details.lst summary{cursor:pointer;font-weight:600}
 #shBody>*{display:none}
 #shBody .card,#shBody details.card{margin:.4rem 0;background:transparent;border:0;padding:.2rem 0}
 .live[data-sheet="song"] #shBody>#song{display:block}
+.live[data-sheet="how"] #shBody>#how{display:block!important}
+#how h4{margin:.8rem 0 .2rem;font-size:1rem}#how p{margin:.2rem 0;line-height:1.45;font-size:.92rem}
 #song .gp-frame{display:block;width:100%;height:380px;border:0;border-radius:14px;background:#000;margin-top:.6rem}
 .live[data-sheet="info"] #shBody>#info,.live[data-sheet="lvl"] #shBody>#lvl,.live[data-sheet="lst"] #shBody>#lst,.live[data-sheet="lst"] #shBody>#lvInv{display:block}
 #shBody #lst summary{display:none}
@@ -203,6 +205,15 @@ details.lst summary{cursor:pointer;font-weight:600}
 <div class="skywrap" id="skyw" tabindex="0" role="group" aria-label="Dein Universum. Pfeiltasten bewegen den Himmel, Plus und Minus zoomen, Pos1 führt zu dir."><div class="sky" id="sky"></div><svg class="cmsvg" id="cmsvg" viewBox="0 0 400 448" preserveAspectRatio="xMidYMid slice" aria-hidden="true"></svg><div class="edges" id="edges"></div><div class="ctl"><button type="button" id="zin" aria-label="Näher heran">＋</button><button type="button" id="zout" aria-label="Weiter weg">－</button><button type="button" id="zhome" class="home" aria-label="Zurück zu mir">⌖ Zu mir</button></div><div class="intro" id="intro" aria-hidden="true"><img src="wesee/mark.png" alt=""></div></div>
 <div id="info"></div>
 <div id="song"></div>
+<div id="how" class="card" style="display:none">
+  <h4>🌟 Ring und Nähe</h4>
+  <p>Jeder Stern sitzt dort, wo eure Freundschaft gerade steht: <b>Enger Freund</b> (deine Nächsten), <b>Guter Freund</b>, <b>Bekannter</b>, <b>Kontakt</b>. Es zählt nicht, wie <i>viel</i> ihr schreibt, sondern wie <b>gegenseitig</b>, wie <b>beständig</b> (Tage mit Austausch) und wie <b>frisch</b>. Das goldene ✦ gibt keinen Bonus.</p>
+  <h4>🎵 Die 12 Töne</h4>
+  <p>Sie zeigen, wie <b>tief</b> deine Beziehungen insgesamt sind. Enge Freunde zählen viel, Bekannte wenig – Masse bringt kaum etwas. Ein neuer Ton kommt sofort. Er geht erst wieder, wenn dein Wert 14 Tage klar darunter bleibt, dann höchstens einer pro 14 Tage. <b>Ab Ton 12 bleibt er für immer.</b> Mit den Tönen öffnen sich nach und nach die Songs des Albums.</p>
+  <h4>✦ Sternstufen</h4>
+  <p>Eine reine <b>Zahl</b>: Wie viele EinStern-Freunde du hast (gegenseitig besiegelt). Daraus entsteht das Sternbild zum Teilen – ohne Namen, ohne Chats.</p>
+  <p class="fine">Ringe und Töne rechnet nur dein Gerät. Niemand sieht sie. Es gibt nichts zu gewinnen – nur deinen Himmel.</p>
+</div>
 <p class="fine hint" style="text-align:center;margin-top:.4rem">Zieh den Himmel · zwei Finger zoomen · tippe einen Stern an</p>
 <div class="card" id="lvl" style="margin:.6rem 0"></div>
 <details class="card lst" id="lst"><summary>☰ Alle Sterne als Liste</summary><div id="lstBody"></div></details>
@@ -634,7 +645,7 @@ details.lst summary{cursor:pointer;font-weight:600}
     if(!$('cK').checked)return msg('Bitte die Kennzeichnung als Partner bestätigen.','err');
     msg('✅ Bewerbung eingegangen. Das Universum prüft sie. (Test: nichts wurde gesendet)','ok')};
   chips();wait();env();inv();slots();draw();cmTog();
-  var DE=document.documentElement,SHT={info:'Stern',lvl:'Deine Töne',lst:'Alle Sterne',song:'Dein Song'};
+  var DE=document.documentElement,SHT={info:'Stern',lvl:'Deine Töne',lst:'Alle Sterne',song:'Dein Song',how:'So wächst dein Himmel'};
   function sheet(n){DE.setAttribute('data-sheet',n||'');var t=$('shT');if(t)t.textContent=SHT[n]||'';if(n==='lst')$('lst').open=true;if(n&&n!=='info'){var b=$('shBody');if(b)b.scrollTop=0}}
   function fitH(){ // Himmel füllt den Screen: Höhe im Weltmaß passend zum Seitenverhältnis
     var r=sk.getBoundingClientRect();if(r.width<50||r.height<50)return false;
@@ -645,9 +656,10 @@ details.lst summary{cursor:pointer;font-weight:600}
       var ctl=document.querySelector('.ctl'),z=$('zin');
       var t=document.createElement('button');t.type='button';t.id='bTon';t.setAttribute('aria-label','Deine Töne');t.innerHTML='🎵';t.onclick=function(){sheet(DE.getAttribute('data-sheet')==='lvl'?'':'lvl')};
       var l=document.createElement('button');l.type='button';l.id='bLst';l.setAttribute('aria-label','Alle Sterne als Liste');l.innerHTML='☰';l.onclick=function(){sheet(DE.getAttribute('data-sheet')==='lst'?'':'lst')};
-      ctl.insertBefore(l,z);ctl.insertBefore(t,l);
+      var q=document.createElement('button');q.type='button';q.id='bHow';q.setAttribute('aria-label','So wächst dein Himmel');q.textContent='?';q.onclick=function(){sheet(DE.getAttribute('data-sheet')==='how'?'':'how')};
+      ctl.insertBefore(l,z);ctl.insertBefore(t,l);ctl.insertBefore(q,t);
       $('shX').onclick=function(){if(DE.getAttribute('data-sheet')==='info'){sel=-1;draw()}sheet('')};$('shBack').onclick=function(){sheet('')};
-      f('info');f('lvl');f('lst');f('song');
+      f('info');f('lvl');f('lst');f('song');f('how');
       window._shMove=f})();
     var rz=0;var go=function(){if(fitH()){var h=homeV();if(!panned){V=h}clampV();draw()}};if(window.ResizeObserver)new ResizeObserver(function(){clearTimeout(rz);rz=setTimeout(go,60)}).observe(sk);setTimeout(go,50);window.addEventListener('resize',function(){clearTimeout(rz);rz=setTimeout(function(){if(fitH()){clampV();draw()}},120)});
     sk.addEventListener('pointerdown',function(){var h=document.querySelector('.hint');if(h)h.classList.add('gone')},{once:true});
