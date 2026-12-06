@@ -200,6 +200,7 @@
         <section data-pane="ich">
           <h2><img id="hubLogo" src="icons/spot_192.png" alt="EinStern" style="width:30px;height:30px;border-radius:8px;vertical-align:middle;margin-right:.45rem">Mein Messenger</h2>
           <p class="hub-sub">Alles an einem Ort – dein Profil, dein Look, deine Sicherheit.</p>
+          <button class="link-btn hub-full" id="hwzBtn" onclick="hubWiz()">🧭 Hub-Rundgang – was möchtest du einstellen?</button>
           <div class="hub-tiles">
             <div class="hub-tile"><b id="tChats">0</b><span>💬 Chats</span></div>
             <div class="hub-tile"><b id="tVer">0</b><span>✦ EinStern-Freunde</span></div>
@@ -251,7 +252,7 @@
           </div>
           <div class="hub-h">🧪 Testlabor</div>
           <p class="hub-note">Hier siehst du, woran gerade gearbeitet wird: neue Funktionen ausprobieren, Notizen machen und Feedback oder Ideen direkt an @DragonsChain schicken. Schalter im Labor gelten für dieses Gerät.</p>
-          <div class="copy-row"><button onclick="location.href='labor.html'">🧪 Labor öffnen</button></div>
+          <div class="copy-row" id="hubLab"><button onclick="location.href='labor.html'">🧪 Labor öffnen</button></div>
         </section>
         <section data-pane="look" class="hidden">
           <h2>🗯️ Aussehen &amp; Sound</h2>
@@ -385,6 +386,7 @@
 <script src="profil.js" defer></script>
 <script src="medien.js" defer></script>
 <script src="konto.js" defer></script>
+  <script src="hubwiz.js" defer></script>
 <script src="netz.js" defer></script>
 <script src="chatliste.js" defer></script>
 <script src="chat.js" defer></script>
