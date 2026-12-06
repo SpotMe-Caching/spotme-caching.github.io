@@ -149,10 +149,10 @@ function renderHandleInfo() {
     row.style.display = ''; share.style.display = ''; free.style.display = '';
     inp.value = '@' + HD.handle;
   } else if ((HD.count || 0) >= (HD.min || 3)) {
-    info.textContent = `Du hast ${HD.count} EinStern-Freunde ✦ – such dir einen @Handle aus. Er ersetzt deine ID nicht, du hast dann einen kurzen Link.`;
+    info.textContent = `Du hast ${HD.count} Sternfreunde ✦ – such dir einen @Handle aus. Er ersetzt deine ID nicht, du hast dann einen kurzen Link.`;
     row.style.display = ''; share.style.display = 'none'; free.style.display = 'none';
   } else {
-    info.textContent = `Ab ${HD.min || 3} EinStern-Freunden (goldenes ✦) kannst du dir einen @Handle aussuchen. Aktuell: ${HD.count || 0} – zählt, sobald beide Seiten online waren und das ✦ haben.`;
+    info.textContent = `Ab ${HD.min || 3} Sternfreunden (goldenes ✦) kannst du dir einen @Handle aussuchen. Aktuell: ${HD.count || 0} – zählt, sobald beide Seiten online waren und das ✦ haben.`;
     row.style.display = 'none'; share.style.display = 'none'; free.style.display = 'none';
   }
 }
@@ -295,7 +295,7 @@ async function doBackup() {
     const file = new File([JSON.stringify(out)], `spot-chat-sicherung-${new Date().toISOString().slice(0, 10)}.json`, { type: 'application/json' });
     let done = false;
     if (navigator.canShare && navigator.canShare({ files: [file] })) {
-      try { await navigator.share({ files: [file], title: 'EinStern – Sicherung' }); done = true; }
+      try { await navigator.share({ files: [file], title: 'WeSeeQ – Sicherung' }); done = true; }
       catch (e) { if (e && e.name === 'AbortError') done = false; else { bkDownload(file); done = true; } }
     } else { bkDownload(file); done = true; }
     if (!done) {

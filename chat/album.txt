@@ -1,4 +1,4 @@
-# EinStern-Album – eine Zeile pro Song, in Reihenfolge (Song 1 = Kapitel 1+2, Song 2 = Kapitel 3+4, ...)
+# WeSeeQ-Album – eine Zeile pro Song, in Reihenfolge (Song 1 = Kapitel 1+2, Song 2 = Kapitel 3+4, ...)
 # Eine Zeile:   Song-Link oder ID | Titel
 # Zeilen mit # davor werden ignoriert. Mehr als 12 Zeilen zählen nicht.
 # Optional ans Zeilenende:  | ab=5   (Song öffnet erst ab Ton 5; sonst Song n ab Ton 2n-1)

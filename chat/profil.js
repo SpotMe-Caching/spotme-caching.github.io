@@ -100,7 +100,7 @@ function showSetup(prefill, msg) {
 
 // ── @Name gleich bei der Anmeldung (optional): Vorschlag aus dem Namen, nie mit Zahlen – sonst Wörter mit "_" (chris_stern) ──
 const HD_WORDS = ['stern', 'licht', 'mond', 'wind', 'funke', 'nebel', 'komet', 'nacht', 'himmel', 'feder', 'flamme', 'fluss'];
-const HD_NOGO = ['add', 'neu', 'info', 'h', 'ref', 'spotme', 'admin', 'administrator', 'support', 'messenger', 'chat', 'caching', 'help', 'hilfe', 'mod', 'moderator', 'team', 'official', 'offiziell', 'www', 'api', 'landing', 'index', 'root', 'system', 'dragonschain', 'snailstones', 'datenschutz', 'impressum', 'einstern'];
+const HD_NOGO = ['add', 'neu', 'info', 'h', 'ref', 'spotme', 'admin', 'administrator', 'support', 'messenger', 'chat', 'caching', 'help', 'hilfe', 'mod', 'moderator', 'team', 'official', 'offiziell', 'www', 'api', 'landing', 'index', 'root', 'system', 'dragonschain', 'snailstones', 'datenschutz', 'impressum', 'einstern', 'weseeq', 'wesee'];
 let hdTok = 0, hdTimer = null, hdProbes = 0, hdTouched = false;
 function hdSlug(n) {
   let s = String(n || '').toLowerCase().replace(/ä/g, 'ae').replace(/ö/g, 'oe').replace(/ü/g, 'ue').replace(/ß/g, 'ss');

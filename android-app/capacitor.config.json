@@ -1,6 +1,6 @@
 {
   "appId": "io.github.spotmecaching.app",
-  "appName": "EinStern",
+  "appName": "WeSeeQ",
   "webDir": "www",
   "server": {
     "url": "https://spotme-caching.github.io/chat/",

@@ -27,7 +27,7 @@ async function recPick() {
   el.innerHTML = '<b>🤝 Wen empfiehlst du?</b><p class="vc-wait">Prüfe, wer Empfehlungen erlaubt …</p>';
   const m = getMeta(), cs = getContacts();
   const cands = Object.keys(m).filter(k => m[k] && m[k].ver && cs[k] && k !== PARTNER_CODE);
-  if (!cands.length) { el.innerHTML = '<b>🤝 Empfehlen</b><p>Du hast keinen weiteren EinStern-Freund (goldenes ✦), den du empfehlen könntest.</p><div class="vc-btns"><button class="vc-ghost" onclick="recClose()">Schließen</button></div>'; return; }
+  if (!cands.length) { el.innerHTML = '<b>🤝 Empfehlen</b><p>Du hast keinen weiteren Sternfreund (goldenes ✦), den du empfehlen könntest.</p><div class="vc-btns"><button class="vc-ghost" onclick="recClose()">Schließen</button></div>'; return; }
   const fl = await Promise.all(cands.map(k => recFlag(k)));
   if (!REC_PICK) return;
   el.innerHTML = '<b>🤝 Wen empfiehlst du ' + escapeHtml(PARTNER_NAME || '') + '?</b><p>Nur Kontakte, die Empfehlungen erlaubt haben, können gewählt werden.</p>' +
@@ -257,7 +257,7 @@ async function sendMessage() {
     }
   } catch (e) {
     console.error('[Chat] Netzwerkfehler beim Senden:', e);
-    if (e && e.message === 'e2e-needed') toastMsg('🔒 Dein Kontakt muss EinStern erst aktualisieren, damit ihr verschlüsselt schreiben könnt.');
+    if (e && e.message === 'e2e-needed') toastMsg('🔒 Dein Kontakt muss WeSeeQ erst aktualisieren, damit ihr verschlüsselt schreiben könnt.');
   }
  }
 

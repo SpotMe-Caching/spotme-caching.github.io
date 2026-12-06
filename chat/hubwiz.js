@@ -51,11 +51,11 @@
       { tab: 'safe', sel: '#bkLast', t: 'Sicherung', x: 'Deine Chats liegen nur auf diesem Gerät. Einmal sichern – dann sind sie bei Handywechsel oder Verlust nicht weg. Tippe unten auf „Sichern“.', sel2: '#bkLast + .copy-row' },
       { tab: 'ich', sel: '#seenToggle', t: '„Zuletzt online“', x: 'Aus = niemand sieht dich, du siehst auch niemanden. An = nur grob (heute / diese Woche / länger her), nie eine Uhrzeit, nur gegenseitig.' },
       { tab: 'ich', sel: '#rdToggle', t: 'Lesesterne', x: '⭐ = gelesen. Auch das gilt nur, wenn beide es an haben. Aus = niemand erfährt, ob du gelesen hast.' },
-      { tab: 'ich', sel: '#recToggle', t: 'Weiterempfehlen', x: 'Darf dich ein EinStern-Freund an seine Freunde empfehlen? Die bekommen nur eine normale Anfrage – du entscheidest. Jederzeit abschaltbar.' }
+      { tab: 'ich', sel: '#recToggle', t: 'Weiterempfehlen', x: 'Darf dich ein Sternfreund an seine Freunde empfehlen? Die bekommen nur eine normale Anfrage – du entscheidest. Jederzeit abschaltbar.' }
     ];
     if (k === 'zeigen') return [
       { tab: 'ich', sel: '#setName', t: 'Dein Name', x: 'So sehen dich deine Kontakte. Ändern jederzeit möglich, die ID bleibt gleich.' },
-      { tab: 'ich', sel: '#hdRow', t: 'Dein @Handle', x: 'Ein kurzer Name zum Weitergeben, z. B. @DeinName. Daraus wird dein Kurzlink. Ist er nur für EinStern-Freunde freischaltbar, steht das hier dabei.' },
+      { tab: 'ich', sel: '#hdRow', t: 'Dein @Handle', x: 'Ein kurzer Name zum Weitergeben, z. B. @DeinName. Daraus wird dein Kurzlink. Ist er nur für Sternfreunde freischaltbar, steht das hier dabei.' },
       { tab: 'ich', sel: '#moodGrid', t: 'Deine Stimmung', x: 'Ein Smiley ersetzt den Buchstaben im Profilbild – sichtbar nur für Kontakte, die dir schon geantwortet haben. Wähle einen und tippe „Stimmung zeigen“.' }
     ];
     if (k === 'look') return [

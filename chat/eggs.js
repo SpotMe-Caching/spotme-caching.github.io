@@ -13,7 +13,7 @@ var EGGS = [
   {id:'owl', ic:'🦉', name:'Nachteule', riddle:'Wer spät wach ist, ist nicht allein.',
    h:['Die Uhrzeit spielt eine Rolle.','Zwischen Mitternacht und fünf Uhr morgens, und ihr beide müsst schreiben.','Nachts (0–5 Uhr, deine Uhr) schreiben beide innerhalb von 20 Minuten im selben Chat: „Zwei Nachteulen im Chat!“.']},
   {id:'stars', ic:'🌟', name:'Sternbild', riddle:'Vertrauen leuchtet.',
-   h:['Im Hub zählt eine Kachel deine EinStern-Freunde.','Tippe im Hub zweimal schnell auf die Kachel „EinStern-Freunde“.','Doppeltipp auf die Hub-Kachel „✦ EinStern-Freunde“: jeder besiegelte Kontakt ist ein Stern im Sternbild.']}
+   h:['Im Hub zählt eine Kachel deine Sternfreunde.','Tippe im Hub zweimal schnell auf die Kachel „Sternfreunde“.','Doppeltipp auf die Hub-Kachel „✦ Sternfreunde“: jeder besiegelte Kontakt ist ein Stern im Sternbild.']}
 ];
 var LEVEL_NAMES = ['Kurz','Deutlich','Lösung'];
 /* Ränge: ab min Eiern. Das Profilbild bekommt ab 3 ein Ei-Abzeichen. */

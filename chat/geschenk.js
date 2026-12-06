@@ -1,4 +1,4 @@
-// 🎁 Song schenken – ein Song-Link (nur die ID) geht als Steuer-Nachricht 🔏G an einen EinStern-Freund (✦).
+// 🎁 Song schenken – ein Song-Link (nur die ID) geht als Steuer-Nachricht 🔏G an einen Sternfreund (✦).
 // Empfänger sieht eine Karte im Chat; der Player lädt erst nach Tipp in einem eigenen Fenster (nie im Chatverlauf).
 const GF_UUID = /[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}/i;
 function gfAlbum() { // Songs aus "Mein Album" (nur lokal gespeichert)
@@ -10,7 +10,7 @@ function gfAlbum() { // Songs aus "Mein Album" (nur lokal gespeichert)
 }
 function gfOpenSend() {
   const mt = metaOf(PARTNER_CODE);
-  if (!PARTNER_CODE || !mt.ver) { toastMsg('Songs kannst du nur EinStern-Freunden (✦) schenken.'); return; }
+  if (!PARTNER_CODE || !mt.ver) { toastMsg('Songs kannst du nur Sternfreunden (✦) schenken.'); return; }
   const list = gfAlbum();
   document.getElementById('gfTo').textContent = PARTNER_NAME || fmtId(PARTNER_CODE);
   document.getElementById('gfPick').innerHTML = list.length ? '<small>Aus deinem Album:</small>' + list.map(s => `<button type="button" class="ghost-btn gf-pick" data-gf="${s.id}" data-t="${escapeHtml(s.title)}">🎵 ${escapeHtml(s.title)}</button>`).join('') : '';
@@ -25,7 +25,7 @@ async function gfSend() {
   const id = await SunoId.resolve(raw);
   const title = document.getElementById('gfTitle').value.replace(/[\r\n|]/g, ' ').trim().slice(0, 60);
   if (!id) { err.textContent = 'Keine Song-ID gefunden. Kopiere in Suno „Teilen → Link kopieren“ und füge den Link hier ein.'; return; }
-  if (!metaOf(PARTNER_CODE).ver) { err.textContent = 'Nur für EinStern-Freunde (✦).'; return; }
+  if (!metaOf(PARTNER_CODE).ver) { err.textContent = 'Nur für Sternfreunde (✦).'; return; }
   err.textContent = '';
   const ok = await sendCtrl(PARTNER_CODE, `${VCTRL}G|${verRid()}|${id.toLowerCase()}|${title || 'Ein Song für dich'}`);
   if (ok) { gfClose(); toastMsg('🎁 Song an ' + (PARTNER_NAME || '') + ' geschickt'); } else err.textContent = 'Nicht gesendet – bitte später erneut versuchen.';

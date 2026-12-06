@@ -142,11 +142,11 @@ ${nm ? `<text x="604" y="400" font-family="Outfit" font-weight="400" font-size="
     const sn = h ? starN(req.query.stern) : null;
     const q = sn != null ? "?stern=" + sn : von ? "?von=" + encodeURIComponent(von) : "";
     const target = h && sn != null ? BASE + "sterne.html?" + encodeURIComponent(h.handle) + "&stern=" + sn : BASE + (h ? "?" + encodeURIComponent(h.handle) + (von ? "&von=" + encodeURIComponent(von) : "") : "landing.html");
-    const title = h && sn != null ? `🌟 @${h.handle}: ${sn} ${sn === 1 ? "Stern" : "Sterne"} im Sternbild` : h ? `@${h.handle} auf dem EinStern` : "EinStern – Schreiben ohne Nummer, ohne E-Mail";
+    const title = h && sn != null ? `🌟 @${h.handle}: ${sn} ${sn === 1 ? "Stern" : "Sterne"} im Sternbild` : h ? `@${h.handle} auf WeSeeQ` : "WeSeeQ – Schreiben ohne Nummer, ohne E-Mail";
     const desc = h && sn != null ? `${sn} ${sn === 1 ? "Stern" : "Sterne"}, Stufe ${levelOf(sn)} – jeder Stern ist ein Kontakt, dem ich vertraue. Ich sehe dich. Nicht deine Daten.` : rv && rv.text ? rv.text.slice(0, 300) : h ? `${von ? "@" + von + " empfiehlt dir " + (h.name || "@" + h.handle) + ": " : h.name ? h.name + " lädt dich ein: " : ""}Anonym und privat schreiben – ohne Telefonnummer, ohne E-Mail.` : "Anonym und privat schreiben: nur ein Name, keine Telefonnummer, keine Werbung.";
     res.set({ "Content-Type": "text/html; charset=utf-8", "Cache-Control": "public, max-age=300" }).send(`<!doctype html><html lang="de"><head><meta charset="utf-8"><title>${esc(title)}</title>
 <meta name="viewport" content="width=device-width,initial-scale=1"><meta name="robots" content="noindex">
-<meta property="og:type" content="website"><meta property="og:site_name" content="EinStern"><meta property="og:url" content="${esc(self)}">
+<meta property="og:type" content="website"><meta property="og:site_name" content="WeSeeQ"><meta property="og:url" content="${esc(self)}">
 <meta property="og:title" content="${esc(title)}"><meta property="og:description" content="${esc(desc)}">
 <meta property="og:image" content="${esc(self + "/card.png" + q)}"><meta property="og:image:width" content="1200"><meta property="og:image:height" content="630">
 <meta name="twitter:card" content="summary_large_image"><meta name="twitter:title" content="${esc(title)}"><meta name="twitter:description" content="${esc(desc)}"><meta name="twitter:image" content="${esc(self + "/card.png" + q)}">
