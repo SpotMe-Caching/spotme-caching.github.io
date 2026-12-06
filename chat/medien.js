@@ -421,8 +421,8 @@ document.addEventListener('click', (e) => {
 // ══ Text Ende-zu-Ende (ab chat-v1.0.105) ══
 // Wire: '🔒E2|' + base64url(iv(12) ‖ AES-GCM(Text)), Schlüssel = ECDH→HKDF (Salz 'spotme-txt-v1'), AAD = 'Absender>Empfänger'.
 // Übergang: verschlüsselt wird, sobald der Kontakt "kann E2E" meldet (Server-Flag e2e). Danach nie wieder Klartext an ihn (meta.e2e).
-// E2E_ENFORCE = true schaltet den Klartext-Rückweg komplett ab (erst nach dem Rollout umlegen).
-const E2_MARK = '🔒E2|', E2_SALT = 'spotme-txt-v1', E2E_ENFORCE = false;
+// E2E_ENFORCE = true: Klartext-Rückweg ist aus (seit dem Rollout). Kontakte mit alter Version bekommen nichts, bis sie aktualisieren.
+const E2_MARK = '🔒E2|', E2_SALT = 'spotme-txt-v1', E2E_ENFORCE = true;
 const E2_CAPNO = new Map(), E2_FAIL = new Map();
 function e2b64(u8) { let s = ''; for (let i = 0; i < u8.length; i++) s += String.fromCharCode(u8[i]); return btoa(s).replace(/\+/g, '-').replace(/\//g, '_').replace(/=+$/, ''); }
 function e2unb64(t) { t = String(t).replace(/-/g, '+').replace(/_/g, '/'); while (t.length % 4) t += '='; const b = atob(t), a = new Uint8Array(b.length); for (let i = 0; i < b.length; i++) a[i] = b.charCodeAt(i); return a; }
