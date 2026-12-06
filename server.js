@@ -463,6 +463,7 @@ async function initDB() {
     await pool.query(`CREATE TABLE IF NOT EXISTS messenger_gone (code TEXT PRIMARY KEY, at BIGINT NOT NULL)`);
     // Messenger: Bilder über den Server. Der Server speichert nur verschlüsselte Blobs (Ende-zu-Ende, Schlüssel nur auf den Geräten).
     await pool.query(`CREATE TABLE IF NOT EXISTS messenger_pubkeys (code TEXT PRIMARY KEY, pub TEXT NOT NULL, at BIGINT NOT NULL)`);
+    await pool.query(`ALTER TABLE messenger_pubkeys ADD COLUMN IF NOT EXISTS e2e INTEGER NOT NULL DEFAULT 0`);
     await pool.query(`CREATE TABLE IF NOT EXISTS messenger_images (
       id TEXT PRIMARY KEY, sender TEXT NOT NULL, recipient TEXT NOT NULL, blob BYTEA NOT NULL, size INTEGER NOT NULL, created_at BIGINT NOT NULL)`);
     await pool.query(`CREATE INDEX IF NOT EXISTS messenger_images_rcpt ON messenger_images (recipient)`);
@@ -1529,8 +1530,8 @@ app.post("/api/messenger/pubkey", async (req, res) => {
     }
     const clean = JSON.stringify({ kty: "EC", crv: "P-256", x: j.x, y: j.y });
     await pool.query(
-      "INSERT INTO messenger_pubkeys (code, pub, at) VALUES ($1,$2,$3) ON CONFLICT (code) DO UPDATE SET pub=$2, at=$3",
-      [code, clean, Date.now()],
+      "INSERT INTO messenger_pubkeys (code, pub, at, e2e) VALUES ($1,$2,$3,$4) ON CONFLICT (code) DO UPDATE SET pub=$2, at=$3, e2e=$4",
+      [code, clean, Date.now(), Number(req.body && req.body.e2e) >= 1 ? 1 : 0],
     );
     res.json({ ok: true });
   } catch (e) { console.error("POST pubkey:", e.message); if (!res.headersSent) res.status(500).json({ error: "Datenbankfehler" }); }
@@ -1540,10 +1541,15 @@ app.get("/api/messenger/pubkey/:partner", async (req, res) => {
   try {
     const code = await msgrAuthHdr(req, res); if (!code) return;
     const partner = normCode(req.params.partner);
-    if (!isMsgCode(partner) || !(await msgrBothVerified(code, partner))) return res.status(403).json({ error: "Nur mit EinStern-Freunden" });
-    const r = await pool.query("SELECT pub FROM messenger_pubkeys WHERE code=$1", [partner]);
+    // Öffentliche Schlüssel sind öffentlich: für Text-Ende-zu-Ende braucht jeder Kontakt den Schlüssel, nicht nur Verifizierte.
+    if (!isMsgCode(partner)) return res.status(403).json({ error: "Nur für Messenger-Kontakte" });
+    const hit = (globalThis.__pkHits = globalThis.__pkHits || new Map()), now = Date.now(), h = hit.get(code) || { t: now, n: 0 };
+    if (now - h.t > 60000) { h.t = now; h.n = 0; } h.n++; hit.set(code, h);
+    if (h.n > 120) return res.status(429).json({ error: "Zu viele Anfragen" });
+    if (hit.size > 5000) for (const [k, v] of hit) if (now - v.t > 60000) hit.delete(k);
+    const r = await pool.query("SELECT pub, e2e FROM messenger_pubkeys WHERE code=$1", [partner]);
     if (!r.rows.length) return res.status(404).json({ error: "Kontakt hat noch keinen Schlüssel" });
-    res.json({ pub: r.rows[0].pub });
+    res.json({ pub: r.rows[0].pub, e2e: r.rows[0].e2e || 0 });
   } catch (e) { console.error("GET pubkey:", e.message); if (!res.headersSent) res.status(500).json({ error: "Datenbankfehler" }); }
 });
 // Easter-Egg-Rang melden: {n: 0..7, show: bool}. show=false löscht den Eintrag (Rang unsichtbar). Nur die Zahl, nichts weiter.
@@ -2293,7 +2299,9 @@ app.post("/api/offline-message", async (req, res) => {
     return res.status(400).json({ error: "Keine Nachricht an sich selbst" });
   }
 
-  const clean = sanitizeMessage(message);
+  // 🔒 Ende-zu-Ende-Text (nur Messenger): Server sieht nur Chiffrat, kann nichts bereinigen/kürzen → unverändert durchreichen
+  const isE2 = isMsgCode(sender_code) && typeof message === "string" && /^🔒E2\|[A-Za-z0-9_-]{20,2600}$/.test(message);
+  const clean = isE2 ? message : sanitizeMessage(message);
   if (!clean.length) {
     return res
       .status(400)
@@ -2511,7 +2519,9 @@ app.post("/api/message", async (req, res) => {
         sendPushToCode(
           recipient,
           "💬 Neue Nachricht",
-          clean.startsWith("🔏")
+          isE2
+            ? `${String(sender_name || sender_code).slice(0, 50)}: 🔒 Neue Nachricht`
+            : clean.startsWith("🔏")
             ? `${String(sender_name || sender_code).slice(0, 50)}: 🔏 Besiegelung`
             : clean.startsWith(MSGR_IMG_MARK)
               ? `${String(sender_name || sender_code).slice(0, 50)}: 📷 Bild`
@@ -2635,7 +2645,7 @@ app.get("/api/messenger/wait/:code", async (req, res) => {
       let nm = r.sender_code;
       try { nm = decrypt(r.sender_name); } catch {}
       return { id: r.id, from: r.sender_code, name: nm,
-        text: txt.startsWith("🔏") ? "🔏 Besiegelung" : txt.startsWith(MSGR_IMG_MARK) ? "📷 Bild" : txt.startsWith("🎤VOX|") ? "🎤 Sprachnachricht" : txt.startsWith("🥚|") ? "🥚 Dein Easter Egg Helfer" : stripQuote(txt).slice(0, 80), ctrl: txt.startsWith("🔏") };
+        text: txt.startsWith("🔒E2|") ? "🔒 Neue Nachricht" : txt.startsWith("🔏") ? "🔏 Besiegelung" : txt.startsWith(MSGR_IMG_MARK) ? "📷 Bild" : txt.startsWith("🎤VOX|") ? "🎤 Sprachnachricht" : txt.startsWith("🥚|") ? "🥚 Dein Easter Egg Helfer" : stripQuote(txt).slice(0, 80), ctrl: txt.startsWith("🔏") };
     });
   };
   try {

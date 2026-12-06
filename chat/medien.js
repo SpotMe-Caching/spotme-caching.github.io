@@ -81,11 +81,12 @@ async function publishPub(force) {
     const k = await myEcdh(), pub = JSON.stringify(k.pub), fp = CODE + '|' + pub;
     const lastPub = Number(lsGet('sm_chat_pubpub_ts') || 0);
     if (!force && PUB_DONE) return; // bei JEDEM App-Start neu melden (nicht nur 1×/Tag): heilt veraltete/verlorene Server-Einträge
-    const r = await tfetch(`${API}/messenger/pubkey`, { method: 'POST', headers: { 'Content-Type': 'application/json', ...imgHdr() }, body: JSON.stringify({ pub }) });
+    const r = await tfetch(`${API}/messenger/pubkey`, { method: 'POST', headers: { 'Content-Type': 'application/json', ...imgHdr() }, body: JSON.stringify({ pub, e2e: 1 }) });
     if (r.ok && CODE && lsGet('sm_chat_code') === CODE) { PUB_DONE = true; lsSet(PUBPUB_KEY, fp); lsSet('sm_chat_pubpub_ts', String(Date.now())); }
   } catch (e) {}
 }
-async function sharedKeyWith(partner, refetch) {
+const PARTNER_E2E = new Map();
+async function sharedKeyWith(partner, refetch, salt) {
   let pub = refetch ? null : PARTNER_KEYS.get(partner);
   if (!pub) {
     let r = await tfetch(`${API}/messenger/pubkey/${partner}`, { headers: imgHdr() });
@@ -93,14 +94,14 @@ async function sharedKeyWith(partner, refetch) {
     if (r.status === 404) throw new Error('nokey');
     if (r.status === 403) throw new Error('unverified');
     if (!r.ok) throw new Error('net');
-    pub = JSON.parse((await r.json()).pub); PARTNER_KEYS.set(partner, pub);
+    const j = await r.json(); pub = JSON.parse(j.pub); PARTNER_KEYS.set(partner, pub); PARTNER_E2E.set(partner, Number(j.e2e) >= 1); e2eTofu(partner, pub);
   }
   const me = await myEcdh();
   const pk = await crypto.subtle.importKey('jwk', pub, { name: 'ECDH', namedCurve: 'P-256' }, false, []);
   const bits = await crypto.subtle.deriveBits({ name: 'ECDH', public: pk }, me.priv, 256);
   const hk = await crypto.subtle.importKey('raw', bits, 'HKDF', false, ['deriveKey']);
   const te = new TextEncoder();
-  return crypto.subtle.deriveKey({ name: 'HKDF', hash: 'SHA-256', salt: te.encode('spotme-img-v1'), info: te.encode([CODE, partner].sort().join('|')) },
+  return crypto.subtle.deriveKey({ name: 'HKDF', hash: 'SHA-256', salt: te.encode(salt || 'spotme-img-v1'), info: te.encode([CODE, partner].sort().join('|')) },
     hk, { name: 'AES-GCM', length: 256 }, false, ['encrypt', 'decrypt']);
 }
 // Sicherheitsnummer: beide sehen dieselbe Zahl, wenn niemand Schlüssel getauscht hat → am Telefon/persönlich vergleichen
@@ -416,3 +417,58 @@ document.addEventListener('click', (e) => {
   document.getElementById('imgViewLayer').classList.remove('hidden');
 });
 
+
+// ══ Text Ende-zu-Ende (ab chat-v1.0.105) ══
+// Wire: '🔒E2|' + base64url(iv(12) ‖ AES-GCM(Text)), Schlüssel = ECDH→HKDF (Salz 'spotme-txt-v1'), AAD = 'Absender>Empfänger'.
+// Übergang: verschlüsselt wird, sobald der Kontakt "kann E2E" meldet (Server-Flag e2e). Danach nie wieder Klartext an ihn (meta.e2e).
+// E2E_ENFORCE = true schaltet den Klartext-Rückweg komplett ab (erst nach dem Rollout umlegen).
+const E2_MARK = '🔒E2|', E2_SALT = 'spotme-txt-v1', E2E_ENFORCE = false;
+const E2_CAPNO = new Map(), E2_FAIL = new Map();
+function e2b64(u8) { let s = ''; for (let i = 0; i < u8.length; i++) s += String.fromCharCode(u8[i]); return btoa(s).replace(/\+/g, '-').replace(/\//g, '_').replace(/=+$/, ''); }
+function e2unb64(t) { t = String(t).replace(/-/g, '+').replace(/_/g, '/'); while (t.length % 4) t += '='; const b = atob(t), a = new Uint8Array(b.length); for (let i = 0; i < b.length; i++) a[i] = b.charCodeAt(i); return a; }
+// gleiche Bereinigung wie früher der Server (Links/E-Mails raus, 280 Zeichen), damit sich für den Empfänger nichts ändert
+function e2eClean(text) {
+  const core = (t, max) => String(t).replace(/https?:\/\/\S+/gi, '[Link entfernt]').replace(/\S+@\S+\.\S+/gi, '[E-Mail entfernt]').slice(0, max).trim();
+  const q = String(text).match(/^↩ ([^\n]{0,100}?) ⟨([mo])⟩\n([\s\S]*)$/);
+  if (q) { const b = core(q[3], 280); return b ? '↩ ' + core(q[1], 80) + ' ⟨' + q[2] + '⟩\n' + b : ''; }
+  return String(text).startsWith('🔏') ? String(text).slice(0, 600) : core(text, 280);
+}
+// Schlüssel-Wechsel beim Kontakt (Vertrauen beim ersten Mal, Warnung bei Änderung)
+function e2eTofu(partner, pub) {
+  try {
+    const k = 'sm_chat_pkt_' + partner, cur = pub.x + '.' + pub.y, old = lsGet(k);
+    if (old && old !== cur) { setMeta(partner, { kchg: true }); toastMsg('⚠ Der Schlüssel von ' + ((getContacts()[partner]) || 'deinem Kontakt') + ' hat sich geändert (neues Gerät?). Bei Zweifel: Sicherheitsnummer vergleichen.'); }
+    lsSet(k, cur);
+  } catch (e) {}
+}
+async function e2eWrap(partner, text) {
+  if (!window.crypto || !crypto.subtle) { if (E2E_ENFORCE) throw new Error('e2e-needed'); return text; }
+  const mm = metaOf(partner);
+  let cap = mm.e2e === 1;
+  if (!cap && Date.now() - (E2_CAPNO.get(partner) || 0) > 600000) {
+    try { await sharedKeyWith(partner, true, E2_SALT); cap = PARTNER_E2E.get(partner) === true; }
+    catch (e) { if (e.message === 'net') throw e; }
+    if (!cap) E2_CAPNO.set(partner, Date.now());
+  }
+  if (!cap) { if (E2E_ENFORCE) throw new Error('e2e-needed'); return text; }
+  if (mm.e2e !== 1) setMeta(partner, { e2e: 1 });
+  const clean = e2eClean(text); if (!clean) return text;
+  const key = await sharedKeyWith(partner, false, E2_SALT);
+  const iv = crypto.getRandomValues(new Uint8Array(12)), te = new TextEncoder();
+  const ct = new Uint8Array(await crypto.subtle.encrypt({ name: 'AES-GCM', iv, additionalData: te.encode(CODE + '>' + partner) }, key, te.encode(clean)));
+  const out = new Uint8Array(12 + ct.length); out.set(iv); out.set(ct, 12);
+  return E2_MARK + e2b64(out);
+}
+async function e2eOpen(from, wire) {
+  let raw; try { raw = e2unb64(String(wire).slice(E2_MARK.length)); } catch (e) { return null; }
+  if (raw.length < 29) return null;
+  for (const refetch of [false, true]) {
+    try {
+      const key = await sharedKeyWith(from, refetch, E2_SALT);
+      const pt = await crypto.subtle.decrypt({ name: 'AES-GCM', iv: raw.slice(0, 12), additionalData: new TextEncoder().encode(from + '>' + CODE) }, key, raw.slice(12));
+      if (metaOf(from).e2e !== 1) setMeta(from, { e2e: 1 });
+      return new TextDecoder().decode(pt);
+    } catch (e) {}
+  }
+  return null;
+}

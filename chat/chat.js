@@ -453,9 +453,10 @@ function vpOf(code) { return metaOf(code).vp || null; }
 function verRid() { return Math.random().toString(36).slice(2, 8).padEnd(6, 'x'); }
 async function sendCtrl(partner, text) {
   try {
+    const wire = await e2eWrap(partner, text);
     const res = await tfetch(`${API}/message`, {
       method: 'POST', headers: { 'Content-Type': 'application/json' },
-      body: JSON.stringify({ recipient: partner, sender_code: CODE, sender_name: PROFILE?.name || CODE, message: text, spot_type: 'messenger_chat', token: TOKEN })
+      body: JSON.stringify({ recipient: partner, sender_code: CODE, sender_name: PROFILE?.name || CODE, message: wire, spot_type: 'messenger_chat', token: TOKEN })
     }, 15000);
     return res.ok;
   } catch (e) { return false; }
