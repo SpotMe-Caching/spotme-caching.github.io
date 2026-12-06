@@ -182,6 +182,7 @@ async function createProfile() {
     lsSet('sm_chat_profile', JSON.stringify(PROFILE));
     const hdMsg = await hdClaimAfterRegister(code, token);
     startApp();
+    setTimeout(() => { try { hubWizOffer(); } catch (e) {} }, 2500);
     if (hdMsg) setTimeout(() => { try { toastMsg(hdMsg); } catch (e) {} }, 600);
   } catch (e) {
     errEl.textContent = (e && e.name === 'AbortError') ? 'Keine Verbindung – bitte erneut versuchen' : (e.message || 'Anlegen fehlgeschlagen');
