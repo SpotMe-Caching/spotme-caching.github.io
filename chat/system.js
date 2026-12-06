@@ -185,8 +185,8 @@ function updateP2PUI(active, message) {
   if (!indicator) return;
 
   if (active) {
-    indicator.className = 'p2p-indicator p2p-active';
-    statusText.textContent = message || 'P2P Aktiv';
+    indicator.className = 'p2p-indicator p2p-active e2e-ok';
+    statusText.textContent = '🔑🔒 Direkt verschlüsselt (P2P)';
     banner.className = 'p2p-banner p2p';
     if (bannerIcon) bannerIcon.textContent = '🔒';
     bannerText.textContent = (message && message !== 'P2P Aktiv')
@@ -194,11 +194,12 @@ function updateP2PUI(active, message) {
       : 'Direct P2P Connection - Deine Nachrichten sind privat!';
     isP2PConnected = true;
   } else {
-    indicator.className = 'p2p-indicator p2p-inactive';
-    statusText.textContent = message || 'Server-Modus';
+    const st = (typeof e2eState === 'function') ? e2eState(PARTNER_CODE) : 'unknown';
+    indicator.className = 'p2p-indicator p2p-inactive' + (st === 'on' ? ' e2e-ok' : '');
+    statusText.textContent = st === 'on' ? '🔑🔒 Ende-zu-Ende gesichert' : st === 'off' ? '🔓 Kontakt noch ohne Verschlüsselung' : '🔑 Schlüssel wird geprüft …';
     banner.className = 'p2p-banner server';
-    if (bannerIcon) bannerIcon.textContent = '☁️';
-    bannerText.innerHTML = 'Server-Relay - Nachrichten werden temporär gespeichert';
+    if (bannerIcon) bannerIcon.textContent = st === 'on' ? '🔒' : '☁️';
+    bannerText.innerHTML = st === 'on' ? 'Ende-zu-Ende verschlüsselt – der Server sieht nur Chiffrat' : 'Server-Relay - Nachrichten werden temporär gespeichert';
     isP2PConnected = false;
   }
 }

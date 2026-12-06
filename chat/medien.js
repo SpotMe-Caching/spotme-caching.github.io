@@ -472,3 +472,19 @@ async function e2eOpen(from, wire) {
   }
   return null;
 }
+
+// Anzeige im Chat-Kopf: 'on' = Ende-zu-Ende aktiv, 'off' = Kontakt kann es (noch) nicht, 'unknown' = noch nicht geprüft
+function e2eState(partner) {
+  if (!partner) return 'unknown';
+  if (metaOf(partner).e2e === 1) return 'on';
+  return PARTNER_E2E.has(partner) ? (PARTNER_E2E.get(partner) ? 'on' : 'off') : 'unknown';
+}
+async function e2eProbe(partner) {
+  try {
+    if (metaOf(partner).e2e !== 1 && Date.now() - (E2_CAPNO.get(partner) || 0) > 600000) {
+      try { await sharedKeyWith(partner, true, E2_SALT); } catch (e) { if (e.message === 'nokey' || e.message === 'unverified') PARTNER_E2E.set(partner, false); }
+      if (PARTNER_E2E.get(partner) === true) setMeta(partner, { e2e: 1 }); else if (PARTNER_E2E.has(partner)) E2_CAPNO.set(partner, Date.now());
+    }
+  } catch (e) {}
+  if (partner === PARTNER_CODE && typeof updateP2PUI === 'function') updateP2PUI(typeof isP2PConnected !== 'undefined' && isP2PConnected, '');
+}

@@ -45,6 +45,8 @@ async function openChat(room, partnerCode, partnerName) {
   refreshPartnerHandle(partnerCode); loadPartnerSeen(partnerCode);
   setHeaderAv(partnerCode, partnerName);
   updateP2PUI(canSendImage(), canSendImage() ? 'P2P Aktiv' : 'Server-Modus');
+  { const hi = document.querySelector('.header-info'); if (hi) hi.classList.remove('ids'); }
+  e2eProbe(partnerCode);
   applyChatState();
   updateHeaderVer();
   renderVerCard(); REC_PICK = false; renderRecCard(); if (typeof renderGiftCard === 'function') renderGiftCard();
