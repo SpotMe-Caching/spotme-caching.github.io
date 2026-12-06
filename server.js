@@ -1193,6 +1193,14 @@ function msgrIsActiveWith(code, partner) {
   return a.partner === partner;
 }
 setInterval(() => { const n = Date.now(); for (const [k, v] of msgrActive) if (n - v.ts > MSGR_ACTIVE_TTL) msgrActive.delete(k); }, 60000).unref();
+// Datenschutz: zugestellte (bestätigte) Messenger-Nachrichten nach 1 Stunde vom Server löschen – nicht erst nach 7 Tagen.
+// (1 h Puffer für Wiederholungen mit client_id; nicht abgeholte bleiben höchstens 7 Tage.)
+setInterval(async () => {
+  try {
+    const r = await pool.query("DELETE FROM offline_messages WHERE spot_type='messenger_chat' AND read = TRUE AND created_at < NOW() - INTERVAL '1 hour'");
+    if (r.rowCount > 0) console.log(`🧹 ${r.rowCount} zugestellte Messenger-Nachrichten gelöscht`);
+  } catch (e) { console.error("Cleanup zugestellte Messenger-Nachrichten:", e.message); }
+}, 10 * 60 * 1000).unref();
 const MSGR_CLOSED_MARK = "__SM_CLOSED__"; // Hinweis-Nachricht an den Partner beim Beenden
 
 // Prüft/zählt eine Nachricht von sender an recipient. Rückgabe:
