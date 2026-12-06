@@ -24,11 +24,11 @@
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover, interactive-widget=resizes-content">
 <meta name="referrer" content="no-referrer">
-  <title>EinStern</title>
-  <meta name="description" content="Der EinStern: anonym und privat schreiben. Nur ein Name, keine Telefonnummer, keine E-Mail, keine Werbung. Als Link aufs Handy – ohne App-Store.">
+  <title>WeSeeQ</title>
+  <meta name="description" content="WeSeeQ: anonym und privat schreiben. Nur ein Name, keine Telefonnummer, keine E-Mail, keine Werbung. Als Link aufs Handy – ohne App-Store.">
   <meta property="og:type" content="website">
   <meta property="og:url" content="https://spotme-caching.github.io/chat/">
-  <meta property="og:title" content="EinStern – Schreiben ohne Nummer, ohne E-Mail">
+  <meta property="og:title" content="WeSeeQ – Schreiben ohne Nummer, ohne E-Mail">
   <meta property="og:description" content="Anonym und privat schreiben: nur ein Name, keine Telefonnummer, keine Werbung. Als Link aufs Handy – ohne App-Store.">
   <meta property="og:image" content="https://spotme-caching.github.io/chat/icons/spot_512.png">
   <meta name="twitter:card" content="summary">
@@ -189,7 +189,7 @@
 
   <div id="settingsLayer" class="hidden overlay hub-layer">
     <div class="hub-wrap">
-      <div class="hub-top"><span class="hub-logo"><i></i>EIN<b>STERN</b></span><button class="hub-x" onclick="hideSettings()" aria-label="Schließen">✕</button></div>
+      <div class="hub-top"><span class="hub-logo"><i></i>WESEE<b>Q</b></span><button class="hub-x" onclick="hideSettings()" aria-label="Schließen">✕</button></div>
       <div class="hub-tabs" id="hubTabs">
         <button data-tab="ich" class="on" onclick="hubTab('ich')">👤 Ich</button>
         <button data-tab="look" onclick="hubTab('look')">🗯️ Aussehen</button>
@@ -198,12 +198,12 @@
       </div>
       <div class="hub-body">
         <section data-pane="ich">
-          <h2><img id="hubLogo" src="icons/spot_192.png" alt="EinStern" style="width:30px;height:30px;border-radius:8px;vertical-align:middle;margin-right:.45rem">Mein Messenger</h2>
+          <h2><img id="hubLogo" src="icons/spot_192.png" alt="WeSeeQ" style="width:30px;height:30px;border-radius:8px;vertical-align:middle;margin-right:.45rem">Mein Messenger</h2>
           <p class="hub-sub">Alles an einem Ort – dein Profil, dein Look, deine Sicherheit.</p>
           <button class="link-btn hub-full" id="hwzBtn" data-neu="rundgang" onclick="hubWiz()">🧭 Hub-Rundgang – was möchtest du einstellen?</button>
           <div class="hub-tiles">
             <div class="hub-tile"><b id="tChats">0</b><span>💬 Chats</span></div>
-            <div class="hub-tile"><b id="tVer">0</b><span>✦ EinStern-Freunde</span></div>
+            <div class="hub-tile"><b id="tVer">0</b><span>✦ Sternfreunde</span></div>
             <div class="hub-tile"><b id="tHd">–</b><span>@ Handle</span></div>
             <div class="hub-tile"><b id="tBk">–</b><span>💾 Sicherung</span></div>
           </div>
@@ -220,10 +220,10 @@
           <button class="link-btn hub-full" id="hdShare" style="display:none;" onclick="shareHandle()">🔗 Kurzlink teilen</button>
           <button class="link-btn hub-full" id="hdFree" style="display:none;" onclick="releaseHandle()">Handle freigeben</button>
           <div class="hub-h">Empfehlungen</div>
-          <label class="comic-row"><input type="checkbox" id="recToggle" onchange="setRec(this.checked)"> 🤝 Meine EinStern-Freunde dürfen mich weiterempfehlen</label>
-          <p class="hub-note">Nur Kontakte mit goldenem ✦, und nur an deren eigene EinStern-Freunde. Wer eine Empfehlung bekommt, schickt dir nur eine normale Anfrage – du entscheidest. Jederzeit abschaltbar.</p>
+          <label class="comic-row"><input type="checkbox" id="recToggle" onchange="setRec(this.checked)"> 🤝 Meine Sternfreunde dürfen mich weiterempfehlen</label>
+          <p class="hub-note">Nur Kontakte mit goldenem ✦, und nur an deren eigene Sternfreunde. Wer eine Empfehlung bekommt, schickt dir nur eine normale Anfrage – du entscheidest. Jederzeit abschaltbar.</p>
           <label class="comic-row"><input type="checkbox" id="pubToggle" onchange="setPub(this.checked)"> 🔗 Öffentlich per Link empfehlbar</label>
-          <p class="hub-note" id="pubNote">Meine EinStern-Freunde dürfen mich dann <b>öffentlich</b> empfehlen, z. B. auf Bluesky. In der Link-Vorschau stehen dein @Handle, dein Name und dein Empfehlungstext – für jeden sichtbar, der den Link sieht. Es bleibt immer nur eine Anfrage: Du entscheidest. Jederzeit abschaltbar, dann sind alle bisherigen Links wirkungslos. Braucht einen @Handle.</p>
+          <p class="hub-note" id="pubNote">Meine Sternfreunde dürfen mich dann <b>öffentlich</b> empfehlen, z. B. auf Bluesky. In der Link-Vorschau stehen dein @Handle, dein Name und dein Empfehlungstext – für jeden sichtbar, der den Link sieht. Es bleibt immer nur eine Anfrage: Du entscheidest. Jederzeit abschaltbar, dann sind alle bisherigen Links wirkungslos. Braucht einen @Handle.</p>
           <div id="pubBox" style="display:none">
             <textarea id="pubText" maxlength="300" rows="3" placeholder="Empfehlungstext (optional, max. 300 Zeichen) – z. B. „Fotograf für Shootings an der Costa Brava“" style="width:100%;box-sizing:border-box" oninput="document.getElementById('pubCnt').textContent=this.value.length+' / 300'"></textarea>
             <p class="hub-note"><span id="pubCnt">0 / 300</span> · Mit Text: wird beim Teilen als fertiger Post vorgeschlagen. Ohne Text: der Empfehlende schreibt seinen eigenen Text dazu.</p>
@@ -265,7 +265,7 @@
           <h2>🔒 Sicherheit &amp; Daten</h2>
           <p class="hub-sub">Deine Chats liegen auf deinem Gerät. Sicherung = deine Versicherung.</p>
           <div class="hub-h">Links im Chat</div>
-          <p class="hub-note">🔗 Links in Nachrichten bleiben reiner Text: Sie sind nicht antippbar, es gibt keine Link-Vorschau, und EinStern lädt nie etwas von einem Link. So erfährt niemand über einen Link, dass oder wann du eine Nachricht gelesen hast. Kopierst du einen Link selbst in den Browser, ist das deine bewusste Entscheidung.</p>
+          <p class="hub-note">🔗 Links in Nachrichten bleiben reiner Text: Sie sind nicht antippbar, es gibt keine Link-Vorschau, und WeSeeQ lädt nie etwas von einem Link. So erfährt niemand über einen Link, dass oder wann du eine Nachricht gelesen hast. Kopierst du einen Link selbst in den Browser, ist das deine bewusste Entscheidung.</p>
           <div class="hub-h">Sicherung (Chats + Zugang) – für Gerätewechsel</div>
           <p id="bkLast" class="hub-note"></p>
           <div class="copy-row">

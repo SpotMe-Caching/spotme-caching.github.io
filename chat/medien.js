@@ -1,4 +1,4 @@
-// ── BILDER (über den Server, Ende-zu-Ende verschlüsselt, nur an EinStern-Freunde) ──
+// ── BILDER (über den Server, Ende-zu-Ende verschlüsselt, nur an Sternfreunde) ──
 const IMG_DB = 'SpotChatImg';
 function imgDb() {
   return new Promise((res, rej) => {
@@ -36,7 +36,7 @@ async function imgDeleteRoom(room) {
 }
 function imgDeleteAll() { try { indexedDB.deleteDatabase(IMG_DB); } catch (e) {} }
 
-// Bilder gehen über den Server, Ende-zu-Ende verschlüsselt – nur an EinStern-Freunde, auch wenn diese offline sind
+// Bilder gehen über den Server, Ende-zu-Ende verschlüsselt – nur an Sternfreunde, auch wenn diese offline sind
 function canSendImage() {
   const m = metaOf(PARTNER_CODE);
   return !!(PARTNER_CODE && !isDead(m) && !m.req && m.heard && m.ver);
@@ -49,7 +49,7 @@ function refreshImageState() {
   btn.classList.toggle('on', on);
   const mic = document.getElementById('micBtn'); if (mic) mic.classList.toggle('on', on);
   hint.className = 'img-hint ' + (on ? 'on' : 'off');
-  if (on) { hint.textContent = '📷 Bilder an deinen EinStern-Freund – verschlüsselt, auch wenn er offline ist'; return; }
+  if (on) { hint.textContent = '📷 Bilder an deinen Sternfreund – verschlüsselt, auch wenn er offline ist'; return; }
   hint.textContent = mm.gone ? '📷 Konto gelöscht'
     : mm.paused ? '📷 Chat pausiert'
     : (mm.req || !mm.heard) ? '📷 Bilder gehen erst, nachdem dein Kontakt geantwortet hat'
@@ -196,7 +196,7 @@ function closeImgPreview() { PICKED_IMG = null; document.getElementById('imgPrev
 
 const IMG_ERR = {
   nokey: 'Dein Kontakt muss den Messenger einmal öffnen (neue Version), dann geht es.',
-  unverified: 'Bilder gehen nur an EinStern-Freunde.',
+  unverified: 'Bilder gehen nur an Sternfreunde.',
   size: 'Das Bild ist zu groß.',
   daily: 'Heute hast du schon viele Bilder gesendet – bitte später wieder.',
   pending: 'Dein Kontakt hat noch zu viele ungeöffnete Bilder. Bitte später erneut.',
@@ -238,7 +238,7 @@ async function sendPickedImage() {
   }
 }
 
-// ── SPRACHNACHRICHTEN (🎤): Aufnahme per Tipp, ≤60 s, über dieselbe verschlüsselte Server-Route wie Bilder, nur an EinStern-Freunde ──
+// ── SPRACHNACHRICHTEN (🎤): Aufnahme per Tipp, ≤60 s, über dieselbe verschlüsselte Server-Route wie Bilder, nur an Sternfreunde ──
 const VOX_MARK = '🎤VOX|', VOX_MAX_S = 60;
 const VOX_TYPES = [['audio/mp4;codecs=mp4a.40.2', 1], ['audio/mp4', 1], ['audio/webm;codecs=opus', 2], ['audio/webm', 2], ['audio/ogg;codecs=opus', 3]];
 const VOX_MIME = { 1: 'audio/mp4', 2: 'audio/webm', 3: 'audio/ogg' };
@@ -252,7 +252,7 @@ const voxFmt = (sec) => { sec = Math.max(0, Math.round(sec || 0)); return Math.f
 function voxPick() { if (!window.MediaRecorder) return null; for (const [m, t] of VOX_TYPES) { try { if (MediaRecorder.isTypeSupported(m)) return { mime: m, type: t }; } catch (e) {} } return null; }
 async function voxStart() {
   if (VOX.rec || VOX.busy) return;
-  if (!canSendImage()) { toastMsg('🎤 Sprachnachrichten gehen nur an EinStern-Freunde (🔏 oben im Chat)'); return; }
+  if (!canSendImage()) { toastMsg('🎤 Sprachnachrichten gehen nur an Sternfreunde (🔏 oben im Chat)'); return; }
   const pick = voxPick(); if (!pick || !navigator.mediaDevices) { toastMsg('🎤 Dieses Gerät kann keine Sprachnachrichten aufnehmen'); return; }
   VOX.busy = true;
   try {

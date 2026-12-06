@@ -149,7 +149,7 @@ function dragonFire(noLogo) {
     if (n >= 7) { n = 0; dragonFire(); }
   });
 })();
-// ── Easter Egg 🌟 Sternbild: Doppeltipp auf die Kachel „✦ EinStern-Freunde“ im Hub → jeder besiegelte Kontakt ist ein Stern ──
+// ── Easter Egg 🌟 Sternbild: Doppeltipp auf die Kachel „✦ Sternfreunde“ im Hub → jeder besiegelte Kontakt ist ein Stern ──
 const STAR_LEVELS = [[0, '🌑 Noch dunkel', 'Besiegle Kontakte (goldenes ✦) – jeder wird ein Stern.'], [1, '✨ Funke', ''], [3, '⭐ Sternbild', ''], [6, '🌟 Konstellation', ''], [10, '🌌 Galaxie', ''], [25, '🌀 Spiralgalaxie', ''], [50, '✨ Galaxienhaufen', ''], [100, '🪐 Universum', '']];
 function starLevel(n) { let l = STAR_LEVELS[0]; STAR_LEVELS.forEach(x => { if (n >= x[0]) l = x; }); return l; }
 function starPos(code) { let h = 2166136261; for (const ch of code) { h ^= ch.charCodeAt(0); h = Math.imul(h, 16777619) >>> 0; } return [12 + (h % 77), 18 + (((h >>> 8) % 61))]; }
@@ -162,14 +162,14 @@ function starMap() {
   for (let i = 1; i < pts.length; i++) svg += `<line x1="${pts[i-1][0]}" y1="${pts[i-1][1]}" x2="${pts[i][0]}" y2="${pts[i][1]}" class="sg-line"/>`;
   const stars = codes.map((c, i) => `<div class="sg-star" style="left:${pts[i][0]}%;top:${pts[i][1]}%;--i:${i}">⭐<span>${escapeHtml(String(ct[c]))}</span></div>`).join('');
   const el = document.createElement('div'); el.className = 'sg-ov'; el.id = 'starOv';
-  el.innerHTML = `<svg viewBox="0 0 100 100" preserveAspectRatio="none" aria-hidden="true">${svg}</svg>${stars}<div class="sg-title"><b>${lv[1]}</b><div>${codes.length} EinStern-Freund${codes.length === 1 ? '' : 'e'}</div>${lv[2] ? `<small>${lv[2]}</small>` : ''}<button class="sg-share" id="sgShare">🔗 Sternbild teilen</button><small>Tippen zum Schließen</small></div>`;
+  el.innerHTML = `<svg viewBox="0 0 100 100" preserveAspectRatio="none" aria-hidden="true">${svg}</svg>${stars}<div class="sg-title"><b>${lv[1]}</b><div>${codes.length} Sternfreund${codes.length === 1 ? '' : 'e'}</div>${lv[2] ? `<small>${lv[2]}</small>` : ''}<button class="sg-share" id="sgShare">🔗 Sternbild teilen</button><small>Tippen zum Schließen</small></div>`;
   el.addEventListener('click', () => el.remove());
   el.querySelector('#sgShare').addEventListener('click', (ev) => { ev.stopPropagation(); shareStars(codes.length); });
   document.body.appendChild(el);
 }
 async function shareStars(n) {
   await ensureHD();
-  if (!HD || !HD.handle) { toastMsg('Zum Teilen brauchst du einen @Handle (Hub → Ich, ab ' + ((HD && HD.min) || 3) + ' EinStern-Freunde).'); return; }
+  if (!HD || !HD.handle) { toastMsg('Zum Teilen brauchst du einen @Handle (Hub → Ich, ab ' + ((HD && HD.min) || 3) + ' Sternfreunde).'); return; }
   const url = `${API.replace(/\/api\/?$/, '')}/s/${HD.handle}?stern=${n}`;
   const text = n ? `Mein Sternbild im Spot-Chat: ${n} ${n === 1 ? 'Stern' : 'Sterne'} ⭐ – schreib mir: @${HD.handle}` : `Mein Sternbild im Spot-Chat beginnt gerade – schreib mir: @${HD.handle}`;
   await shareOut({ title: 'Mein Sternbild', text, url });
@@ -426,7 +426,7 @@ function renderVerCard() {
     else if (vp.st === 'judge') html = `<b>🔏 ${nm} antwortet</b><p>Deine Frage: <i>„${escapeHtml(vp.q)}“</i><br>Antwort: <i>„${escapeHtml(vp.a || '')}“</i></p><p>Ist das die richtige Antwort?</p><div class="vc-btns"><button onclick="verJudge(true)">✦ Stimmt</button><button class="vc-no" onclick="verJudge(false)">✖ Stimmt nicht</button><button class="vc-ghost" onclick="verCancel()">Abbrechen</button></div>`;
   } else if (m.ver) {
     if (!VC_OPEN) { el.className = 'ver-card hidden'; return; }
-    html = `<b>✦ EinStern-Freund</b><p>Du und ${nm} habt euch gegenseitig bestätigt. Das goldene ✦ bleibt am Namen.</p><p id="vcSafe" class="vc-wait">🔐 …</p><div class="vc-btns"><button onclick="recPick()">🤝 Kontakt empfehlen</button>${m.h ? `<button onclick="recLink()">🔗 Per Link empfehlen</button>` : ''}<button class="vc-ghost" onclick="keyResync()">🔑 Schlüssel abgleichen</button><button class="vc-ghost" onclick="verUnverify()">Besiegelung aufheben</button><button class="vc-ghost" onclick="toggleVerCard()">Schließen</button></div>`;
+    html = `<b>✦ Sternfreund</b><p>Du und ${nm} habt euch gegenseitig bestätigt. Das goldene ✦ bleibt am Namen.</p><p id="vcSafe" class="vc-wait">🔐 …</p><div class="vc-btns"><button onclick="recPick()">🤝 Kontakt empfehlen</button>${m.h ? `<button onclick="recLink()">🔗 Per Link empfehlen</button>` : ''}<button class="vc-ghost" onclick="keyResync()">🔑 Schlüssel abgleichen</button><button class="vc-ghost" onclick="verUnverify()">Besiegelung aufheben</button><button class="vc-ghost" onclick="toggleVerCard()">Schließen</button></div>`;
   } else {
     const note = { no: 'Die Antwort wurde nicht bestätigt – keine Besiegelung.', x: 'Die Besiegelung wurde abgebrochen.', un: 'Die Besiegelung wurde aufgehoben.' }[m.vnote || ''];
     if (!VC_OPEN && !note) { el.className = 'ver-card hidden'; return; }

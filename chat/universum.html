@@ -4,7 +4,7 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <meta name="referrer" content="no-referrer">
-<title>Dein Universum – EinStern</title>
+<title>Dein Universum – WeSeeQ</title>
 <meta name="description" content="Testseite: Dein Universum als Startseite – Kontakte als Sterne, Nachrichten als Umschläge.">
 <meta name="theme-color" content="#04060f">
 <meta name="robots" content="noindex">
@@ -211,7 +211,7 @@ details.lst summary{cursor:pointer;font-weight:600}
   <h4>🎵 Die 12 Töne</h4>
   <p>Sie zeigen, wie <b>tief</b> deine Beziehungen insgesamt sind. Enge Freunde zählen viel, Bekannte wenig – Masse bringt kaum etwas. Ein neuer Ton kommt sofort. Er geht erst wieder, wenn dein Wert 14 Tage klar darunter bleibt, dann höchstens einer pro 14 Tage. <b>Ab Ton 12 bleibt er für immer.</b> Mit den Tönen öffnen sich nach und nach die Songs des Albums.</p>
   <h4>✦ Sternstufen</h4>
-  <p>Eine reine <b>Zahl</b>: Wie viele EinStern-Freunde du hast (gegenseitig besiegelt). Daraus entsteht das Sternbild zum Teilen – ohne Namen, ohne Chats.</p>
+  <p>Eine reine <b>Zahl</b>: Wie viele Sternfreunde du hast (gegenseitig besiegelt). Daraus entsteht das Sternbild zum Teilen – ohne Namen, ohne Chats.</p>
   <p class="fine">Ringe und Töne rechnet nur dein Gerät. Niemand sieht sie. Es gibt nichts zu gewinnen – nur deinen Himmel.</p>
 </div>
 <p class="fine hint" style="text-align:center;margin-top:.4rem">Zieh den Himmel · zwei Finger zoomen · tippe einen Stern an</p>
@@ -253,7 +253,7 @@ details.lst summary{cursor:pointer;font-weight:600}
   <div class="fine">Als Link-Vorschau mit Sternbild-Bild – wie bei den Sternstufen.</div>
 </div>
 
-<h2 id="logo">🎨 Logo „EinStern“ im Test</h2>
+<h2 id="logo">🎨 Logo „WeSeeQ“ im Test</h2>
 <p class="fine">Entwurf aus deinem Bild (JPEG, daher leicht weich). Nur zum Anschauen – die App-Icons bleiben unverändert.</p>
 <div class="card">
   <b>App-Icon</b> <span class="fine">· rund (Android) und abgerundet (iPhone) in 4 Größen</span>
@@ -261,7 +261,7 @@ details.lst summary{cursor:pointer;font-weight:600}
 </div>
 <div class="card">
   <b>Link-Vorschau</b> <span class="fine">· so sieht der Post auf Bluesky aus</span>
-  <div class="lp"><div class="lpimg"><img src="wesee/full.jpg" alt="EinStern"></div><div class="lpt"><small>spotme-chat-obom.onrender.com</small><b id="lpt">im EinStern-Universum</b><span>Ich sehe dich. Nicht deine Daten.</span></div></div>
+  <div class="lp"><div class="lpimg"><img src="wesee/full.jpg" alt="WeSeeQ"></div><div class="lpt"><small>spotme-chat-obom.onrender.com</small><b id="lpt">im WeSeeQ-Universum</b><span>Ich sehe dich. Nicht deine Daten.</span></div></div>
 </div>
 <div class="card">
   <b>Splash</b> <span class="fine">· beim Start (tippen zum Wiederholen)</span>
@@ -429,7 +429,7 @@ details.lst summary{cursor:pointer;font-weight:600}
     var c=SC[cur].c,x=c[sel];
     if(!x){$('info').innerHTML='';if(LIVE&&document.documentElement.getAttribute('data-sheet')==='info'&&typeof sheet==='function')sheet('');return}
     var cl=closeness(x),pct=Math.round(cl*100);
-    var tags=(x.u?'<span class="tag n">'+x.u+' neu</span>':'')+(x.req?'<span class="tag n">Anfrage</span>':'')+(x.v?'<span class="tag v">✦ EinStern-Freund</span>':'')+(surprise(x)?'<span class="tag s">✉️ Überraschung</span>':'');
+    var tags=(x.u?'<span class="tag n">'+x.u+' neu</span>':'')+(x.req?'<span class="tag n">Anfrage</span>':'')+(x.v?'<span class="tag v">✦ Sternfreund</span>':'')+(surprise(x)?'<span class="tag s">✉️ Überraschung</span>':'');
     $('info').innerHTML='<div class="card"><h4>'+esc(x.n)+'</h4><div style="margin:.2rem 0">'+tags+'</div>'+
       (x.req?'<p class="fine" style="margin-top:.4rem">Unbekanntes Profil, das dich anschreibt. Gut sichtbar, nie versteckt: du entscheidest – Antworten nimmt an, Ablehnen beendet.</p>':
       '<div class="bar"><i style="width:'+pct+'%"></i></div><div class="fine">'+EinNahe.name(x)+' · Nähe '+pct+' %</div>'+
@@ -460,7 +460,7 @@ details.lst summary{cursor:pointer;font-weight:600}
     for(var i=0;i<46;i++){var a=r()*Math.PI*2,d=90+r()*170,e=document.createElement('i');e.className='st';e.style.cssText='--dx:'+(Math.cos(a)*d).toFixed(0)+'px;--dy:'+(Math.sin(a)*d*.8).toFixed(0)+'px;--dl:'+(r()*.9).toFixed(2)+'s';sp.insertBefore(e,sp.firstChild)}
     function replay(){var c=sp.cloneNode(true);sp.parentNode.replaceChild(c,sp);sp=c;c.onclick=replay}
     sp.onclick=replay})();
-  $('lpt').textContent='@'+me+' im EinStern-Universum';
+  $('lpt').textContent='@'+me+' im WeSeeQ-Universum';
   // ── Raum: frei bewegen ──
   function vw(){return W/V.z}function vh(){return H/V.z}
   function clampV(){V.z=Math.max(.5,Math.min(2.2,V.z));V.x=Math.max(0,Math.min(WW-vw(),V.x));V.y=Math.max(0,Math.min(WH-vh(),V.y))}
@@ -544,7 +544,7 @@ details.lst summary{cursor:pointer;font-weight:600}
       var ic=el.firstChild;if(SC[cur].c[i].req)ic.style.transform='rotate('+(Math.atan2(dy*(H/W),dx)*180/Math.PI).toFixed(0)+'deg)'}}
   $('edges').addEventListener('click',function(e){var b=e.target.closest('[data-e]');if(b)selectStar(+b.getAttribute('data-e'))});
   function listBuild(c){
-    $('lstBody').innerHTML=c.length?c.map(function(x,i){return '<button type="button" data-l="'+i+'"><span>'+esc(x.n)+'</span><span class="fine">'+(x.u?'<b style="color:#ff8a8a">'+x.u+' neu</b> ':'')+(x.req?'Anfrage':x.v?'✦ EinStern-Freund':'')+(surprise(x)?' ✉️':'')+'</span></button>'}).join(''):'<p class="fine">Noch keine Sterne.</p>'}
+    $('lstBody').innerHTML=c.length?c.map(function(x,i){return '<button type="button" data-l="'+i+'"><span>'+esc(x.n)+'</span><span class="fine">'+(x.u?'<b style="color:#ff8a8a">'+x.u+' neu</b> ':'')+(x.req?'Anfrage':x.v?'✦ Sternfreund':'')+(surprise(x)?' ✉️':'')+'</span></button>'}).join(''):'<p class="fine">Noch keine Sterne.</p>'}
   $('lstBody').addEventListener('click',function(e){var b=e.target.closest('[data-l]');if(!b)return;selectStar(+b.getAttribute('data-l'));$('sky').scrollIntoView({behavior:rmo()?'auto':'smooth',block:'nearest'})});
   $('info').addEventListener('click',function(ev){if(ev.target.id!=='openChat')return;var x=SC[cur].c[sel];if(!x)return;if(LIVE&&x.code){SM.chat(x.code,x.n);return}var u='fokus.html?c='+encodeURIComponent(x.n)+'&from=universum';if(rmo()){location.href=u;return}document.body.classList.add('leave');setTimeout(function(){location.href=u},480)});
   // Sende-Effekt

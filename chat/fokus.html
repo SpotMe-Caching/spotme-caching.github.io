@@ -4,7 +4,7 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <meta name="referrer" content="no-referrer">
-<title>Fokus-Chat – EinStern</title>
+<title>Fokus-Chat – WeSeeQ</title>
 <meta name="description" content="Testseite: Die neue Nachricht im Fokus, ältere laufen nach hinten.">
 <meta name="theme-color" content="#04060f">
 <meta name="robots" content="noindex">
@@ -139,7 +139,7 @@ input[type=range]{width:100%;accent-color:var(--cy)}
     <button type="button" role="menuitem" data-act="intro"><i>🎞</i>Intro ansehen</button>
   </div>
   <div class="sheet" id="sheet" role="dialog" aria-label="Kontaktkarte" aria-hidden="true">
-    <div class="top"><span class="av" id="sAv">G</span><div><b id="sName" style="font-size:1.1rem">Gesa</b><div class="fine">✦ EinStern-Freund · P2P aktiv</div></div></div>
+    <div class="top"><span class="av" id="sAv">G</span><div><b id="sName" style="font-size:1.1rem">Gesa</b><div class="fine">✦ Sternfreund · P2P aktiv</div></div></div>
     <div class="fine">Nähe 95 %</div><div class="bar"><i style="width:95%"></i></div>
     <code>Sicherheitsnummer (Beispiel): 48271 90356 11742 83019</code>
     <div class="row2"><button class="p" type="button" id="sStar">✦ Im Sternbild zeigen</button><button type="button" id="sClose">Schließen</button></div>
@@ -353,7 +353,7 @@ input[type=range]{width:100%;accent-color:var(--cy)}
     $('hId').querySelector('small').textContent='Live';
     SM.contacts().then(function(L){var c=L.filter(function(x){return x.code===HC})[0]||{};
       $('hId').querySelector('b span[style]').style.display=c.v?'':'none';
-      $('sheet').querySelector('.top .fine').textContent=(c.v?'✦ EinStern-Freund · ':'')+'Kontakt seit '+(c.d||0)+' Tagen';
+      $('sheet').querySelector('.top .fine').textContent=(c.v?'✦ Sternfreund · ':'')+'Kontakt seit '+(c.d||0)+' Tagen';
       $('sheet').querySelector('.fine + .bar,.bar').style.display='none';var nf=$('sheet').querySelectorAll('.fine');if(nf[1])nf[1].style.display='none';
       var cd=$('sheet').querySelector('code');if(cd){var b=document.createElement('button');b.type='button';b.textContent='🔏 Im Chat besiegeln';b.onclick=function(){SM.showReal()};cd.parentNode.replaceChild(b,cd)}});
     liveSync(true);setInterval(liveSync,1000)}

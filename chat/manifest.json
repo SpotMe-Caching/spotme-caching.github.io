@@ -1,7 +1,7 @@
 {
-  "name": "EinStern",
-  "short_name": "EinStern",
-  "description": "Verschlüsselter P2P-Messenger für EinStern – privat, mobil, offline-fähig.",
+  "name": "WeSeeQ",
+  "short_name": "WeSeeQ",
+  "description": "Verschlüsselter P2P-Messenger für WeSeeQ – privat, mobil, offline-fähig.",
   "start_url": "https://spotme-caching.github.io/chat/index.html",
   "scope": "https://spotme-caching.github.io/chat/",
   "display": "fullscreen",

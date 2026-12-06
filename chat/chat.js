@@ -469,7 +469,7 @@ function verifyServer(partner, on) {
     body: JSON.stringify({ code: CODE, token: TOKEN, partner, on })
   }, 15000).catch(() => {});
 }
-// Alle lokal EinStern-Freunde beim Server nachmelden (idempotent) – heilt verlorene Einzelmeldungen
+// Alle lokal Sternfreunde beim Server nachmelden (idempotent) – heilt verlorene Einzelmeldungen
 async function syncVerified(force) {
   try {
     const last = Number(lsGet('sm_chat_vsync') || 0);
@@ -502,7 +502,7 @@ function handleControl(from, text) {
   if (!getContacts()[from] || mt.req) return true; // nur von bekannten Kontakten
   const vp = mt.vp || null;
   if (t === 'R') {
-    // Empfehlung: nur von EinStern-Freunde, nie sich selbst / schon bekannte Kontakte
+    // Empfehlung: nur von Sternfreunde, nie sich selbst / schon bekannte Kontakte
     const rm = body.match(/^([a-z]{6})\|([\s\S]*)$/);
     if (rm && mt.ver && rm[1] !== CODE && rm[1] !== from && !getContacts()[rm[1]] && !getClosedByMe()[rm[1]]) {
       const list = (mt.rc || []).filter(x => x.code !== rm[1]);

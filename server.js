@@ -444,7 +444,7 @@ async function initDB() {
     // Messenger: @Handle als Kurzlink (/chat/?Name). Eindeutig (ohne Groß/Klein), je Profil genau einer.
     await pool.query(`CREATE TABLE IF NOT EXISTS messenger_handles (
       handle TEXT PRIMARY KEY, code TEXT NOT NULL UNIQUE, display TEXT NOT NULL, updated_at BIGINT NOT NULL)`);
-    // Messenger: "darf von meinen EinStern-Freunden empfohlen werden" (nur wer hier steht, kann empfohlen werden)
+    // Messenger: "darf von meinen Sternfreunden empfohlen werden" (nur wer hier steht, kann empfohlen werden)
     await pool.query(`CREATE TABLE IF NOT EXISTS messenger_rec (code TEXT PRIMARY KEY, created_at BIGINT NOT NULL)`);
     // Messenger: "öffentlich per Link empfehlbar" + optionaler Empfehlungstext (max. 300 Zeichen)
     await pool.query(`CREATE TABLE IF NOT EXISTS messenger_pubrec (code TEXT PRIMARY KEY, text TEXT NOT NULL DEFAULT '', created_at BIGINT NOT NULL)`);
@@ -1273,7 +1273,7 @@ app.post("/api/messenger/close", async (req, res) => {
 
 // Besiegelung (goldenes ✦): jede Seite bestätigt für sich; zählt erst, wenn beide bestätigt haben. on=false hebt auf.
 app.post("/api/messenger/verify", async (req, res) => {
-  // Sammel-Abgleich: das Gerät meldet alle lokal EinStern-Freunde (selbstheilend, falls eine Einzelmeldung verloren ging)
+  // Sammel-Abgleich: das Gerät meldet alle lokal Sternfreunde (selbstheilend, falls eine Einzelmeldung verloren ging)
   if (Array.isArray(req.body?.partners)) {
     const code = normCode(req.body?.code);
     const token = String(req.body?.token || "");
@@ -1325,7 +1325,7 @@ app.post("/api/messenger/verify", async (req, res) => {
 });
 
 // ── @Handle ────────────────────────────────────────────────────────────────
-// Voraussetzung: MSGR_HANDLE_MIN gegenseitig EinStern-Freunde (Standard 3). Reservierte Namen
+// Voraussetzung: MSGR_HANDLE_MIN gegenseitig Sternfreunde (Standard 3). Reservierte Namen
 // gehören niemandem, außer sie stehen in MSGR_HANDLE_OWNERS ("dragonschain=abcdef,spotme=ghjkmn").
 const MSGR_HANDLE_MIN = Math.max(0, parseInt(process.env.MSGR_HANDLE_MIN || "3", 10) || 0);
 const MSGR_HANDLE_RESERVED = new Set(["add", "neu", "info", "h", "ref", "spotme", "admin", "administrator", "support", "messenger",
@@ -1380,7 +1380,7 @@ app.get("/api/messenger/suno/:code", async (req, res) => {
   if (!SUNO_CODE_RE.test(code)) return res.status(400).json({ error: "ungültiger Kurzlink" });
   if (sunoCache.has(code)) return res.json({ id: sunoCache.get(code) });
   try {
-    const r = await fetch("https://suno.com/s/" + code, { redirect: "follow", signal: AbortSignal.timeout(7000), headers: { "User-Agent": "Mozilla/5.0 (compatible; EinStern-LinkCheck)", Accept: "text/html" } });
+    const r = await fetch("https://suno.com/s/" + code, { redirect: "follow", signal: AbortSignal.timeout(7000), headers: { "User-Agent": "Mozilla/5.0 (compatible; WeSeeQ-LinkCheck)", Accept: "text/html" } });
     let m = String(r.url || "").match(/suno\.com\/song\/([0-9a-f-]{36})/i);
     if (!m) {
       const html = (await r.text()).slice(0, 200000);
@@ -1410,7 +1410,7 @@ app.post("/api/messenger/handle", async (req, res) => {
     if (MSGR_HANDLE_RESERVED.has(key) && owner !== code) return res.status(409).json({ code: "reserved", error: "Dieser Name ist reserviert" });
     const count = await msgrVerifiedCount(code);
     if (owner !== code && count < MSGR_HANDLE_MIN) {
-      return res.status(403).json({ code: "need_verified", count, min: MSGR_HANDLE_MIN, error: `Dafür brauchst du ${MSGR_HANDLE_MIN} EinStern-Freunde` });
+      return res.status(403).json({ code: "need_verified", count, min: MSGR_HANDLE_MIN, error: `Dafür brauchst du ${MSGR_HANDLE_MIN} Sternfreunde` });
     }
     const mine = await pool.query("SELECT handle, updated_at FROM messenger_handles WHERE code=$1", [code]);
     if (mine.rows.length && mine.rows[0].handle !== key && Date.now() - Number(mine.rows[0].updated_at) < 3600 * 1000) {
@@ -1466,7 +1466,7 @@ app.post("/api/messenger/pubrec", async (req, res) => {
   }
 });
 
-// Empfehlbar an/aus (Einwilligung: nur dann darf mich ein EinStern-Freund weiterempfehlen)
+// Empfehlbar an/aus (Einwilligung: nur dann darf mich ein Sternfreund weiterempfehlen)
 app.post("/api/messenger/rec", async (req, res) => {
   const code = normCode(req.body?.code);
   const token = String(req.body?.token || "");
@@ -1501,7 +1501,7 @@ app.post("/api/messenger/seen", async (req, res) => {
   }
 });
 
-// ── Bilder über den Server (Ende-zu-Ende verschlüsselt, nur zwischen EinStern-Freunden) ─────────
+// ── Bilder über den Server (Ende-zu-Ende verschlüsselt, nur zwischen Sternfreunden) ─────────
 const MSGR_IMG_MAX = 450000;          // Bytes pro Bild (verschlüsselt)
 const MSGR_IMG_DAY = 40;              // Bilder pro Absender und 24 h
 const MSGR_IMG_PEND_PAIR = 10;        // unabgeholte Bilder von einem Absender an einen Empfänger
@@ -1536,7 +1536,7 @@ app.post("/api/messenger/pubkey", async (req, res) => {
     res.json({ ok: true });
   } catch (e) { console.error("POST pubkey:", e.message); if (!res.headersSent) res.status(500).json({ error: "Datenbankfehler" }); }
 });
-// Öffentlichen Schlüssel eines EinStern-Freunds holen
+// Öffentlichen Schlüssel eines Sternfreunds holen
 app.get("/api/messenger/pubkey/:partner", async (req, res) => {
   try {
     const code = await msgrAuthHdr(req, res); if (!code) return;
@@ -1606,7 +1606,7 @@ app.post("/api/messenger/image/:recipient", express.raw({ type: "application/oct
     if (!isMsgCode(rcpt) || rcpt === code) return res.status(400).json({ error: "Empfänger ungültig" });
     if (!Buffer.isBuffer(buf) || buf.length < 29) return res.status(400).json({ error: "Kein Bild" });
     if (buf.length > MSGR_IMG_MAX) return res.status(413).json({ error: "Bild zu groß", code: "size" });
-    if (!(await msgrBothVerified(code, rcpt))) return res.status(403).json({ error: "Bilder gehen nur an EinStern-Freunde", code: "unverified" });
+    if (!(await msgrBothVerified(code, rcpt))) return res.status(403).json({ error: "Bilder gehen nur an Sternfreunde", code: "unverified" });
     const exists = await pool.query("SELECT 1 FROM profiles WHERE code=$1 AND spot='messenger'", [rcpt]);
     if (!exists.rows.length) return res.status(404).json({ error: "Empfänger nicht gefunden", code: "gone" });
     const now = Date.now();
@@ -1800,7 +1800,7 @@ app.get("/api/messenger/seen/:partner", async (req, res) => {
   }
 });
 
-// Anzahl gegenseitig EinStern-Freunde + eigener Handle (für das Profil)
+// Anzahl gegenseitig Sternfreunde + eigener Handle (für das Profil)
 app.get("/api/messenger/verified/:code", async (req, res) => {
   const code = normCode(req.params.code);
   const token = String(req.query.token || req.headers["x-spotme-token"] || "");

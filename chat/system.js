@@ -52,7 +52,7 @@ async function pollOnce() {
             } else if (E2E_ENFORCE && metaOf(m.sender_code).e2e === 1 && !String(m.message).startsWith('🖼') && !String(m.message).startsWith('🎤')) {
               m = { ...m, message: '⚠ (unverschlüsselt) ' + m.message };
             }
-            // Bild über den Server (nur von EinStern-Freunden)
+            // Bild über den Server (nur von Sternfreunden)
             if (String(m.message).startsWith(IMG_MARK) || String(m.message).startsWith(VOX_MARK)) {
               if (!metaOf(m.sender_code).ver) { continue; }
               setMeta(m.sender_code, { heard: true, paused: false, out: 0 });

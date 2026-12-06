@@ -1,4 +1,4 @@
-// EinStern · Nähe-Algorithmus (eine Quelle für Universum UND Geburtshelfer). Rechnet nur lokal, nur mit Zahlen.
+// WeSeeQ · Nähe-Algorithmus (eine Quelle für Universum UND Geburtshelfer). Rechnet nur lokal, nur mit Zahlen.
 // Idee: "Man hat nur eine Handvoll guter Freunde, der Rest sind Bekannte." → Position nach RANG in Ringen, nicht nach Einzelwert.
 //   Rohwert (0..1) = (40 % Gegenseitigkeit·Tiefe + 35 % Beständigkeit + 25 % Tiefe) × (0,5 + 0,5 × Frische)
 //   Tiefe = 1-exp(-n/25) (wenige Nachrichten = kleiner Wert), Beständigkeit = 1-exp(-aktiveTage/25), Frische = exp(-Tage/60)
@@ -35,7 +35,7 @@
     return list;
   }
 
-  // ── Die 12 Töne (EinStern-Stufen): Stufenwert = Summe der Ring-Gewichte, Schwellen wachsen. Alles lokal.
+  // ── Die 12 Töne (WeSeeQ-Stufen): Stufenwert = Summe der Ring-Gewichte, Schwellen wachsen. Alles lokal.
   //   Enger Freund 1,0 · Guter Freund 0,5 · Bekannter 0,15 · Kontakt/Anfrage 0 → Maximum ≈ 15 (5+5+5,25): Masse bringt nichts, nur Tiefe und Bestand.
   //   Ton kommt sofort dazu; ein Ton wird erst genommen, wenn der Wert 14 Tage klar (10 %) unter seiner Schwelle bleibt – dann einer pro 14 Tage.
   //   Ab Ton 12 („Der neue Weg") bleibt die Stufe für immer. Ganz am Anfang (und im äußersten Fall am Ende): „Stille im Universum".
