@@ -204,6 +204,7 @@ async function sendMessage() {
 
   // Fallback zum Server
   try {
+    const wire = await e2eWrap(PARTNER_CODE, text);
     const res = await fetch(`${API}/message`, {
       method: 'POST',
       headers: { 'Content-Type': 'application/json' },
@@ -211,7 +212,7 @@ async function sendMessage() {
         recipient: PARTNER_CODE,
         sender_code: CODE,
         sender_name: myName,
-        message: text,
+        message: wire,
         spot_type: 'messenger_chat',
         token: TOKEN
         })
@@ -256,6 +257,7 @@ async function sendMessage() {
     }
   } catch (e) {
     console.error('[Chat] Netzwerkfehler beim Senden:', e);
+    if (e && e.message === 'e2e-needed') toastMsg('🔒 Dein Kontakt muss EinStern erst aktualisieren, damit ihr verschlüsselt schreiben könnt.');
   }
  }
 

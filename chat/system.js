@@ -27,7 +27,7 @@ async function pollOnce() {
           let sndText = null;
           const retryIds = new Set();
 
-          for (const m of newMsgs) {
+          for (let m of newMsgs) {
             const room = [CODE, m.sender_code].sort().join('-');
 
             // Hinweis: Gegenüber hat den Kontakt beendet → Chat pausieren (nichts speichern)
@@ -41,6 +41,17 @@ async function pollOnce() {
             }
             // Von mir beendete Kontakte: nichts annehmen
             if (getClosedByMe()[m.sender_code]) continue;
+            // 🔒 Ende-zu-Ende-Text: entschlüsseln, danach läuft alles wie bisher (Steuernachrichten, Eier, Zitate …)
+            if (String(m.message).startsWith(E2_MARK)) {
+              const pl = await e2eOpen(m.sender_code, m.message);
+              if (pl == null) {
+                const n = (E2_FAIL.get(m.id) || 0) + 1; E2_FAIL.set(m.id, n);
+                if (n < 6) { retryIds.add(m.id); continue; }   // später nochmal (Schlüssel evtl. noch nicht da)
+                m = { ...m, message: '🔒 Nachricht nicht lesbar – Schlüssel abgleichen (Kontakt öffnen → 🔏 → 🔑)' };
+              } else m = { ...m, message: pl };
+            } else if (E2E_ENFORCE && metaOf(m.sender_code).e2e === 1 && !String(m.message).startsWith('🖼') && !String(m.message).startsWith('🎤')) {
+              m = { ...m, message: '⚠ (unverschlüsselt) ' + m.message };
+            }
             // Bild über den Server (nur von EinStern-Freunden)
             if (String(m.message).startsWith(IMG_MARK) || String(m.message).startsWith(VOX_MARK)) {
               if (!metaOf(m.sender_code).ver) { continue; }
