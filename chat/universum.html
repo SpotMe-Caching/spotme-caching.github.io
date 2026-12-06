@@ -372,6 +372,18 @@ details.lst summary{cursor:pointer;font-weight:600}
     try{AC=AC||new (window.AudioContext||window.webkitAudioContext)()}catch(e){return}
     var v=.2/Math.sqrt(Math.max(1,list.length));
     list.forEach(function(k,i){tone(EinNahe.TONES[k-1].f,i*.32,list.length>1?3.2:1.8,v)})}
+  // Stille Klaviatur: Die Ton-Punkte sind die Tasten. Wer >=4 Töne antippt, findet "Melodie" (3 Plätze, lokal, im Backup). Nirgends erklärt.
+  var MKEY='sm_chat_melodien',REC=[],RLAST=0,MMEM=[null,null,null];
+  function melGet(){if(!LIVE)return MMEM;try{var a=JSON.parse(localStorage.getItem(MKEY)||'null');if(Array.isArray(a)&&a.length===3)return a}catch(e){}return [null,null,null]}
+  function melSet(a){if(!LIVE){MMEM=a;return}try{localStorage.setItem(MKEY,JSON.stringify(a))}catch(e){}}
+  function melRec(t){var n=Date.now();REC.push([t,REC.length?Math.max(120,Math.min(1500,Math.round((n-RLAST)/40)*40)):0]);RLAST=n;if(REC.length>32)REC.shift();return REC.length}
+  function melPlay(a){try{AC=AC||new (window.AudioContext||window.webkitAudioContext)()}catch(e){return}var at=0;a.forEach(function(x){at+=x[1]/1000;tone(EinNahe.TONES[x[0]-1].f,at,1.8,.16)})}
+  function melHtml(){var m=melGet(),has=m.some(Boolean);if(REC.length<4&&!has)return '';
+    var h='<div id="melBox" style="margin-top:.7rem;padding-top:.6rem;border-top:1px solid rgba(255,255,255,.1)"><div class="fine" id="melInfo">🎹 Melodie · '+REC.length+' '+(REC.length===1?'Ton':'Töne')+'</div><div style="display:flex;gap:.4rem;flex-wrap:wrap;margin-top:.4rem">'+
+      '<button type="button" class="btn" data-mel="play"'+(REC.length?'':' disabled')+'>▶</button><button type="button" class="btn" data-mel="new"'+(REC.length?'':' disabled')+'>↺</button>';
+    for(var i=0;i<3;i++){h+=m[i]?'<button type="button" class="btn" data-mel="load" data-i="'+i+'" aria-label="Melodie '+(i+1)+' laden">'+(i+1)+' ♪</button><button type="button" class="btn" data-mel="del" data-i="'+i+'" aria-label="Melodie '+(i+1)+' löschen">×</button>'
+      :'<button type="button" class="btn" data-mel="save" data-i="'+i+'"'+(REC.length?'':' disabled')+' aria-label="Als Melodie '+(i+1)+' merken">'+(i+1)+' ●</button>'}
+    return h+'</div></div>'}
   function lvl(){
     var c=SC[cur].c,T=EinNahe.TONES,w=EinNahe.wert(c),st=tsGet();
     if(!st&&!LIVE&&SC[cur].t0)st={t:SC[cur].t0,hi:SC[cur].t0,ds:0,perm:SC[cur].t0>=12?1:0,nw:0};
@@ -387,15 +399,22 @@ details.lst summary{cursor:pointer;font-weight:600}
         :'<div class="fine" style="margin-top:.4rem">🌅 Du bist <b>den neuen Weg</b> gegangen. Das bleibt dir für immer. Weitere Töne warten.</div>')+
       (left?'<div class="fine" style="margin-top:.3rem">🌫️ Es ist still geworden. In '+left+' '+(left===1?'Tag':'Tagen')+' verklingt Ton '+k+', wenn es so bleibt.</div>':'')+
       '<div style="margin-top:.6rem;display:flex;gap:.5rem;flex-wrap:wrap"><button type="button" class="btn" id="tnPlay"'+(k?'':' disabled')+'>▶ Meine Töne hören</button>'+
-      (LIVE?(SM.flags&&SM.flags().album?'<button type="button" class="btn" id="tnAlb">💿 Album</button>':''):'<button type="button" class="btn" id="tnFwd">⏩ 14 Tage vorspulen</button>')+'</div>'}
+      (LIVE?(SM.flags&&SM.flags().album?'<button type="button" class="btn" id="tnAlb">💿 Album</button>':''):'<button type="button" class="btn" id="tnFwd">⏩ 14 Tage vorspulen</button>')+'</div>'+melHtml()}
   $('lvl').addEventListener('click',function(ev){
     var b=ev.target.closest('button');if(!b)return;var st=tsGet()||{t:0},T=EinNahe.TONES;
     if(b.id==='tnPlay'){var l=[];for(var i=1;i<=st.t;i++)l.push(i);play(l);if(st.nw){st.nw=0;tsSet(st);lvl()}return}
     if(b.id==='tnAlb'){SM.album();return}
     if(b.id==='tnFwd'){TOFF[cur]=(TOFF[cur]||0)+14*864e5;lvl();return}
+    var md=b.getAttribute('data-mel');
+    if(md){var m=melGet(),i=+b.getAttribute('data-i');
+      if(md==='play'){melPlay(REC);return}
+      if(md==='new'){REC=[];lvl();return}
+      if(md==='save'){m[i]=REC.slice();melSet(m);lvl();return}
+      if(md==='load'){REC=m[i].slice();melPlay(REC);lvl();return}
+      if(md==='del'){m[i]=null;melSet(m);lvl();return}return}
     var t=+b.getAttribute('data-t');if(!t)return;
     $('tnInfo').textContent='Ton '+t+': '+T[t-1].n+(t<=st.t?'':' (noch nicht erreicht)');
-    if(t<=st.t){play([t]);if(st.nw===t){st.nw=0;tsSet(st);b.classList.remove('nw')}}});
+    if(t<=st.t){play([t]);if(st.nw===t){st.nw=0;tsSet(st);b.classList.remove('nw')}var had=REC.length,n=melRec(t);if((had<4&&n>=4)||(had===0&&$("melBox")))lvl();else{var mi=$('melInfo');if(mi)mi.textContent='🎹 Melodie · '+n+' '+(n===1?'Ton':'Töne')}}});
   function tonLevel(){try{var o=JSON.parse(localStorage.getItem('sm_chat_toene')||'null');return o&&o.t?+o.t:0}catch(e){return 0}}
   function songs(){var out=[];try{var o=JSON.parse(localStorage.getItem('sm_chat_meinalbum')||'null')||{},ids=o.ids||{},t=tonLevel(),re=/[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}/i;
     Object.keys(ids).forEach(function(k){var m=String(ids[k]||'').match(re),n=+k;if(m&&n>0)out.push({n:n,id:m[0].toLowerCase(),title:(o.t||'Mein Album')+' – Teil '+n,open:n<=t})});out.sort(function(a,b){return a.n-b.n})}catch(e){}return out}
