@@ -248,7 +248,13 @@
       c.querySelectorAll('.qt,.msg-time,.img-tap').forEach(function (n) { n.remove(); });
       return String(c.textContent).trim();
     },
-    unread: function () { return 0; }
+    unread: function () { return 0; },
+    // Geschenkte Songs, die noch nicht entfernt wurden (neueste zuerst): [{code,name,title,ts}]
+    gifts: function () {
+      var out = [];
+      try { var cs = getContacts(), m = getMeta(); Object.keys(m).forEach(function (c) { (m[c].gf || []).forEach(function (g) { out.push({ code: c, name: cs[c] || c, title: g.title, ts: g.ts || 0 }); }); }); } catch (e) {}
+      return out.sort(function (a, b) { return b.ts - a.ts; });
+    }
   };
   window.SMLive = SMAPI;
 

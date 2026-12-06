@@ -187,6 +187,7 @@ details.lst summary{cursor:pointer;font-weight:600}
 .tn.cu{box-shadow:0 0 0 2px rgba(255,212,90,.35),0 0 14px rgba(255,212,90,.35)}
 .tn.nw{animation:tnp 1.4s ease-in-out infinite}
 @keyframes tnp{50%{box-shadow:0 0 0 4px rgba(255,212,90,.5),0 0 22px rgba(255,212,90,.6)}}
+@keyframes gp{0%,100%{stroke-opacity:1;transform:scale(1)}50%{stroke-opacity:.35;transform:scale(1.07)}}.gpulse{transform-box:fill-box;transform-origin:center;animation:gp 1.8s ease-in-out infinite}@media (prefers-reduced-motion:reduce){.gpulse{animation:none}}
 </style>
 </head>
 <body>
@@ -325,6 +326,8 @@ details.lst summary{cursor:pointer;font-weight:600}
     h+=fuSvg(P);
     // Ich
     h+='<circle cx="'+cx+'" cy="'+cy+'" r="22" fill="#0b1630" stroke="#f59e0b" stroke-width="2" class="mering"/>'+star(cx,cy,13,'#f59e0b',1)+'<text x="'+cx+'" y="'+(cy+40)+'" text-anchor="middle" fill="#e8edf5" font-size="12" font-weight="700">@'+esc(me)+'</text>';
+    var GG=LIVE&&SM.gifts?SM.gifts():[];
+    if(GG.length){var gx=cx,gy=cy-62;h+='<g data-gift="1" style="cursor:pointer" class="gnote"><circle cx="'+gx+'" cy="'+gy+'" r="30" fill="transparent"/><circle class="gpulse" cx="'+gx+'" cy="'+gy+'" r="24" fill="#2a1450" fill-opacity=".92" stroke="#ffd45a" stroke-width="2.5"/><text x="'+gx+'" y="'+(gy+13)+'" text-anchor="middle" font-size="36" font-weight="700" fill="#ffe9a8">♪</text>'+(GG.length>1?'<circle cx="'+(gx+20)+'" cy="'+(gy-18)+'" r="9" fill="#ff5d73"/><text x="'+(gx+20)+'" y="'+(gy-14)+'" text-anchor="middle" font-size="12" font-weight="700" fill="#fff">'+GG.length+'</text>':'')+'<text x="'+gx+'" y="'+(gy-32)+'" text-anchor="middle" font-size="12" fill="#ffd45a">🎁 Geschenk</text></g>'}
     var SG=LIVE?songs():[];
     SG.forEach(function(g,k){var m=SG.length,two=m>6,rr=two?(k%2?92:68):76,a=Math.PI*(1.08+(k+.5)/m*.84),x=cx+rr*Math.cos(a),y=cy+rr*Math.sin(a);
       h+='<g data-song="'+g.n+'" style="cursor:pointer"><circle cx="'+x+'" cy="'+y+'" r="16" fill="transparent"/>'+(g.open?'<circle cx="'+x+'" cy="'+y+'" r="12" fill="#1a1236" fill-opacity=".85" stroke="#c4a7ff" stroke-opacity=".9" stroke-width="1.5"/><text x="'+x+'" y="'+(y+6)+'" text-anchor="middle" font-size="17" font-weight="700" fill="#e1d4ff">♪</text>':'<circle cx="'+x+'" cy="'+y+'" r="3.4" fill="#c4a7ff" opacity=".4"/>')+'</g>'});
@@ -389,6 +392,7 @@ details.lst summary{cursor:pointer;font-weight:600}
   function songCard(n){var g=songs().filter(function(x){return x.n===n})[0];if(!g)return;SONGN=n;
     $('song').innerHTML='<div class="card"><h4>♪ '+esc(g.title)+'</h4>'+(g.open?'<p class="fine" style="margin:.4rem 0">Ein Stern aus deinem Album. Erst wenn du ▶ tippst, wird <b>suno.com</b> geladen – dabei sieht der Dienst deine IP-Adresse.</p><button class="btn p" id="songGo" type="button">▶ Song laden</button>':'<p class="fine" style="margin:.4rem 0">🔒 Dieser Song öffnet sich mit Ton '+n+(EinNahe.TONES[n-1]?' – „'+esc(EinNahe.TONES[n-1].n)+'“':'')+'.</p>')+'</div>';
     sheet('song')}
+  document.addEventListener('click',function(e){var g=e.target.closest&&e.target.closest('[data-gift]');if(!g||!LIVE||!SM.gifts)return;var L=SM.gifts();if(L[0])SM.realChat(L[0].code,L[0].name)});
   document.addEventListener('click',function(e){var b=e.target.closest&&e.target.closest('#songGo');if(!b)return;var g=songs().filter(function(x){return x.n===SONGN})[0];if(!g||!g.open)return;
     b.insertAdjacentHTML('afterend','<iframe class="gp-frame" title="'+esc(g.title)+'" src="https://suno.com/embed/'+g.id+'" allow="autoplay; encrypted-media" referrerpolicy="no-referrer"></iframe>');b.remove()});
   function info(){
@@ -654,7 +658,7 @@ details.lst summary{cursor:pointer;font-weight:600}
     var sig0='',first=true;
     var pbusy=false;
     function pull(){if(pbusy)return Promise.resolve();pbusy=true;return SM.contacts().then(function(L){
-      var s=L.map(function(c){return c.code+':'+c.unread+':'+c.req+':'+c.v+':'+c.n}).sort().join('|');
+      var s=L.map(function(c){return c.code+':'+c.unread+':'+c.req+':'+c.v+':'+c.n}).sort().join('|')+'|g'+(SM.gifts?SM.gifts().length:0);
       var tot=L.reduce(function(a,c){return a+(c.unread||0)},0),h=document.querySelector('#liveBar h1');if(h)h.textContent='🌌 Universum'+(tot?' · '+tot+' neu':'');
       if(s===sig0)return;
       var ae=document.activeElement;if(!first&&ae&&ae.id==='sendT'&&ae.value)return;

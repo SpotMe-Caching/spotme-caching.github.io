@@ -80,7 +80,7 @@ textarea{width:100%;min-height:56px;resize:vertical;font:inherit;font-size:.92re
   var notes=lget(KN),flags=lget(KF);
   function render(){
     $('list').innerHTML=ITEMS.map(function(x){var st=ST[x.s];
-      return '<div class="card" data-id="'+x.id+'"><div class="top"><h3>'+esc(x.n)+'</h3><span class="tag '+st[1]+'">'+st[0]+'</span></div>'+
+      return '<div class="card" data-id="'+x.id+'"'+(/^(album|meinalbum)$/.test(x.id)?' data-neu="'+x.id+'"':'')+'><div class="top"><h3 data-neu-dot>'+esc(x.n)+'</h3><span class="tag '+st[1]+'">'+st[0]+'</span></div>'+
       '<p class="fine" style="margin-top:.2rem">'+esc(x.d)+'</p>'+
       '<div class="row"><a class="btn p" href="'+x.u+'">Öffnen</a>'+(x.x||[]).map(function(y){return '<a class="btn" href="'+y[1]+'">'+esc(y[0])+'</a>'}).join('')+(x.reset?'<button class="btn" type="button" data-reset="1">↺ Fortschritt zurücksetzen</button>':'')+'<button class="btn wideonly" type="button" data-fr="'+x.u+'" data-t="'+esc(x.n)+'">📱 Im Handy-Rahmen</button></div>'+
       (x.f?'<label class="sw"><input type="checkbox" data-flag="'+x.id+'"'+(flags[x.id]?' checked':'')+'><span>In meiner App an (echte Daten, nach Neuladen): '+esc(x.f)+'</span></label>':'')+
@@ -102,5 +102,6 @@ textarea{width:100%;min-height:56px;resize:vertical;font:inherit;font-size:.92re
   render();
 })();
 </script>
+<script src="neu.js"></script>
 </body>
 </html>

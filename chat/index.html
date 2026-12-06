@@ -95,7 +95,7 @@
       <h2>💬 Chats</h2>
       <button class="cl-me" id="clMe" onclick="openMyMood()" title="Meine Stimmung" aria-label="Meine Stimmung"></button>
       <button class="new-chat-btn" onclick="showInviteShare()" title="Kontakt einladen oder hinzufügen">+</button>
-      <button class="logout-btn" onclick="showSettings()" style="background:none;border:none;color:#ff4f7b;cursor:pointer;font-size:0.85rem;flex-shrink:0;">⚙︎ Hub</button>
+      <button class="logout-btn" onclick="showSettings()" data-neu-any="rundgang,labor" style="background:none;border:none;color:#ff4f7b;cursor:pointer;font-size:0.85rem;flex-shrink:0;">⚙︎ Hub</button>
     </div>
     <div id="backupBar" class="backup-bar hidden"></div>
     <div id="comicHint" class="backup-bar hidden"></div>
@@ -200,7 +200,7 @@
         <section data-pane="ich">
           <h2><img id="hubLogo" src="icons/spot_192.png" alt="EinStern" style="width:30px;height:30px;border-radius:8px;vertical-align:middle;margin-right:.45rem">Mein Messenger</h2>
           <p class="hub-sub">Alles an einem Ort – dein Profil, dein Look, deine Sicherheit.</p>
-          <button class="link-btn hub-full" id="hwzBtn" onclick="hubWiz()">🧭 Hub-Rundgang – was möchtest du einstellen?</button>
+          <button class="link-btn hub-full" id="hwzBtn" data-neu="rundgang" onclick="hubWiz()">🧭 Hub-Rundgang – was möchtest du einstellen?</button>
           <div class="hub-tiles">
             <div class="hub-tile"><b id="tChats">0</b><span>💬 Chats</span></div>
             <div class="hub-tile"><b id="tVer">0</b><span>✦ EinStern-Freunde</span></div>
@@ -250,9 +250,9 @@
             <input type="text" id="setName" maxlength="40">
             <button onclick="saveName()">Speichern</button>
           </div>
-          <div class="hub-h">🧪 Testlabor</div>
+          <div class="hub-h" data-neu-any="labor,album,meinalbum">🧪 Testlabor</div>
           <p class="hub-note">Hier siehst du, woran gerade gearbeitet wird: neue Funktionen ausprobieren, Notizen machen und Feedback oder Ideen direkt an @DragonsChain schicken. Schalter im Labor gelten für dieses Gerät.</p>
-          <div class="copy-row" id="hubLab"><button onclick="location.href='labor.html'">🧪 Labor öffnen</button></div>
+          <div class="copy-row" id="hubLab"><button data-neu="labor" onclick="location.href='labor.html'">🧪 Labor öffnen</button></div>
         </section>
         <section data-pane="look" class="hidden">
           <h2>🗯️ Aussehen &amp; Sound</h2>
@@ -387,6 +387,7 @@
 <script src="medien.js" defer></script>
 <script src="konto.js" defer></script>
   <script src="hubwiz.js" defer></script>
+  <script src="neu.js" defer></script>
 <script src="netz.js" defer></script>
 <script src="chatliste.js" defer></script>
 <script src="chat.js" defer></script>
