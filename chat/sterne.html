@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <meta name="referrer" content="no-referrer">
 <title>Sterne – EinStern</title>
-<meta name="description" content="Jeder Stern ist ein Kontakt, dem du vertraust. Sammle Sterne und tausche Stufen gegen echte Handarbeit.">
+<meta name="description" content="Jeder Stern ist ein Kontakt, dem du vertraust. Dein Sternbild wächst mit echten Verbindungen.">
 <meta name="theme-color" content="#04060f">
 <meta name="robots" content="noindex">
 <link rel="icon" type="image/png" href="icons/spot_192.png">
@@ -55,7 +55,7 @@ footer{text-align:center;margin-top:2rem}
 <script>if(window.parent!==window)document.write('<div style="position:sticky;top:0;z-index:30;padding:10px 14px;background:rgba(4,6,15,.92)"><button type="button" onclick="history.back()" style="font:inherit;font-weight:700;color:#e8edf5;background:#131d36;border:1px solid rgba(255,255,255,.15);border-radius:12px;padding:.5rem .9rem;min-height:44px">‹ Zurück zum Universum</button></div>')</script>
 <div class="wrap">
   <div class="top"><img src="icons/spot_192.png" alt="EinStern"><div><b>EIN</b><span>STERN</span></div></div>
-  <div class="sandbox" id="sandbox">🧪 Testphase: Die Sterne stammen aus dem Link, Tauschen ist noch nicht aktiv.</div>
+  <div class="sandbox" id="sandbox">🧪 Testphase: Die Sterne stammen aus dem Link.</div>
 
   <section class="hero" id="hero"></section>
 
@@ -69,20 +69,13 @@ footer{text-align:center;margin-top:2rem}
   <h2>Deine Stufen</h2>
   <div class="lv" id="lv"></div>
 
-  <h2>So tauschst du</h2>
+  <h2>Wofür Stufen stehen</h2>
   <div class="card">
-    <ol class="how">
-      <li>Stufe erreichen (Sterne sammeln).</li>
-      <li>Im Messenger auf „Einlösen“ tippen <small>(kommt mit dem Start)</small>.</li>
-      <li>Du bekommst eine Nachricht im Chat von <b>@DragonsChain</b>, wir klären Größe, Wunsch und Adresse.</li>
-      <li>Ich baue es, du bekommst es per Post.</li>
-    </ol>
-    <ul class="rules" style="margin-top:.8rem">
-      <li>Jede Stufe lässt sich <b>einmal pro Profil</b> tauschen.</li>
-      <li>Die Handarbeiten sind <b>begrenzt</b> („solange Vorrat“), ich baue sie von Hand.</li>
-      <li>Ein Stern zählt nur, wenn er echt ist: beidseitig besiegelt und ein aktives Profil.</li>
-      <li>Kein Barwert, keine Auszahlung. Versand nach Absprache.</li>
-      <li>Danke fürs Weitersagen: Wer teilt, bekommt dafür eine Belohnung. Das ist offen so gedacht und keine versteckte Werbung.</li>
+    <ul class="rules">
+      <li>Stufen sind <b>Würdigung, keine Ware</b>: Dein Himmel wächst, deine Töne klingen, das Album öffnet sich.</li>
+      <li>Es gibt <b>nichts zu tauschen, zu sammeln oder zu jagen</b>. Was zählt, ist echtes, gegenseitiges Vertrauen.</li>
+      <li>Ein Stern zählt nur, wenn er echt ist: beidseitig besiegelt.</li>
+      <li>Danke fürs Weitersagen: Du bringst Menschen zusammen, die sich vertrauen. Das ist die Belohnung.</li>
     </ul>
   </div>
 
@@ -90,16 +83,16 @@ footer{text-align:center;margin-top:2rem}
   <footer class="fine"><a href="../datenschutz.html">Datenschutz</a> · <a href="landing.html?info=1">Was ist der Messenger?</a></footer>
 </div>
 <script>
-/* ===== Stufen & Belohnungen – hier steht ALLES, was auf der Seite versprochen wird ===== */
+/* ===== Stufen – reine Würdigung (digital); hier steht ALLES, was auf der Seite gesagt wird ===== */
 var LEVELS = [
-  {min:0,   name:'Noch dunkel',    icon:'🌑', real:false, reward:'Dein Sternbild beginnt. Besiegle deinen ersten Kontakt.'},
-  {min:1,   name:'Funke',          icon:'✨', real:false, reward:'Digitales EinStern-Abzeichen und Handy-Wallpaper'},
-  {min:3,   name:'Sternbild',      icon:'⭐', real:true,  reward:'Sticker-Set mit Ring-Motiv per Post'},
-  {min:6,   name:'Konstellation',  icon:'🌟', real:false, reward:'1 Monat Patreon gratis (Einstiegsstufe von Dragons Chain)'},
-  {min:10,  name:'Galaxie',        icon:'🌌', real:true,  reward:'Kleines Chainmail-Stück von Hand: Ring, Armband oder Anhänger'},
-  {min:25,  name:'Spiralgalaxie',  icon:'🌀', real:true,  reward:'Kleines Dress / Top aus Scale- oder Chainmail, Größe nach Absprache'},
-  {min:50,  name:'Galaxienhaufen', icon:'🌠', real:true,  reward:'Unikat nach deinem Wunsch, wir entwerfen es gemeinsam'},
-  {min:100, name:'Universum',      icon:'🪐', real:true,  reward:'Großes Unikat plus dein Name auf der Danke-Wand'}
+  {min:0,   name:'Noch dunkel',    icon:'🌑', reward:'Dein Sternbild beginnt. Besiegle deinen ersten Kontakt.'},
+  {min:1,   name:'Funke',          icon:'✨', reward:'Dein erster Stern. Hier beginnt dein Himmel.'},
+  {min:3,   name:'Sternbild',      icon:'⭐', reward:'Drei Vertraute – dein Sternbild nimmt Form an.'},
+  {min:6,   name:'Konstellation',  icon:'🌟', reward:'Sechs Sterne verbinden sich zu einem Muster.'},
+  {min:10,  name:'Galaxie',        icon:'🌌', reward:'Zehn Vertraute: ein ganzer kleiner Himmel.'},
+  {min:25,  name:'Spiralgalaxie',  icon:'🌀', reward:'Ein Himmel, der sich dreht: viele Menschen vertrauen einander.'},
+  {min:50,  name:'Galaxienhaufen', icon:'🌠', reward:'Viele Galaxien, ein Band aus Vertrauen.'},
+  {min:100, name:'Universum',      icon:'🪐', reward:'Ein ganzes Universum aus echten Verbindungen.'}
 ];
 var API_BASE = 'https://spotme-chat-obom.onrender.com';
 function $(i){return document.getElementById(i)}
@@ -121,7 +114,7 @@ function esc(s){return String(s).replace(/[&<>"']/g,function(c){return {'&':'&am
       +'<h1>@'+esc(handle)+' hat <em>'+n+' '+(n===1?'Stern':'Sterne')+'</em><br>'+L.icon+' '+esc(L.name)+'</h1>'
       +'<p>Jeder Stern ist ein Kontakt, dem '+esc('@'+handle)+' vertraut.</p>';
   } else {
-    hero='<h1>Jeder Stern ist ein Kontakt,<br><em>dem du vertraust</em> 🌟</h1><p>Sammle Sterne, steige auf und tausche Stufen gegen echte Handarbeit.</p>';
+    hero='<h1>Jeder Stern ist ein Kontakt,<br><em>dem du vertraust</em> 🌟</h1><p>Dein Sternbild wächst mit echten Verbindungen – kein Sammeln, kein Jagen.</p>';
     $('sandbox').style.display=(n==null?'none':'');
   }
   $('hero').innerHTML=hero;
@@ -134,7 +127,7 @@ function esc(s){return String(s).replace(/[&<>"']/g,function(c){return {'&':'&am
     var st='';
     if(n!=null){ st = i<cur ? '✓ erreicht' : i===cur ? '⭐ Deine Stufe' : 'noch '+(l.min-n)+' '+((l.min-n)===1?'Stern':'Sterne'); }
     h+='<div class="'+cls+'"><div class="hd"><span class="nm">'+l.icon+' '+esc(l.name)+'</span><span class="rng">ab '+l.min+' Sternen</span></div>'
-      +'<div class="rw">'+(l.min===0?'':'<span class="tag '+(l.real?'real':'dig')+'">'+(l.real?'HANDARBEIT':'DIGITAL')+'</span>')+esc(l.reward)+'</div>'
+      +'<div class="rw">'+esc(l.reward)+'</div>'
       +(st?'<div class="state">'+st+'</div>':'')+'</div>';
   });
   $('lv').innerHTML=h;
