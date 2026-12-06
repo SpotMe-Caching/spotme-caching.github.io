@@ -13,6 +13,7 @@
 *{margin:0;padding:0;box-sizing:border-box}
 html{background:var(--bg)}
 body{font-family:'Outfit',system-ui,-apple-system,'Segoe UI',sans-serif;background:radial-gradient(ellipse at 50% 0%,#14224a,var(--bg) 60%) fixed;color:var(--text);font-size:17px;line-height:1.5;-webkit-text-size-adjust:100%}
+.bk{position:sticky;top:0;z-index:50;display:flex;margin:0 -16px 8px;padding:10px 16px;background:rgba(4,6,15,.92);backdrop-filter:blur(6px)}.bk a{display:inline-flex;align-items:center;gap:.4rem;min-height:44px;padding:0 16px;border-radius:22px;border:1px solid var(--cy);background:#0e7490;color:#fff;font-weight:700;font-size:1rem;text-decoration:none}
 .wrap{max-width:620px;margin:0 auto;padding:0 16px 60px}
 h1{font-size:1.5rem;margin:1.2rem 0 .2rem}
 .fine{color:var(--muted);font-size:.85rem}
@@ -39,6 +40,7 @@ textarea{width:100%;min-height:56px;resize:vertical;font:inherit;font-size:.92re
 </head>
 <body>
 <div class="wrap">
+<div class="bk"><a href="./" id="bkMsg">← Zurück zum Messenger</a></div>
 <h1>🧪 Testlabor</h1>
 <p class="fine">Hier siehst du, woran gerade gearbeitet wird: Neues ausprobieren, Notizen machen, Feedback und Ideen an @DragonsChain schicken – bevor es in den echten Messenger kommt.</p>
 <div class="warn">Die Schalter merken sich nur deine Wahl auf diesem Gerät. Die App liest diese Schalter beim Start: Universum und Fokus-Chat erscheinen dann im echten Messenger mit deinen echten Daten. Ausschalten und neu laden stellt alles zurück.</div>
