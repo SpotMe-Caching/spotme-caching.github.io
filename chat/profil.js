@@ -31,6 +31,7 @@ function addContact(code, name) {
   if (c[code] === (name || c[code] || code)) return;
   c[code] = name || c[code] || code;
   lsSet('sm_chat_contacts', JSON.stringify(c));
+  try { noteChange(); } catch (e) {} // neuer Kontakt → Sicherungs-Erinnerung
 }
 
 // Kontakt-Zustand (nur auf diesem Gerät): req = Anfrage von Unbekannt, heard = er/sie hat geschrieben,
@@ -41,7 +42,8 @@ function getMeta() { try { return JSON.parse(lsGet('sm_chat_meta') || '{}') || {
 function metaOf(code) { return getMeta()[code] || {}; }
 // pausiert (Gegenüber hat beendet) ODER Konto des Gegenübers gelöscht → nichts mehr senden, Verlauf bleibt lesbar
 function isDead(m) { return !!(m && (m.paused || m.gone)); }
-function setMeta(code, patch) { if (!code) return; const m = getMeta(); m[code] = Object.assign({}, m[code] || {}, patch); lsSet('sm_chat_meta', JSON.stringify(m)); }
+function setMeta(code, patch) { if (!code) return; const m = getMeta(); if (patch && patch.ver && !(m[code] && m[code].ver)) { try { noteChange(); } catch (e) {} } // neu verifiziert → Sicherungs-Erinnerung
+  m[code] = Object.assign({}, m[code] || {}, patch); lsSet('sm_chat_meta', JSON.stringify(m)); }
 function delMeta(code) { const m = getMeta(); delete m[code]; lsSet('sm_chat_meta', JSON.stringify(m)); }
 function getClosedByMe() { try { return JSON.parse(lsGet('sm_chat_closed') || '{}') || {}; } catch (e) { return {}; } }
 function setClosedByMe(code, on, name) {
@@ -267,7 +269,7 @@ function profileLost() {
   stopRuntime();
   imgDeleteAll();
   wipeLocal();
-  showSetup(oldName, 'Dein altes Profil ist abgelaufen. Lege es kurz neu an – du bekommst eine neue ID.');
+  showSetup(oldName, 'Dein altes Profil ist abgelaufen (30 Tage ohne Besuch). Lege es kurz neu an – du bekommst eine neue ID und beginnst mit neuen Beziehungen.');
 }
 
 function stopRuntime() {

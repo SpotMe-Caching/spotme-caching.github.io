@@ -375,7 +375,7 @@ details.lst summary{cursor:pointer;font-weight:600}
   // Stille Klaviatur: Die Ton-Punkte sind die Tasten. Wer >=4 Töne antippt, findet "Melodie" (3 Plätze, lokal, im Backup). Nirgends erklärt.
   var MKEY='sm_chat_melodien',REC=[],RLAST=0,MMEM=[null,null,null];
   function melGet(){if(!LIVE)return MMEM;try{var a=JSON.parse(localStorage.getItem(MKEY)||'null');if(Array.isArray(a)&&a.length===3)return a}catch(e){}return [null,null,null]}
-  function melSet(a){if(!LIVE){MMEM=a;return}try{localStorage.setItem(MKEY,JSON.stringify(a))}catch(e){}}
+  function melSet(a){if(!LIVE){MMEM=a;return}try{localStorage.setItem(MKEY,JSON.stringify(a));localStorage.setItem('sm_chat_chg',String((parseInt(localStorage.getItem('sm_chat_chg')||'0',10)||0)+1))}catch(e){}}
   function melRec(t){var n=Date.now();REC.push([t,REC.length?Math.max(120,Math.min(1500,Math.round((n-RLAST)/40)*40)):0]);RLAST=n;if(REC.length>32)REC.shift();return REC.length}
   function melPlay(a){try{AC=AC||new (window.AudioContext||window.webkitAudioContext)()}catch(e){return}var at=0;a.forEach(function(x){at+=x[1]/1000;tone(EinNahe.TONES[x[0]-1].f,at,1.8,.16)})}
   function melHtml(){var m=melGet(),has=m.some(Boolean);if(REC.length<4&&!has)return '';
