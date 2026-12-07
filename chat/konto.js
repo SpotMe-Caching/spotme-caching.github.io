@@ -297,18 +297,36 @@ async function doBackup() {
     try { await Promise.race([ensureHD(), new Promise(r => setTimeout(r, 2000))]); } catch (e) {}
     const who = bkSlug((HD && HD.handle) || (PROFILE && PROFILE.name) || CODE) || bkSlug(CODE) || 'profil';
     const file = new File([JSON.stringify(out)], `${who}_WeSeeQ-Sicherung_${new Date().toISOString().slice(0, 10)}.json`, { type: 'application/json' });
-    let done = false;
-    if (navigator.canShare && navigator.canShare({ files: [file] })) {
+    let done = false, where = '';
+    const CAP = window.Capacitor, capP = CAP && CAP.Plugins;
+    const isApp = !!(CAP && CAP.isNativePlatform && CAP.isNativePlatform());
+    if (isApp && capP && capP.Filesystem) {
+      // APK (WebView): <a download> mit blob: tut dort nichts → Datei über das Filesystem-Plugin speichern
+      const fs = capP.Filesystem, text = JSON.stringify(out);
+      try {
+        try { if (fs.requestPermissions) await fs.requestPermissions(); } catch (e) {}
+        await fs.writeFile({ path: 'WeSeeQ/' + file.name, data: text, directory: 'DOCUMENTS', encoding: 'utf8', recursive: true });
+        done = true; where = 'Dokumente/WeSeeQ/' + file.name;
+      } catch (e1) {
+        // Fallback: App-Cache + Teilen-Dialog (dort „In Dateien speichern“ / Drive / senden)
+        try {
+          const w = await fs.writeFile({ path: file.name, data: text, directory: 'CACHE', encoding: 'utf8' });
+          if (!capP.Share || !capP.Share.share) throw new Error('no-share');
+          await capP.Share.share({ title: 'WeSeeQ – Sicherung', url: w.uri, dialogTitle: 'Sicherung speichern' });
+          done = true; where = 'über den Teilen-Dialog';
+        } catch (e2) { done = false; if (!(e2 && /cancel/i.test(String(e2.message || e2)))) msg.textContent = 'Speichern nicht möglich – bitte Speicher-Berechtigung prüfen.'; }
+      }
+    } else if (navigator.canShare && navigator.canShare({ files: [file] })) {
       try { await navigator.share({ files: [file], title: 'WeSeeQ – Sicherung' }); done = true; }
       catch (e) { if (e && e.name === 'AbortError') done = false; else { bkDownload(file); done = true; } }
     } else { bkDownload(file); done = true; }
     if (!done) {
       if (prevBk === null) localStorage.removeItem(BK_KEY); else lsSet(BK_KEY, prevBk);
       if (prevSnooze === null) localStorage.removeItem(SNOOZE_KEY); else lsSet(SNOOZE_KEY, prevSnooze);
-      msg.textContent = 'Abgebrochen – nichts gesichert.';
+      if (!msg.textContent) msg.textContent = 'Abgebrochen – nichts gesichert.';
     } else {
       closeBackupDialog(); updateBackupBar();
-      if (BK_FROM_SETTINGS) setTimeout(() => { try { showSettings(); setMsg(pass ? '✅ Gesichert (mit Passwort)' : '✅ Gesichert – sicher aufbewahren, die Datei enthält deinen Zugang'); } catch (e) {} }, 0);
+      if (BK_FROM_SETTINGS) setTimeout(() => { try { showSettings(); setMsg((pass ? '✅ Gesichert (mit Passwort)' : '✅ Gesichert – sicher aufbewahren, die Datei enthält deinen Zugang') + (where ? ' · ' + where : '')); } catch (e) {} }, 0);
     }
   } catch (e) {
     console.error('[Backup]', e);
