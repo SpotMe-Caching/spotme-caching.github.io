@@ -280,6 +280,7 @@ function bkDownload(file) {
   document.body.appendChild(a); a.click(); a.remove();
   setTimeout(() => URL.revokeObjectURL(a.href), 5000);
 }
+function bkSlug(t) { return String(t || '').normalize('NFKD').replace(/[\u0300-\u036f]/g, '').replace(/[^A-Za-z0-9_-]+/g, '_').replace(/^_+|_+$/g, '').slice(0, 24); }
 async function doBackup() {
   const btn = document.getElementById('bkGo'), msg = document.getElementById('bkMsg');
   const pass = document.getElementById('bkPass').value;
@@ -292,7 +293,10 @@ async function doBackup() {
     const data = { app: 'spot-chat', v: 1, items: {} };
     Object.keys(localStorage).filter(k => k.startsWith('sm_chat_')).forEach(k => { data.items[k] = localStorage.getItem(k); });
     const out = pass ? await bkEncrypt(JSON.stringify(data), pass) : data;
-    const file = new File([JSON.stringify(out)], `spot-chat-sicherung-${new Date().toISOString().slice(0, 10)}.json`, { type: 'application/json' });
+    // Dateiname mit @Handle (sonst Anzeigename, sonst ID) – hilft später bei mehreren Profilen pro Nutzer
+    try { await Promise.race([ensureHD(), new Promise(r => setTimeout(r, 2000))]); } catch (e) {}
+    const who = bkSlug((HD && HD.handle) || (PROFILE && PROFILE.name) || CODE) || bkSlug(CODE) || 'profil';
+    const file = new File([JSON.stringify(out)], `${who}_WeSeeQ-Sicherung_${new Date().toISOString().slice(0, 10)}.json`, { type: 'application/json' });
     let done = false;
     if (navigator.canShare && navigator.canShare({ files: [file] })) {
       try { await navigator.share({ files: [file], title: 'WeSeeQ – Sicherung' }); done = true; }
