@@ -11,7 +11,7 @@
 //   • Externe Ressourcen      → Stale-While-Revalidate
 // ══════════════════════════════════════════════════════════════════════════════
 
-const CACHE_VERSION = "chat-v1.0.114";
+const CACHE_VERSION = "chat-v1.0.115";
 const CACHE_STATIC = `spot-static-${CACHE_VERSION}`;
 const CACHE_API = `spot-api-${CACHE_VERSION}`;
 const CACHE_RUNTIME = `spot-runtime-${CACHE_VERSION}`;
@@ -27,6 +27,7 @@ const STATIC_ASSETS = [
   "/chat/webrtc.js",
   "/chat/eggs.js",
   "/chat/nahe.js",
+  "/chat/nahe-raum.js",
   "/chat/core.js",
   "/chat/profil.js",
   "/chat/medien.js",
