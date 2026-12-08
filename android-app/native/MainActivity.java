@@ -13,6 +13,7 @@ public class MainActivity extends BridgeActivity {
   @Override
   public void onCreate(Bundle savedInstanceState) {
     registerPlugin(SpotMeBackgroundPlugin.class);
+    registerPlugin(SpotMeLocalPlugin.class);
     super.onCreate(savedInstanceState);
     String[] wanted = Build.VERSION.SDK_INT >= 33
       ? new String[] { Manifest.permission.POST_NOTIFICATIONS }
